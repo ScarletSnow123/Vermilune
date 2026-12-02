@@ -40,6 +40,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="52" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!-- 标题栏 -->
@@ -94,26 +95,27 @@
 
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="94" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- 左侧导航 -->
-                    <Border Grid.Column="0" BorderThickness="0"
-                            Background="{DynamicResource WindowBgBrush}">
+                    <!-- 左侧导航：默认收成图标条，鼠标移上去展开 -->
+                    <Border x:Name="NavRail" Grid.Column="0" BorderThickness="0" Width="56"
+                            Background="{DynamicResource WindowBgBrush}"
+                            MouseEnter="NavRail_MouseEnter" MouseLeave="NavRail_MouseLeave">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <StackPanel Margin="14,12,14,0" VerticalAlignment="Top">
+                            <StackPanel x:Name="NavRailItems" Margin="8,12,8,0" VerticalAlignment="Top">
                                 <RadioButton x:Name="NavLaunch" Style="{StaticResource NavItem}" GroupName="Nav"
                                              Tag="launch" IsChecked="True" Checked="Nav_Checked" ToolTip="启动">
                                     <StackPanel HorizontalAlignment="Center">
                                         <Path Data="{DynamicResource IconPlay}" Width="18" Height="18" Stretch="Uniform"
                                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                               HorizontalAlignment="Center" />
-                                        <TextBlock Text="启动" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="NavLaunchLabel" Text="启动" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Visibility="Collapsed" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" GroupName="Nav"
@@ -122,7 +124,7 @@
                                         <Path Data="{DynamicResource IconTune}" Width="18" Height="18" Stretch="Uniform"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                               StrokeThickness="1.6" Fill="Transparent" HorizontalAlignment="Center" />
-                                        <TextBlock Text="设置" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="NavSettingsLabel" Text="设置" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Visibility="Collapsed" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavDownload" Style="{StaticResource NavItem}" GroupName="Nav"
@@ -131,7 +133,7 @@
                                         <Path Data="{DynamicResource IconDownload}" Width="18" Height="18" Stretch="Uniform"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                               StrokeThickness="1.6" Fill="Transparent" HorizontalAlignment="Center" />
-                                        <TextBlock Text="下载" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="NavDownloadLabel" Text="下载" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Visibility="Collapsed" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavVersions" Style="{StaticResource NavItem}" GroupName="Nav"
@@ -140,7 +142,7 @@
                                         <Path Data="{DynamicResource IconCube}" Width="18" Height="18" Stretch="Uniform"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                               StrokeThickness="1.5" Fill="Transparent" HorizontalAlignment="Center" />
-                                        <TextBlock Text="版本" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="NavVersionsLabel" Text="版本" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Visibility="Collapsed" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavMultiplayer" Style="{StaticResource NavItem}" GroupName="Nav"
@@ -149,7 +151,7 @@
                                         <Path Data="{DynamicResource IconGlobe}" Width="18" Height="18" Stretch="Uniform"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                               StrokeThickness="1.5" Fill="Transparent" HorizontalAlignment="Center" />
-                                        <TextBlock Text="联机" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="NavMultiplayerLabel" Text="联机" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Visibility="Collapsed" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavSync" Style="{StaticResource NavItem}" GroupName="Nav"
@@ -158,7 +160,7 @@
                                         <Path Data="{DynamicResource IconRefresh}" Width="18" Height="18" Stretch="Uniform"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                               StrokeThickness="1.5" Fill="Transparent" HorizontalAlignment="Center" />
-                                        <TextBlock Text="同步" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="NavSyncLabel" Text="同步" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Visibility="Collapsed" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavError" Style="{StaticResource NavItem}" GroupName="Nav"
@@ -167,7 +169,7 @@
                                         <Path Data="{DynamicResource IconWarning}" Width="18" Height="18" Stretch="Uniform"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                               StrokeThickness="1.5" Fill="Transparent" HorizontalAlignment="Center" />
-                                        <TextBlock Text="报错" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="NavErrorLabel" Text="报错" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Visibility="Collapsed" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavMore" Style="{StaticResource NavItem}" GroupName="Nav"
@@ -178,13 +180,13 @@
                                             <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                         </Grid>
-                                        <TextBlock Text="更多" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="NavMoreLabel" Text="更多" FontSize="10.5" Margin="0,4,0,0" HorizontalAlignment="Center" Visibility="Collapsed" />
                                     </StackPanel>
                                 </RadioButton>
                             </StackPanel>
 
                             <StackPanel Grid.Row="1" Margin="0,0,0,14" HorizontalAlignment="Center">
-                                <TextBlock x:Name="RailVersion" Text="v1.3.10" FontSize="9.5"
+                                <TextBlock x:Name="RailVersion" Text="v1.3.11" FontSize="9.5"
                                            Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
@@ -194,19 +196,86 @@
                     <ContentControl x:Name="PageHost" Grid.Column="1" Margin="0,8,0,0" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
                 </Grid>
+
+                <!-- 底部下载任务条：有下载任务时出现，点击打开任务列表 -->
+                <Border x:Name="TaskBar" Grid.Row="2" Height="30" Visibility="Collapsed"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1,0,0"
+                        Cursor="Hand" MouseLeftButtonUp="TaskBar_Click" ToolTip="打开下载任务列表">
+                    <Grid Margin="14,0,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{DynamicResource IconDownload}" Width="12" Height="12" Stretch="Uniform"
+                              Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.7" Fill="Transparent"
+                              VerticalAlignment="Center" />
+                        <TextBlock x:Name="TaskBarTitle" Grid.Column="1" Text="下载任务" FontSize="11"
+                                   FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="TaskBarDetail" Grid.Column="2" FontSize="10.5"
+                                   Foreground="{DynamicResource TextMutedBrush}" Margin="12,0,12,0"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ProgressBar x:Name="TaskBarProgress" Style="{StaticResource SlimProgress}" Width="110"
+                                         Margin="0,0,10,0" Value="0" />
+                            <TextBlock x:Name="TaskBarPercent" FontSize="10.5" MinWidth="34" TextAlignment="Right"
+                                       Foreground="{DynamicResource TextSubBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="4" Text="查看任务" FontSize="10.5" Margin="14,0,0,0"
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
             </Grid>
         </Border>
 
-        <!-- 浮层提示 -->
-        <Border x:Name="ToastBar" Visibility="Collapsed" Opacity="0" VerticalAlignment="Bottom"
-                HorizontalAlignment="Center" Margin="0,0,0,26" Padding="16,10" CornerRadius="10"
+        <!-- 更新提示：常驻卡片，不自动消失，也不带倒计时 -->
+        <Border x:Name="UpdateNotice" Visibility="Collapsed" Panel.ZIndex="55" Width="340"
+                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="110,64,0,0"
                 Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource StrokeStrongBrush}"
-                BorderThickness="1" Panel.ZIndex="50">
-            <StackPanel Orientation="Horizontal">
-                <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                <TextBlock x:Name="ToastText" Margin="9,0,0,0" FontSize="11.5" />
+                BorderThickness="1" Padding="14,11">
+            <StackPanel>
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Data="{DynamicResource IconDownload}" Width="12" Height="12" Stretch="Uniform"
+                              Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.7" Fill="Transparent" />
+                        <TextBlock x:Name="UpdateTitle" Text="发现新版本" FontSize="12" FontWeight="SemiBold"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource IconButton}"
+                            Padding="2" Click="UpdateClose_Click" ToolTip="关闭">
+                        <Path Data="{DynamicResource IconClose}" Width="9" Height="9" Stretch="Uniform"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.4" Fill="Transparent" />
+                    </Button>
+                </Grid>
+                <TextBlock x:Name="UpdateMessage" Text="当前版本已落后，点「查看更新」打开下载页"
+                           FontSize="11" Foreground="{DynamicResource TextSubBrush}"
+                           Margin="0,5,26,0" TextWrapping="Wrap" />
+                <Button Style="{StaticResource ButtonBase}" Height="26" Padding="11,0" FontSize="10.5"
+                        Content="查看更新" HorizontalAlignment="Left" Margin="0,9,0,0" Click="UpdateAction_Click" />
             </StackPanel>
         </Border>
+
+        <!-- 右上角通知堆栈：矩形卡片 + 卡片下方倒计时滑条；超过 4 条排队，上方显示 +n -->
+        <StackPanel x:Name="ToastHostPanel" Panel.ZIndex="60" Width="320"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,64,18,0">
+            <Border x:Name="ToastMore" Visibility="Collapsed" HorizontalAlignment="Right" Margin="0,0,0,8"
+                    Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource StrokeStrongBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="9,2">
+                <TextBlock x:Name="ToastMoreText" Text="+0" FontSize="10"
+                           Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <ItemsControl x:Name="ToastHost" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </StackPanel>
 
         <!-- 透明度浮层 -->
         <Popup x:Name="OpacityPopup" PlacementTarget="{Binding ElementName=OpacityButton}" Placement="Bottom"

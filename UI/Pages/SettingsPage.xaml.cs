@@ -84,6 +84,13 @@ public partial class SettingsPage : UserControl, IPage
             MotionOff.IsChecked = motion == "off";
             MotionSmooth.IsChecked = motion == "smooth";
             MotionFancy.IsChecked = motion == "fancy";
+            UiFps30.IsChecked = s.UiFrameRate == 30;
+            UiFps60.IsChecked = s.UiFrameRate == 60;
+            UiFps120.IsChecked = s.UiFrameRate == 120;
+            WallFps15.IsChecked = s.WallpaperFrameRate == 15;
+            WallFps30.IsChecked = s.WallpaperFrameRate == 30;
+            WallFps60.IsChecked = s.WallpaperFrameRate == 60;
+            PerformanceModeCheck.IsChecked = s.PerformanceMode;
             VisualEffectsCheck.IsChecked = s.EnableVisualEffects;
             BlurDelaySlider.Value = Math.Clamp(s.BlurDelayMs, 360, 1000);
             BlurDelayValueText.Text = $"{(int)BlurDelaySlider.Value} ms";
@@ -233,8 +240,11 @@ public partial class SettingsPage : UserControl, IPage
         PanelLaunch.Visibility = tag == "launch" ? Visibility.Visible : Visibility.Collapsed;
         PanelDownload.Visibility = tag == "download" ? Visibility.Visible : Visibility.Collapsed;
         PanelData.Visibility = tag == "data" ? Visibility.Visible : Visibility.Collapsed;
+        PanelAdvanced.Visibility = tag == "advanced" ? Visibility.Visible : Visibility.Collapsed;
         SettingsScroll.ScrollToTop();
     }
+
+    private void OpenDebug_Click(object sender, RoutedEventArgs e) => DebugDialog.Open(Window.GetWindow(this));
 
     private void HomeLayout_Changed(object sender, RoutedEventArgs e)
     {
@@ -411,6 +421,32 @@ public partial class SettingsPage : UserControl, IPage
         if (_loading) return;
         LauncherApp.I.Settings.IpProtocol = IpProtocolCombo.SelectedIndex switch { 1 => "ipv4", 2 => "ipv6", _ => "default" };
         LauncherApp.I.Save();
+    }
+
+    private void UiFrameRate_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out var fps)) return;
+        LauncherApp.I.Settings.UiFrameRate = fps;
+        LauncherApp.I.Save();
+        if (fps != AnimationFps.Ui) LauncherApp.I.Notify("界面刷新率", $"{fps} fps 会在重启启动器后生效");
+    }
+
+    private void PerformanceMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var on = PerformanceModeCheck.IsChecked == true;
+        LauncherApp.I.Settings.PerformanceMode = on;
+        LauncherApp.I.Save();
+        LauncherApp.I.Notify("性能模式", on ? "重启启动器后生效（会失去窗口透明和圆角）" : "已关闭，重启后恢复透明效果");
+    }
+
+    private void WallpaperFrameRate_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out var fps)) return;
+        LauncherApp.I.Settings.WallpaperFrameRate = fps;
+        LauncherApp.I.Save();
+        LauncherApp.I.RaiseSettingsChanged();
+        LauncherApp.I.Notify("动态壁纸帧率", fps == 15 ? "省电档（15 fps）" : $"{fps} fps");
     }
 
     private void AnimationMode_Checked(object sender, RoutedEventArgs e)

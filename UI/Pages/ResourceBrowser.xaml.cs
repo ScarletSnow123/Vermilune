@@ -461,23 +461,30 @@ public partial class ResourceBrowser : UserControl
             _cts?.Dispose();
             _cts = new CancellationTokenSource();
             SetInstalling(true, "准备安装整合包…");
+            using var packTask = TaskCenter.Begin("安装整合包 " + _selected.DisplayTitle, _cts);
             try
             {
-                var progress = new Progress<DownloadProgress>(UpdateProgress);
+                var progress = new Progress<DownloadProgress>(p => { UpdateProgress(p); packTask.Report(p); });
                 var result = _selected.Source == ResourceSource.Modrinth
                     ? await LauncherApp.I.Modrinth.InstallModpackAsync(_selected, file, progress, _cts.Token)
                     : await LauncherApp.I.CurseForge.InstallModpackAsync(_selected, file, progress, _cts.Token);
                 LauncherApp.I.ReloadVersions();
                 LauncherApp.I.SetCurrentVersion(result.Id);
+                packTask.Done();
                 SetInstalling(false, $"整合包安装完成：{result.Name}（{result.Files} 个文件）");
                 LauncherApp.I.Notify("整合包安装完成", result.Name);
                 if (MessageDialog.Show(Window.GetWindow(this), "安装完成",
                         $"已创建版本「{result.Name}」\n现在打开版本页吗？", "打开版本页", "留在这里"))
                     App.Window?.NavigateToVersions(result.Id);
             }
-            catch (OperationCanceledException) { SetInstalling(false, "已取消安装"); }
+            catch (OperationCanceledException)
+            {
+                packTask.Cancelled();
+                SetInstalling(false, "已取消安装");
+            }
             catch (Exception ex)
             {
+                packTask.Fail(ex.Message);
                 Log.Error(ex, "整合包安装失败");
                 SetInstalling(false, "安装失败：" + ex.Message);
                 MessageDialog.Show(Window.GetWindow(this), "整合包安装失败", ex.Message, "关闭", danger: true);
@@ -496,9 +503,10 @@ public partial class ResourceBrowser : UserControl
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         SetInstalling(true, "准备下载…");
+        using var task = TaskCenter.Begin("安装 " + _selected.DisplayTitle, _cts);
         try
         {
-            var progress = new Progress<DownloadProgress>(UpdateProgress);
+            var progress = new Progress<DownloadProgress>(p => { UpdateProgress(p); task.Report(p); });
             var result = _selected.Source == ResourceSource.Modrinth
                 ? (_type == ResourceType.Mod
                     ? await LauncherApp.I.Modrinth.InstallModAsync(_selected, file, target, progress, _cts.Token)
@@ -506,12 +514,18 @@ public partial class ResourceBrowser : UserControl
                 : (_type == ResourceType.Mod
                     ? await LauncherApp.I.CurseForge.InstallModAsync(_selected, file, target, progress, _cts.Token)
                     : await LauncherApp.I.CurseForge.InstallResourceAsync(_selected, file, target, _type, progress, _cts.Token));
+            task.Done();
             SetInstalling(false, $"安装完成：{result.Name}");
             LauncherApp.I.Notify("安装完成", result.Name);
         }
-        catch (OperationCanceledException) { SetInstalling(false, "已取消下载"); }
+        catch (OperationCanceledException)
+        {
+            task.Cancelled();
+            SetInstalling(false, "已取消下载");
+        }
         catch (Exception ex)
         {
+            task.Fail(ex.Message);
             Log.Error(ex, "资源安装失败");
             SetInstalling(false, "安装失败：" + ex.Message);
             MessageDialog.Show(Window.GetWindow(this), "安装失败", ex.Message, "关闭", danger: true);

@@ -12,6 +12,7 @@ namespace Vermilune.UI.Pages;
 public partial class MultiplayerPage : UserControl, IPage
 {
     private readonly System.Windows.Threading.DispatcherTimer _serverTimer;
+    private CancellationTokenSource? _serverCts;
     private bool _checkingPort;
     private bool _suppressFrpOpen;
     private bool _uiReady;
@@ -322,12 +323,18 @@ public partial class MultiplayerPage : UserControl, IPage
 
         ServerStartButton.IsEnabled = false;
         ServerStatusText.Text = "正在准备服务端…";
+        _serverCts?.Dispose();
+        _serverCts = new CancellationTokenSource();
+        using var task = TaskCenter.Begin("准备服务端 " + version.DisplayName, _serverCts);
         var progress = new Progress<DownloadProgress>(p =>
-            ServerStatusText.Text = p.Stage + (string.IsNullOrWhiteSpace(p.Detail) ? "" : " · " + p.Detail));
+        {
+            task.Report(p);
+            ServerStatusText.Text = p.Stage + (string.IsNullOrWhiteSpace(p.Detail) ? "" : " · " + p.Detail);
+        });
         try
         {
             await LauncherApp.I.Server.StartAsync(version, s.ServerMemoryMb, s.ServerPort, true,
-                ServerWhitelistCheck.IsChecked == true, progress, CancellationToken.None);
+                ServerWhitelistCheck.IsChecked == true, progress, _serverCts.Token);
             ServerStopButton.IsEnabled = true;
             ServerLogPanel.Visibility = Visibility.Visible;
             AddressCard.Visibility = Visibility.Visible;
@@ -340,10 +347,10 @@ public partial class MultiplayerPage : UserControl, IPage
                     ? "服务端已启动，正在连接 OpenFrp…"
                     : "服务端已启动，正在连接 FRP 中继…";
                 if (frpProvider == "openfrp")
-                    await LauncherApp.I.Frp.StartOpenFrpAsync(s.OpenFrpToken, s.OpenFrpTunnelId, progress, CancellationToken.None);
+                    await LauncherApp.I.Frp.StartOpenFrpAsync(s.OpenFrpToken, s.OpenFrpTunnelId, progress, _serverCts.Token);
                 else
                     await LauncherApp.I.Frp.StartAsync(s.FrpServer, s.FrpServerPort, s.FrpToken,
-                        s.ServerPort, s.FrpRemotePort, progress, CancellationToken.None);
+                        s.ServerPort, s.FrpRemotePort, progress, _serverCts.Token);
                 ServerStatusText.Text = "服务端与 FRP 中继已启动";
             }
             else
@@ -351,9 +358,17 @@ public partial class MultiplayerPage : UserControl, IPage
                 ServerStatusText.Text = "服务端启动中，正在检查端口…";
             }
             UpdateAddress();
+            task.Done();
+        }
+        catch (OperationCanceledException)
+        {
+            task.Cancelled();
+            ServerStatusText.Text = "已取消开服";
+            ServerStartButton.IsEnabled = true;
         }
         catch (Exception ex)
         {
+            task.Fail(ex.Message);
             Log.Error(ex, "一键开服失败");
             ServerStartButton.IsEnabled = true;
             ServerStatusText.Text = "开服失败：" + ex.Message;

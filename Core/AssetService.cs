@@ -42,8 +42,11 @@ public sealed class AssetIndex
 
 public static class AssetService
 {
+    /// <summary>资源对象路径。hash 为空或不足 2 位时返回空串，调用方用 File.Exists 判断即可跳过。</summary>
     public static string ObjectPath(string assetsDir, string hash)
-        => Path.Combine(assetsDir, "objects", hash[..2], hash);
+        => string.IsNullOrEmpty(hash) || hash.Length < 2
+            ? ""
+            : Path.Combine(assetsDir, "objects", hash[..2], hash);
 
     public static async Task EnsureIndexAsync(ResolvedVersion version, string mcDir, IProgress<string>? status,
         CancellationToken ct)

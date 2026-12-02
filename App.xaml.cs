@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Vermilune.Core;
 using Vermilune.UI;
@@ -44,10 +45,15 @@ public partial class App : Application
         {
             Log.Start();
             AppPaths.EnsureInitialized();
+            var boot = SettingsStore.Load();
+            // 动画帧率必须在任何动画对象创建之前生效，所以放在建窗口之前。
+            AnimationFps.Initialize(boot.UiFrameRate);
             ThemeManager.Apply("#E5B567", 0.96, false);
             var window = new MainWindow();
+            if (boot.PerformanceMode) window.ApplyPerformanceMode();
             Window = window;
             window.Show();
+            Log.Info($"渲染 Tier {RenderCapability.Tier >> 16}，性能模式 {boot.PerformanceMode}");
             await LauncherApp.I.InitializeAsync();
             window.OnAppReady();
             if (e.Args.Length >= 2 && string.Equals(e.Args[0], "--launch", StringComparison.OrdinalIgnoreCase))

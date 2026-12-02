@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,7 +23,7 @@ public partial class MorePage : UserControl, IPage
     {
         try
         {
-            EnvText.Text = $"Vermilune 1.3.10\n.NET {Environment.Version}\n{Environment.OSVersion}\n数据目录：{AppPaths.DataDir}";
+            EnvText.Text = $"Vermilune 1.3.11\n.NET {Environment.Version}\n{Environment.OSVersion}\n数据目录：{AppPaths.DataDir}";
         }
         catch { }
     }

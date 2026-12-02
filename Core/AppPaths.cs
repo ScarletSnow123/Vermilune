@@ -41,6 +41,31 @@ public static class AppPaths
         Directory.CreateDirectory(LogDir);
         Directory.CreateDirectory(CrashDir);
         Directory.CreateDirectory(SkinCacheDir);
+        CleanupLegacyHashedCache();
+    }
+
+    /// <summary>旧版的图标/壁纸预览缓存用整串哈希命名，改成可读名后顺手清掉这批残留。</summary>
+    private static void CleanupLegacyHashedCache()
+    {
+        try
+        {
+            var icons = Path.Combine(CacheDir, "icons");
+            if (Directory.Exists(icons))
+                foreach (var file in Directory.EnumerateFiles(icons))
+                {
+                    var name = Path.GetFileNameWithoutExtension(file);
+                    if (name.Length == 64 && name.All(Uri.IsHexDigit)) File.Delete(file);
+                }
+
+            var previews = Path.Combine(CacheDir, "WallpaperPreviews");
+            if (Directory.Exists(previews))
+                foreach (var dir in Directory.EnumerateDirectories(previews))
+                {
+                    var name = Path.GetFileName(dir);
+                    if (name.Length == 16 && name.All(Uri.IsHexDigit)) Directory.Delete(dir, true);
+                }
+        }
+        catch { }
     }
 
     public static string DefaultMinecraftDir()
@@ -56,6 +81,18 @@ public static class AppPaths
     public static string VersionsDir(string mcDir) => Path.Combine(mcDir, "versions");
     public static string LibrariesDir(string mcDir) => Path.Combine(mcDir, "libraries");
     public static string AssetsDir(string mcDir) => Path.Combine(mcDir, "assets");
+
+    /// <summary>把任意文本转成可安全用作文件名/目录名的一段（不保证唯一）。</summary>
+    public static string SafeFilePart(string? text, int max = 40)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "item";
+        var invalid = Path.GetInvalidFileNameChars();
+        var sb = new StringBuilder(text.Length);
+        foreach (var c in text) sb.Append(invalid.Contains(c) ? '_' : c);
+        var s = sb.ToString().Trim().TrimEnd('.');
+        if (s.Length > max) s = s[..max].TrimEnd('.', ' ');
+        return s.Length == 0 ? "item" : s;
+    }
 
     /// <summary>把任意版本名转换为可安全用作文件名的形式，并保证稳定。</summary>
     public static string SafeKey(string name)

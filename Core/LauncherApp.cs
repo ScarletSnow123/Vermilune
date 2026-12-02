@@ -40,6 +40,7 @@ public sealed class LauncherApp
         AppPaths.EnsureInitialized();
         Settings = SettingsStore.Load();
         Settings.Normalize();
+        AnimationFps.Initialize(Settings.UiFrameRate);
         HttpService.Source = Settings.DownloadSource;
         TotalMemoryMb = JavaService.TotalMemoryMb();
         Versions = new VersionService(Settings.MinecraftDir);

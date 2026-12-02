@@ -134,7 +134,7 @@ public partial class SkinPickerDialog : Window
         RefreshList(files.FirstOrDefault());
         StatusText.Text = skipped == 0
             ? $"已导入 {copied} 个皮肤"
-            : $"已导入 {copied} 个，跳过 {skipped} 个（尺寸/格式不符合）";
+            : $"已导入 {copied} 个，跳过 {skipped} 个（同名或尺寸/格式不符合）";
         await RefreshPreviewAsync();
     }
 

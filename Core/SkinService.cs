@@ -13,6 +13,11 @@ public sealed class SkinService
     private string ModelFile => Path.Combine(SkinDir, "models.json");
     private bool _detectedSlim;
 
+    private static readonly string[] SkinExtensions = { ".png", ".jpg", ".jpeg" };
+
+    private static bool IsSkinFile(string path) =>
+        SkinExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
     public bool IsSlim => LauncherApp.I.Settings.SkinModelOverride ?? _detectedSlim;
 
     public string ActiveSkinName
@@ -124,7 +129,7 @@ public sealed class SkinService
         {
             Directory.CreateDirectory(SkinDir);
             return Directory.EnumerateFiles(SkinDir)
-                .Where(f => new[] { ".png", ".jpg", ".jpeg" }.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                .Where(IsSkinFile)
                 .OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)
                 .ToList();
         }
@@ -149,6 +154,7 @@ public sealed class SkinService
         return target;
     }
 
+    /// <summary>批量导入按文件名判重：库里已有同名皮肤就跳过，不再为了去重把整个皮肤库反复算哈希。</summary>
     public (int Copied, int Skipped) ImportSkinFolder(string folder)
     {
         var copied = 0;
@@ -158,23 +164,24 @@ public sealed class SkinService
             Directory.CreateDirectory(SkinDir);
             var known = new HashSet<string>(
                 Directory.EnumerateFiles(SkinDir)
-                    .Where(f => new[] { ".png", ".jpg", ".jpeg" }.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
-                    .Select(HashFile)
-                    .Where(h => h.Length > 0),
+                    .Where(IsSkinFile)
+                    .Select(f => Path.GetFileName(f) ?? "")
+                    .Where(n => n.Length > 0),
                 StringComparer.OrdinalIgnoreCase);
+            var duplicates = 0;
             foreach (var file in Directory.EnumerateFiles(folder))
             {
-                var ext = Path.GetExtension(file);
-                if (!new[] { ".png", ".jpg", ".jpeg" }.Contains(ext, StringComparer.OrdinalIgnoreCase)) continue;
+                if (!IsSkinFile(file)) continue;
+                var name = Path.GetFileName(file);
+                if (known.Contains(name)) { duplicates++; skipped++; continue; }
                 if (!ValidateSkin(file, out _)) { skipped++; continue; }
-                var hash = HashFile(file);
-                if (hash.Length > 0 && known.Contains(hash)) { skipped++; continue; }
-                var target = CopyToLibrary(file);
+                var target = CopyToLibrary(file, dedupeByContent: false);
                 if (target is null) { skipped++; continue; }
-                if (hash.Length > 0) known.Add(hash);
+                known.Add(name);
                 SaveModel(target, DetectSlim(LoadBitmap(target)));
                 copied++;
             }
+            if (duplicates > 0) Log.Info($"跳过 {duplicates} 个同名皮肤。");
         }
         catch (Exception ex) { Log.Warn("导入皮肤文件夹失败：" + ex.Message); }
         return (copied, skipped);
@@ -206,19 +213,22 @@ public sealed class SkinService
         }
     }
 
-    private string? CopyToLibrary(string source)
+    private string? CopyToLibrary(string source, bool dedupeByContent = true)
     {
         try
         {
             Directory.CreateDirectory(SkinDir);
-            var sourceHash = HashFile(source);
-            if (sourceHash.Length > 0)
+            // 单张导入才做内容比对；皮肤都小于 24 KB，直接比字节，不用算哈希。
+            if (dedupeByContent)
             {
-                foreach (var existing in Directory.EnumerateFiles(SkinDir)
-                             .Where(f => new[] { ".png", ".jpg", ".jpeg" }.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase)))
+                var sourceBytes = File.ReadAllBytes(source);
+                foreach (var existing in Directory.EnumerateFiles(SkinDir).Where(IsSkinFile))
                 {
-                    if (string.Equals(HashFile(existing), sourceHash, StringComparison.OrdinalIgnoreCase))
-                        return existing;
+                    try
+                    {
+                        if (File.ReadAllBytes(existing).AsSpan().SequenceEqual(sourceBytes)) return existing;
+                    }
+                    catch { }
                 }
             }
             var target = Path.Combine(SkinDir, Path.GetFileName(source));
@@ -230,16 +240,6 @@ public sealed class SkinService
             return target;
         }
         catch (Exception ex) { Log.Warn("复制皮肤失败：" + ex.Message); return null; }
-    }
-
-    private static string HashFile(string path)
-    {
-        try
-        {
-            using var stream = File.OpenRead(path);
-            return Convert.ToHexString(SHA256.HashData(stream));
-        }
-        catch { return ""; }
     }
 
     public void UseAccountSkin()

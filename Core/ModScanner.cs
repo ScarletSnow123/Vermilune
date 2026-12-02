@@ -673,42 +673,68 @@ public static class VersionRange
         var cleaned = range.Replace("[", "").Replace("]", "").Replace("(", "").Replace(")", "");
         var tokens = cleaned.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
         if (tokens.Length == 0) return true;
-        try
+
+        // 解析不出边界时按“写法未知”处理：不判为不兼容，避免误报。
+        // 这里不再用 Parse(...)! 加 catch 兜空引用，异常不再当控制流用。
+        foreach (var raw in tokens)
         {
-            foreach (var raw in tokens)
+            var token = raw.Trim();
+            if (token is "*" or "x" or "X") continue;
+
+            // Fabric 的 ~ 表示同一 minor；Forge 的 [1.20,1.21) 已去掉括号
+            if (token.StartsWith(">="))
             {
-                var token = raw.Trim();
-                if (token is "*" or "x" or "X") continue;
-                // Fabric 的 ~ 表示同一 minor；Forge 的 [1.20,1.21) 已去掉括号
-                if (token.StartsWith(">=") && v < Parse(token[2..])!) return false;
-                else if (token.StartsWith("<=") && v > Parse(token[2..])!) return false;
-                else if (token.StartsWith(">") && v <= Parse(token[1..])!) return false;
-                else if (token.StartsWith("<") && v >= Parse(token[1..])!) return false;
-                else if (token.StartsWith("~") || token.StartsWith("^"))
-                {
-                    var baseV = Parse(token[1..]);
-                    if (baseV is null) continue;
-                    if (v < baseV) return false;
-                    if (v.Major != baseV.Major) return false;
-                    if (token.StartsWith("~") && v.Minor != baseV.Minor) return false;
-                }
-                else if (token.StartsWith("=")) { if (v != Parse(token[1..])) return false; }
-                else
-                {
-                    if (token.Contains('x') || token.Contains('X'))
-                    {
-                        var prefix = token.Split('x')[0].TrimEnd('.');
-                        if (!version.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
-                    }
-                    else
-                    {
-                        var tv = Parse(token);
-                        if (tv is not null && v != tv) return false;
-                    }
-                }
+                var bound = Parse(token[2..]);
+                if (bound is null) return true;
+                if (v < bound) return false;
+            }
+            else if (token.StartsWith("<="))
+            {
+                var bound = Parse(token[2..]);
+                if (bound is null) return true;
+                if (v > bound) return false;
+            }
+            else if (token.StartsWith(">"))
+            {
+                var bound = Parse(token[1..]);
+                if (bound is null) return true;
+                if (v <= bound) return false;
+            }
+            else if (token.StartsWith("<"))
+            {
+                var bound = Parse(token[1..]);
+                if (bound is null) return true;
+                if (v >= bound) return false;
+            }
+            else if (token.StartsWith("~") || token.StartsWith("^"))
+            {
+                var baseV = Parse(token[1..]);
+                if (baseV is null) return true;
+                if (v < baseV) return false;
+                if (v.Major != baseV.Major) return false;
+                if (token.StartsWith("~") && v.Minor != baseV.Minor) return false;
+            }
+            else if (token.StartsWith("="))
+            {
+                var bound = Parse(token[1..]);
+                if (bound is null) return true;
+                if (v != bound) return false;
+            }
+            else if (token.Contains('x') || token.Contains('X'))
+            {
+                // 1.20.x 按段匹配，避免前缀 "1.20" 误命中 "1.200"
+                var prefix = token.Split('x', 'X')[0].TrimEnd('.');
+                if (!version.Equals(prefix, StringComparison.OrdinalIgnoreCase) &&
+                    !version.StartsWith(prefix + ".", StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+            else
+            {
+                var bound = Parse(token);
+                if (bound is null) return true;
+                if (v != bound) return false;
             }
         }
-        catch { return true; }
         return true;
     }
 

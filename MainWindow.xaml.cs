@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using Vermilune.Core;
 using Vermilune.UI;
@@ -19,7 +20,9 @@ namespace Vermilune;
 public partial class MainWindow : Window
 {
     private readonly Dictionary<string, UserControl> _pages = new(StringComparer.OrdinalIgnoreCase);
-    private readonly DispatcherTimer _toastTimer;
+    private readonly DispatcherTimer _taskTimer;
+    private readonly Queue<(string Title, string Message)> _toastQueue = new();
+    private int _taskTick;
     private string _currentPage = "launch";
     private string _currentHomeLayout = "classic";
     private bool _isMaximized;
@@ -27,9 +30,13 @@ public partial class MainWindow : Window
     private bool _backgroundRolled;
     private bool _checkingUpdate;
     private bool _updatingSliders;
+    private bool _navExpanded;
+    private bool _navCompact;
+    private bool _navDensityApplied;
     private bool _closeForGame;
     private Rect _restoreBounds;
     private string _loadedBackgroundPath = "";
+    private string _updateUrl = "";
     private BitmapImage? _loadedBackground;
     private DispatcherTimer? _wallpaperTimer;
     private DispatcherTimer? _wallpaperDebounce;
@@ -37,15 +44,19 @@ public partial class MainWindow : Window
     private string _lastWallpaperPath = "";
     private DispatcherTimer? _gifTimer;
     private List<BitmapSource>? _gifFrames;
+    private List<TimeSpan>? _gifDelays;
     private int _gifIndex;
     private WebWallpaperRenderer? _webRenderer;
     private string _webPath = "";
+    private int _webFps = -1;
 
     public MainWindow()
     {
         InitializeComponent();
-        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.2) };
-        _toastTimer.Tick += (_, _) => HideToast();
+        _taskTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _taskTimer.Tick += (_, _) => TickTasks();
+        SizeChanged += (_, _) => UpdateNavDensity();
+        NavRail.SizeChanged += (_, _) => UpdateNavDensity();
         PreviewKeyDown += OnPreviewKeyDown;
         Closing += OnClosing;
                 Closed += (_, _) =>
@@ -95,16 +106,20 @@ public partial class MainWindow : Window
         BgOpacitySlider.Value = s.BackgroundImageOpacity * 100;
         _updatingSliders = false;
         OpacityValue.Text = $"{s.UiOpacity * 100:0}%";
-        RailVersion.Text = "v1.3.10";
+        RailVersion.Text = "v1.3.11";
 
         LauncherApp.I.SettingsChanged += OnSettingsChanged;
         LauncherApp.I.VersionsChanged += OnVersionsChanged;
         LauncherApp.I.JavaScanned += OnVersionsChanged;
         LauncherApp.I.Toast += ShowToast;
+        TaskCenter.Changed += RefreshTaskBar;
+        _taskTimer.Start();
+        RefreshTaskBar();
         LauncherApp.I.Launch.ProgressChanged += OnLaunchProgress;
         LauncherApp.I.Launch.Exited += OnLaunchExited;
 
         NavigateTo("launch");
+        UpdateNavDensity();
         UpdateTitleStatus();
         Dispatcher.BeginInvoke(new Action(PreloadPages), DispatcherPriority.ApplicationIdle);
         _ = CheckForUpdatesAsync(true);
@@ -130,15 +145,11 @@ public partial class MainWindow : Window
             var update = await UpdateService.CheckAsync();
             if (update is null)
             {
+                // 已经是最新版就不打扰；只有手动检查时才给一句反馈。
                 if (!silent) LauncherApp.I.Notify("检查更新", "已经是最新版本 " + UpdateService.CurrentVersion);
                 return;
             }
-            var notes = (update.Notes ?? "").Trim();
-            if (notes.Length > 700) notes = notes[..700] + "…";
-            var text = $"当前版本：{UpdateService.CurrentVersion}\n新版本：{update.Version}\n\n" +
-                       (string.IsNullOrWhiteSpace(notes) ? "打开下载页获取新版本" : notes);
-            if (MessageDialog.Show(this, "发现新版本", text, "打开下载页", "以后再说"))
-                Shell.OpenUrl(update.Url);
+            ShowUpdateNotice(update);
         }
         catch (Exception ex)
         {
@@ -146,6 +157,32 @@ public partial class MainWindow : Window
             if (!silent) LauncherApp.I.Notify("检查更新失败", "网络不可用或 GitHub API 被拦截");
         }
         finally { _checkingUpdate = false; }
+    }
+
+    /// <summary>发现新版本时在左上角放一张常驻卡片：没有倒计时，不会自己消失。</summary>
+    private void ShowUpdateNotice(UpdateInfo update)
+    {
+        _updateUrl = update.Url;
+        UpdateTitle.Text = "发现新版本 " + update.Version;
+        UpdateMessage.Text = $"你现在是 {UpdateService.CurrentVersion}，点「查看更新」去下载页看看吧";
+        UpdateNotice.Visibility = Visibility.Visible;
+    }
+
+    private void UpdateAction_Click(object sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrWhiteSpace(_updateUrl)) Shell.OpenUrl(_updateUrl);
+    }
+
+    private void UpdateClose_Click(object sender, RoutedEventArgs e) => UpdateNotice.Visibility = Visibility.Collapsed;
+
+    /// <summary>调试用：用假版本号触发更新提示，检查文字与排版。</summary>
+    public void ShowUpdateNoticePreview()
+    {
+        ShowUpdateNotice(new UpdateInfo(
+            "1.3.12-preview",
+            "Vermilune v1.3.12",
+            "https://github.com/ScarletSnow123/Vermilune-Launcher/releases",
+            "测试文本"));
     }
 
     private void OnSettingsChanged()
@@ -362,6 +399,7 @@ public partial class MainWindow : Window
         _gifTimer?.Stop();
         _gifTimer = null;
         _gifFrames = null;
+        _gifDelays = null;
         _gifIndex = 0;
         _webPath = "";
         try { _webRenderer?.Dispose(); } catch { }
@@ -374,19 +412,45 @@ public partial class MainWindow : Window
         {
             using var stream = File.OpenRead(path);
             var decoder = new GifBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-            _gifFrames = decoder.Frames.Cast<BitmapSource>().ToList();
-            if (_gifFrames.Count == 0) return;
-            foreach (var frame in _gifFrames) if (frame.CanFreeze) frame.Freeze();
+            var frames = decoder.Frames.Cast<BitmapSource>().ToList();
+            if (frames.Count == 0) return;
+            foreach (var frame in frames) if (frame.CanFreeze) frame.Freeze();
+
+            // 按 GIF 自己的每帧延迟播放（原来固定 90ms，快节奏的 GIF 会被拖慢）。
+            var delays = new List<TimeSpan>(frames.Count);
+            foreach (var frame in decoder.Frames)
+            {
+                var centi = 0;
+                try
+                {
+                    if (frame.Metadata is BitmapMetadata meta && meta.GetQuery("/grctlext/Delay") is ushort value)
+                        centi = value;
+                }
+                catch { }
+                // 0/1（浏览器里会被当成 100ms）统一按 100ms，其余限制在 20~1000ms
+                var ms = centi <= 1 ? 100 : centi * 10;
+                delays.Add(TimeSpan.FromMilliseconds(Math.Clamp(ms, 20, 1000)));
+            }
+
+            // 壁纸帧率上限（省电档会继续拉长间隔）
+            var minInterval = AnimationFps.WallpaperInterval(LauncherApp.I.Settings.WallpaperFrameRate);
+            for (var i = 0; i < delays.Count; i++)
+                if (delays[i] < minInterval) delays[i] = minInterval;
+
+            _gifFrames = frames;
+            _gifDelays = delays;
             _gifIndex = 0;
             BgImageBorder.Visibility = Visibility.Visible;
             BgImageBorder.Opacity = opacity;
-            BgImageBrush.ImageSource = _gifFrames[0];
-            _gifTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(90) };
+            BgImageBrush.ImageSource = frames[0];
+            _gifTimer = new DispatcherTimer { Interval = delays[0] };
             _gifTimer.Tick += (_, _) =>
             {
                 if (_gifFrames is null || _gifFrames.Count == 0) return;
                 _gifIndex = (_gifIndex + 1) % _gifFrames.Count;
                 BgImageBrush.ImageSource = _gifFrames[_gifIndex];
+                if (_gifDelays is not null && _gifTimer is not null)
+                    _gifTimer.Interval = _gifDelays[Math.Min(_gifIndex, _gifDelays.Count - 1)];
             };
             _gifTimer.Start();
         }
@@ -402,7 +466,8 @@ public partial class MainWindow : Window
         BgVideo.Stop();
         BgVideo.Visibility = Visibility.Collapsed;
         BgVideo.Source = null;
-        if (_webRenderer is not null && string.Equals(_webPath, path, StringComparison.OrdinalIgnoreCase))
+        if (_webRenderer is not null && string.Equals(_webPath, path, StringComparison.OrdinalIgnoreCase) &&
+            _webFps == LauncherApp.I.Settings.WallpaperFrameRate)
         {
             BgImageBorder.Visibility = Visibility.Visible;
             BgImageBorder.Opacity = opacity;
@@ -410,6 +475,7 @@ public partial class MainWindow : Window
         }
         StopAnimatedBackgrounds();
         _webPath = path;
+        _webFps = LauncherApp.I.Settings.WallpaperFrameRate;
         BgImageBorder.Visibility = Visibility.Visible;
         BgImageBorder.Opacity = opacity;
         var renderer = new WebWallpaperRenderer();
@@ -426,7 +492,7 @@ public partial class MainWindow : Window
             Log.Warn("Web 壁纸不可用：" + message);
             BgImageBorder.Visibility = Visibility.Collapsed;
         }));
-        _ = renderer.StartAsync(path);
+        _ = renderer.StartAsync(path, LauncherApp.I.Settings.WallpaperFrameRate);
     }
 
     private void BgVideo_MediaEnded(object sender, RoutedEventArgs e)
@@ -480,6 +546,7 @@ public partial class MainWindow : Window
         _currentPage = key;
         PageHost.Content = page;
         SetNav(key);
+        RefreshTaskBar();
         if (page is IPage p) p.OnShown();
 
         AnimatePageIn(page);
@@ -709,6 +776,62 @@ public partial class MainWindow : Window
         if (rb.Tag is string key && key != _currentPage) NavigateTo(key);
     }
 
+    private void NavRail_MouseEnter(object sender, MouseEventArgs e) => SetNavExpanded(true);
+
+    private void NavRail_MouseLeave(object sender, MouseEventArgs e) => SetNavExpanded(false);
+
+    /// <summary>窗口太矮时把导航项压紧一点，避免底部的「更多」和版本号被裁掉。</summary>
+    private void UpdateNavDensity()
+    {
+        if (NavRail is null) return;
+        var available = NavRail.ActualHeight > 0 ? NavRail.ActualHeight : Math.Max(0, Height - 52);
+        if (available < 200) return;
+
+        // 常规：8 项 × (56 + 上下 4) ≈ 512，加顶部 12 和版本号，约需 558
+        var compact = available < 558;
+        if (compact == _navCompact && _navDensityApplied) return;
+        _navCompact = compact;
+        _navDensityApplied = true;
+
+        // 模板上下各留 7px 内边距，图标 18 + 间距 4 + 文字 ≈ 36，所以最矮也要 50
+        var height = compact ? 50.0 : 56.0;
+        var margin = compact ? new Thickness(0, 2, 0, 2) : new Thickness(0, 4, 0, 4);
+        foreach (var item in new[] { NavLaunch, NavSettings, NavDownload, NavVersions, NavMultiplayer, NavSync, NavError, NavMore })
+        {
+            item.Height = height;
+            item.Margin = margin;
+        }
+    }
+
+    /// <summary>导航栏默认只显示图标，鼠标移上去展开成原来的样子。</summary>
+    private void SetNavExpanded(bool expanded)
+    {
+        if (_navExpanded == expanded) return;
+        _navExpanded = expanded;
+
+        var labels = expanded ? Visibility.Visible : Visibility.Collapsed;
+        NavLaunchLabel.Visibility = labels;
+        NavSettingsLabel.Visibility = labels;
+        NavDownloadLabel.Visibility = labels;
+        NavVersionsLabel.Visibility = labels;
+        NavMultiplayerLabel.Visibility = labels;
+        NavSyncLabel.Visibility = labels;
+        NavErrorLabel.Visibility = labels;
+        NavMoreLabel.Visibility = labels;
+
+        var duration = LauncherApp.I.Settings.AnimationMode == "off"
+            ? TimeSpan.Zero
+            : TimeSpan.FromMilliseconds(180);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var width = expanded ? 94.0 : 56.0;
+        var margin = new Thickness(expanded ? 14 : 8, 12, expanded ? 14 : 8, 0);
+
+        NavRail.BeginAnimation(FrameworkElement.WidthProperty,
+            new DoubleAnimation(width, duration) { EasingFunction = ease });
+        NavRailItems.BeginAnimation(FrameworkElement.MarginProperty,
+            new ThicknessAnimation(margin, duration) { EasingFunction = ease });
+    }
+
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (FindAncestor<Button>(e.OriginalSource as DependencyObject) is not null) return;
@@ -829,48 +952,154 @@ public partial class MainWindow : Window
         LauncherApp.I.SaveDebounced();
     }
 
+    /// <summary>右上角矩形通知，卡片下方带倒计时滑条；同屏最多 4 条，新的在最上面。</summary>
     public void ShowToast(string title, string message)
     {
-        Dispatcher.BeginInvoke(new Action(() =>
-        {
-            ToastText.Text = string.IsNullOrWhiteSpace(title) ? message : $"{title} - {message}";
-            ToastBar.Visibility = Visibility.Visible;
-            var mode = LauncherApp.I.Settings.AnimationMode;
-            if (mode == "off")
-            {
-                ToastBar.BeginAnimation(OpacityProperty, null);
-                ToastBar.Opacity = 1;
-            }
-            else
-            {
-                var fancy = mode == "fancy";
-                ToastBar.BeginAnimation(OpacityProperty,
-                    new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(fancy ? 240 : 140))
-                    {
-                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-                    });
-                if (ToastBar.RenderTransform is not TranslateTransform toastMove)
-                {
-                    toastMove = new TranslateTransform(0, 0);
-                    ToastBar.RenderTransform = toastMove;
-                }
-                toastMove.BeginAnimation(TranslateTransform.YProperty,
-                    new DoubleAnimation(fancy ? 14 : 6, 0, TimeSpan.FromMilliseconds(fancy ? 300 : 160))
-                    {
-                        EasingFunction = new BackEase { Amplitude = fancy ? 0.25 : 0.1, EasingMode = EasingMode.EaseOut }
-                    });
-            }
-            _toastTimer.Stop();
-            _toastTimer.Start();
-        }));
+        Dispatcher.BeginInvoke(new Action(() => AddToast(title, message)));
     }
 
-    private void HideToast()
+    private void AddToast(string title, string message)
     {
-        _toastTimer.Stop();
-        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(180));
-        fade.Completed += (_, _) => ToastBar.Visibility = Visibility.Collapsed;
-        ToastBar.BeginAnimation(OpacityProperty, fade);
+        // 同屏最多 4 条，超出的排队；每关掉一条就补上一条，直到队列空。
+        if (ToastHost.Items.Count >= 4)
+        {
+            _toastQueue.Enqueue((title, message));
+            UpdateToastMore();
+            return;
+        }
+        PushToast(title, message, newest: true);
+    }
+
+    private void PushToast(string title, string message, bool newest)
+    {
+        var mode = LauncherApp.I.Settings.AnimationMode;
+        var card = new UI.Controls.ToastCard(title, message, TimeSpan.FromSeconds(4.2), mode)
+        {
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        card.Closed += closed =>
+        {
+            ToastHost.Items.Remove(closed);
+            DrainToastQueue();
+        };
+        if (newest) ToastHost.Items.Insert(0, card);
+        else ToastHost.Items.Add(card);
+    }
+
+    private void DrainToastQueue()
+    {
+        while (ToastHost.Items.Count < 4 && _toastQueue.Count > 0)
+        {
+            var (title, message) = _toastQueue.Dequeue();
+            PushToast(title, message, newest: false);
+        }
+        UpdateToastMore();
+    }
+
+    private void UpdateToastMore()
+    {
+        ToastMoreText.Text = "+" + _toastQueue.Count;
+        ToastMore.Visibility = _toastQueue.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void TaskBar_Click(object sender, MouseButtonEventArgs e) => TaskListWindow.ShowSingle(this);
+
+    private void TickTasks()
+    {
+        // 进度条 10Hz 刷新，时间文本 1Hz 刷新。
+        if (++_taskTick % 10 == 0)
+            foreach (var task in TaskCenter.Tasks.Take(4)) task.RefreshClock();
+        RefreshTaskBar();
+    }
+
+    /// <summary>窗口底部下载任务条：有进行中的任务就出现（所有页面通用），完成后还保留几秒。</summary>
+    private void RefreshTaskBar()
+    {
+        if (TaskBar is null) return;
+        var tasks = TaskCenter.Tasks;
+        if (!TaskCenter.HasRecentActivity || tasks.Count == 0)
+        {
+            TaskBar.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        TaskBar.Visibility = Visibility.Visible;
+        var current = TaskCenter.Current;
+        if (current is not null)
+        {
+            var running = TaskCenter.RunningCount;
+            SetText(TaskBarTitle, running > 1 ? $"下载任务 ({running})" : "下载任务");
+            SetText(TaskBarDetail, current.Title + " · " + current.DetailLine + (DownloadGate.IsPaused ? " · 已暂停" : ""));
+            SetText(TaskBarPercent, current.PercentText);
+            SetBarValue(current.BarValue);
+            return;
+        }
+
+        // 刚结束：显示最后一条的状态一会儿，再收起。
+        var last = tasks[0];
+        SetText(TaskBarTitle, "下载任务");
+        SetText(TaskBarDetail, last.Title + " · " + last.StateText);
+        SetText(TaskBarPercent, last.PercentText);
+        SetBarValue(last.BarValue);
+    }
+
+    private static void SetText(TextBlock target, string text)
+    {
+        if (!string.Equals(target.Text, text, StringComparison.Ordinal)) target.Text = text;
+    }
+
+    /// <summary>把进度条平滑推到目标值：短动画补间，避免离散汇报造成的“一顿一顿”。</summary>
+    private void SetBarValue(double target)
+    {
+        target = Math.Clamp(target, 0, 100);
+        var from = TaskBarProgress.Value;
+        if (Math.Abs(target - from) < 0.05)
+        {
+            TaskBarProgress.Value = target;
+            return;
+        }
+
+        // 先落基值，再用 Stop 填充的补间覆盖：动画结束后自然停在目标值，也不会回弹。
+        TaskBarProgress.Value = target;
+        if (LauncherApp.I.Settings.AnimationMode == "off")
+        {
+            TaskBarProgress.BeginAnimation(RangeBase.ValueProperty, null);
+            return;
+        }
+
+        TaskBarProgress.BeginAnimation(RangeBase.ValueProperty,
+            new DoubleAnimation(from, target, TimeSpan.FromMilliseconds(260))
+            {
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            });
+    }
+
+    /// <summary>
+    /// 关闭窗口透明：AllowsTransparency 会让 WPF 用分层窗口做软件合成，动画容易发涩。
+    /// 换成普通窗口 + WindowChrome 后走硬件合成，代价是没有圆角和半透明窗口。
+    /// 必须在 Show() 之前调用。
+    /// </summary>
+    public void ApplyPerformanceMode()
+    {
+        AllowsTransparency = false;
+        WindowStyle = WindowStyle.None;
+        Background = new SolidColorBrush(Color.FromRgb(0x0A, 0x0C, 0x0D));
+        WindowChrome.SetWindowChrome(this, new WindowChrome
+        {
+            CaptionHeight = 0,
+            ResizeBorderThickness = new Thickness(6),
+            CornerRadius = new CornerRadius(0),
+            GlassFrameThickness = new Thickness(0),
+            UseAeroCaptionButtons = false
+        });
+        Frame.CornerRadius = new CornerRadius(0);
+    }
+
+    /// <summary>调试用：重播当前页面的切换动画。</summary>
+    public void ReplayPageAnimation()
+    {
+        if (PageHost.Content is FrameworkElement page) AnimatePageIn(page);
     }
 
     public void CloseForGame()
@@ -965,6 +1194,7 @@ public partial class MainWindow : Window
 
         _dropInstalling = true;
         _dropCts = new CancellationTokenSource();
+        using var task = TaskCenter.Begin("安装整合包 " + Path.GetFileNameWithoutExtension(archive), _dropCts);
         DropOverlay.Visibility = Visibility.Visible;
         DropProgress.IsIndeterminate = true;
         DropProgress.Value = 0;
@@ -973,6 +1203,7 @@ public partial class MainWindow : Window
 
         var progress = new Progress<DownloadProgress>(p =>
         {
+            task.Report(p);
             DropStatusText.Text = string.IsNullOrWhiteSpace(p.Detail) ? p.Stage : $"{p.Stage} · {p.Detail}";
             if (p.Fraction is double fraction)
             {
@@ -990,16 +1221,19 @@ public partial class MainWindow : Window
             var result = await LocalModpackService.InstallAsync(archive, Path.GetFileNameWithoutExtension(archive),
                 progress, _dropCts.Token);
             LauncherApp.I.ReloadVersions();
+            task.Done();
             NavigateToVersions(result.Id);
             MessageDialog.Show(this, "整合包安装完成",
                 $"「{result.Name}」已安装\n\n共处理 {result.Files} 个文件，版本已自动创建", "知道了");
         }
         catch (OperationCanceledException)
         {
+            task.Cancelled();
             MessageDialog.Show(this, "已取消", "整合包安装已取消，已下载的文件会保留", "知道了");
         }
         catch (Exception ex)
         {
+            task.Fail(ex.Message);
             Log.Error(ex, "拖入整合包安装失败");
             MessageDialog.Show(this, "整合包安装失败", ex.Message, "关闭", danger: true);
         }

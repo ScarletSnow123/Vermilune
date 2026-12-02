@@ -228,9 +228,11 @@ public static class WallpaperEngineService
     {
         try
         {
+            // 可读目录名：<场景名>-<8 位后缀>；后缀带修改时间，重新打包后旧预览会自动失效。
+            var name = AppPaths.SafeFilePart(Path.GetFileNameWithoutExtension(pkg), 40);
             var key = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes(pkg + "|" + File.GetLastWriteTimeUtc(pkg).Ticks)));
-            return Path.Combine(AppPaths.CacheDir, "WallpaperPreviews", key[..16]);
+                System.Text.Encoding.UTF8.GetBytes(pkg + "|" + File.GetLastWriteTimeUtc(pkg).Ticks)))[..8].ToLowerInvariant();
+            return Path.Combine(AppPaths.CacheDir, "WallpaperPreviews", $"{name}-{key}");
         }
         catch { return Path.Combine(AppPaths.CacheDir, "WallpaperPreviews", "fallback"); }
     }

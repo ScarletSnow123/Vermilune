@@ -115,6 +115,15 @@ public sealed class AppSettings
     public bool EnableVisualEffects { get; set; }
     /// <summary>高级模糊过渡时长，0 - 1000ms，默认 420ms。</summary>
     public int BlurDelayMs { get; set; } = 420;
+
+    /// <summary>界面动画帧率：30 / 60 / 120，重启后生效（WPF 动画时钟上限，高于屏幕刷新率没有意义）。</summary>
+    public int UiFrameRate { get; set; } = 60;
+
+    /// <summary>动态壁纸帧率：15（省电）/ 30 / 60。</summary>
+    public int WallpaperFrameRate { get; set; } = 30;
+
+    /// <summary>性能模式：关闭窗口透明/圆角，让 WPF 走硬件合成，动画更顺；重启后生效。</summary>
+    public bool PerformanceMode { get; set; }
     public string FeaturedImage { get; set; } = "";
     public string FeaturedTitle { get; set; } = "Vermilune 1.3分支";
     public string FeaturedSubtitle { get; set; } = "这个卡片可以自定义哦！";
@@ -220,6 +229,8 @@ public sealed class AppSettings
         FeaturedTitleColor = NormalizeColor(FeaturedTitleColor, "");
         FeaturedSubtitleColor = NormalizeColor(FeaturedSubtitleColor, "");
         BlurDelayMs = Math.Clamp(BlurDelayMs, 360, 1000);
+        if (UiFrameRate is not (30 or 60)) UiFrameRate = 60;   // WPF 上限 60，120 档已下线
+        if (WallpaperFrameRate is not (15 or 30 or 60)) WallpaperFrameRate = 30;
         GameWindowTitle = (GameWindowTitle ?? "").Trim();
         if (GameWindowTitle.Length > 64) GameWindowTitle = GameWindowTitle[..64];
         CustomInfo = (CustomInfo ?? "").Trim();

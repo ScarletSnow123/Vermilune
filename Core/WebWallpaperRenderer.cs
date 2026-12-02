@@ -1,7 +1,7 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
-using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
@@ -15,15 +15,16 @@ public sealed class WebWallpaperRenderer : IDisposable
 {
     private Window? _host;
     private WebView2? _view;
-    private DispatcherTimer? _timer;
+    private TimeSpan _frameInterval = TimeSpan.FromMilliseconds(33);
     private bool _capturing;
     private bool _ready;
 
     public event Action<BitmapSource>? FrameReady;
     public event Action<string>? Failed;
 
-    public async Task StartAsync(string htmlPath)
+    public async Task StartAsync(string htmlPath, int frameRate = 30)
     {
+        _frameInterval = AnimationFps.WallpaperInterval(frameRate);
         try
         {
             _host = new Window
@@ -65,9 +66,8 @@ public sealed class WebWallpaperRenderer : IDisposable
             finally { _view.CoreWebView2.NavigationCompleted -= OnNavigation; }
 
             _ready = true;
-            _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-            _timer.Tick += async (_, _) => await CaptureAsync();
-            _timer.Start();
+            // 自定节奏的抓帧循环：目标 30fps，抓取慢于 33ms 就自然降到能跑满的速度。
+            _ = RenderLoopAsync();
             await CaptureAsync();
         }
         catch (Exception ex)
@@ -78,6 +78,21 @@ public sealed class WebWallpaperRenderer : IDisposable
         }
     }
 
+    private async Task RenderLoopAsync()
+    {
+        var target = _frameInterval;
+        while (_ready)
+        {
+            var start = Stopwatch.GetTimestamp();
+            await CaptureAsync();
+            var elapsed = Stopwatch.GetElapsedTime(start);
+            var wait = target - elapsed;
+            // Task.Delay 的精度只有 ~15ms，落后于目标时直接让出一下继续抓，避免被睡成 20fps。
+            if (wait > TimeSpan.FromMilliseconds(1)) await Task.Delay(wait);
+            else await Task.Yield();
+        }
+    }
+
     private async Task CaptureAsync()
     {
         if (!_ready || _capturing || _view?.CoreWebView2 is null) return;
@@ -85,14 +100,22 @@ public sealed class WebWallpaperRenderer : IDisposable
         try
         {
             using var stream = new MemoryStream();
-            await _view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, stream);
-            stream.Position = 0;
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.StreamSource = stream;
-            bmp.EndInit();
-            bmp.Freeze();
+            // JPEG 比 PNG 编码快得多，壁纸不需要透明通道，能明显提高抓帧速度。
+            await _view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, stream);
+            var bytes = stream.ToArray();
+
+            // 解码放到后台线程再冻结，避免 30fps 下把 UI 线程占满。
+            var bmp = await Task.Run<BitmapSource>(() =>
+            {
+                using var input = new MemoryStream(bytes);
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.StreamSource = input;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            });
             FrameReady?.Invoke(bmp);
         }
         catch (Exception ex)
@@ -105,8 +128,6 @@ public sealed class WebWallpaperRenderer : IDisposable
     public void Stop()
     {
         _ready = false;
-        _timer?.Stop();
-        _timer = null;
         try { _view?.Dispose(); } catch { }
         _view = null;
         try { _host?.Close(); } catch { }

@@ -36,6 +36,8 @@ public partial class DownloadPage : UserControl, IPage
     {
         SourceText.Text = "下载源：" + SourceName(LauncherApp.I.Settings.DownloadSource);
         if (!_loaded) { _loaded = true; _ = LoadManifestAsync(false); }
+        // 可能刚从「版本」页删掉某个版本，回来时按磁盘重新判断一次。
+        if (_selected is not null) ApplyInstalledState(_selected);
     }
 
     public void RefreshState() { }
@@ -127,15 +129,27 @@ public partial class DownloadPage : UserControl, IPage
     private void ShowDetail(RemoteVersion v)
     {
         DetailTitle.Text = v.Id;
-        DetailSub.Text = $"{v.DisplayType} · {v.ReleaseDateText}" + (v.Installed ? " · 已安装" : "");
+        ApplyInstalledState(v);
+        InstallButton.IsEnabled = !_installing;
+        if (NewInstanceButton is not null) NewInstanceButton.IsEnabled = !_installing && _selected is not null;
+        UpdateFabricOptions();
+    }
+
+    /// <summary>
+    /// 按磁盘重新判断“是否已安装”，再刷新说明、按钮文案和新实例按钮。
+    /// 版本清单里的 Installed 是加载时的快照，删掉版本后不能继续沿用。
+    /// </summary>
+    private void ApplyInstalledState(RemoteVersion v)
+    {
+        v.Installed = LauncherApp.I.Versions.VersionExists(v.Id);
+        DetailSub.Text = string.IsNullOrWhiteSpace(v.ReleaseDateText)
+            ? v.DisplayType
+            : $"{v.DisplayType} · {v.ReleaseDateText}";
         DetailNote.Text = v.Installed
             ? "这个版本已经在了\n重装会补齐缺失文件，并用官方 JSON 替换版本 JSON（存档和 Mods 不动）"
             : "安装会下载版本 JSON、客户端 jar、运行库与资源文件\n已存在的文件会跳过";
-        InstallButton.IsEnabled = !_installing;
-        if (NewInstanceButton is not null) NewInstanceButton.IsEnabled = !_installing && _selected is not null;
         UpdateInstallButtonLabel();
         ShowNewInstanceButton(v.Installed);
-        UpdateFabricOptions();
     }
 
     private void ShowNewInstanceButton(bool show)
@@ -314,22 +328,26 @@ public partial class DownloadPage : UserControl, IPage
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         SetInstalling(true, "准备部署 Forge " + mc);
-        var progress = new Progress<DownloadProgress>(p => UpdateProgress(p, "Forge " + mc));
+        using var task = TaskCenter.Begin("部署 Forge " + mc, _cts);
+        var progress = new Progress<DownloadProgress>(task.Report);
         try
         {
             await LauncherApp.I.Downloads.EnsureVanillaAsync(mc, LauncherApp.I.MinecraftDir, progress, _cts.Token);
             var id = await LauncherApp.I.Forge.InstallAsync(mc, forge, LauncherApp.I.MinecraftDir, java.Path, progress, _cts.Token);
             LauncherApp.I.ReloadVersions();
+            task.Done();
             SetInstalling(false, "Forge 安装完成：" + id);
             ForgeStatus.Text = "已安装：" + id + "\n可以到「版本」页选择它";
             LauncherApp.I.Notify("Forge 安装完成", id);
         }
         catch (OperationCanceledException)
         {
+            task.Cancelled();
             SetInstalling(false, "已取消 Forge 安装");
         }
         catch (Exception ex)
         {
+            task.Fail(ex.Message);
             Log.Error(ex, "Forge 部署失败");
             SetInstalling(false, "Forge 部署失败：" + ex.Message);
             await ShowInstallFailureAsync("Forge 部署失败", ex.Message);
@@ -389,7 +407,8 @@ public partial class DownloadPage : UserControl, IPage
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         SetInstalling(true, "准备安装 " + version.Id);
-        var progress = new Progress<DownloadProgress>(p => UpdateProgress(p, version.Id));
+        using var task = TaskCenter.Begin("安装 " + version.Id, _cts);
+        var progress = new Progress<DownloadProgress>(task.Report);
         IProgress<DownloadProgress> reporter = progress;
         try
         {
@@ -474,16 +493,19 @@ public partial class DownloadPage : UserControl, IPage
             LauncherApp.I.SetCurrentVersion(finalId);
             LauncherApp.I.ReloadVersions();
             ShowDetail(version);
+            task.Done();
             SetInstalling(false, "安装完成：" + finalId);
             LauncherApp.I.Notify("安装完成", finalId);
             DetailNote.Text = "安装完成：" + finalId + "\n可以到「启动」页选择并启动";
         }
         catch (OperationCanceledException)
         {
+            task.Cancelled();
             SetInstalling(false, "已取消安装");
         }
         catch (Exception ex)
         {
+            task.Fail(ex.Message);
             Log.Error(ex, "安装版本失败");
             SetInstalling(false, "安装失败：" + ex.Message);
             await ShowInstallFailureAsync("安装失败", ex.Message);
@@ -627,51 +649,20 @@ public partial class DownloadPage : UserControl, IPage
         }
     }
 
-    private void UpdateProgress(DownloadProgress p, string id)
-    {
-        ProgressTitle.Text = p.Stage + " · " + id;
-        ProgressDetail.Text = p.Detail;
-        if (p.Total > 0)
-        {
-            InstallProgress.IsIndeterminate = false;
-            InstallProgress.Value = Math.Clamp(p.Fraction * 100, 0, 100);
-            ProgressPercent.Text = $"{p.Fraction * 100:0}%";
-        }
-        else
-        {
-            InstallProgress.IsIndeterminate = true;
-            ProgressPercent.Text = "";
-        }
-    }
-
     private void SetInstalling(bool installing, string title)
     {
+        // 进度与取消都交给底部任务条 / 任务列表，这里只负责页面自己的按钮状态。
         _installing = installing;
-        ProgressCard.Visibility = installing || title.Contains("完成") || title.Contains("失败") || title.Contains("取消")
-            ? Visibility.Visible : Visibility.Collapsed;
-        ProgressTitle.Text = title;
         InstallButton.IsEnabled = !installing && _selected is not null;
         if (NewInstanceButton is not null) NewInstanceButton.IsEnabled = !installing && _selected is not null;
         InstallFabricButton.IsEnabled = !installing && FabricLoaderCombo.SelectedItem is not null && FabricMcCombo.SelectedItem is not null;
         InstallForgeButton.IsEnabled = !installing && _forgeVersions.Count > 0 && ForgeVersionCombo.SelectedIndex >= 0;
-        if (!installing)
-        {
-            InstallProgress.IsIndeterminate = false;
-            InstallProgress.Value = 0;
-            ProgressPercent.Text = "";
-        }
     }
 
     private async Task ShowInstallFailureAsync(string title, string message)
     {
-        // 先让进度遮罩完成隐藏，否则用户会点到后面的“取消”按钮。
         await Dispatcher.Yield(DispatcherPriority.Render);
         MessageDialog.Show(Window.GetWindow(this), title, message, "关闭", danger: true);
-    }
-
-    private void CancelInstall_Click(object sender, RoutedEventArgs e)
-    {
-        try { _cts?.Cancel(); } catch { }
     }
 
     private async void FabricMc_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -725,7 +716,8 @@ public partial class DownloadPage : UserControl, IPage
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         SetInstalling(true, "准备部署 Fabric");
-        var progress = new Progress<DownloadProgress>(p => UpdateProgress(p, "Fabric " + mc));
+        using var task = TaskCenter.Begin("部署 Fabric " + mc, _cts);
+        var progress = new Progress<DownloadProgress>(task.Report);
         try
         {
             var id = await LauncherApp.I.Downloads.InstallFabricAsync(mc, loader, LauncherApp.I.MinecraftDir, progress, _cts.Token);
@@ -737,16 +729,19 @@ public partial class DownloadPage : UserControl, IPage
                 apiInfo = api is null ? "（未找到匹配的 Fabric API）" : $" + Fabric API {api}";
             }
             LauncherApp.I.ReloadVersions();
+            task.Done();
             SetInstalling(false, "安装完成：" + id);
             FabricStatus.Text = "已安装：" + id + apiInfo + "\n可以到「启动」页选择";
             LauncherApp.I.Notify("Fabric 安装完成", id);
         }
         catch (OperationCanceledException)
         {
+            task.Cancelled();
             SetInstalling(false, "已取消 Fabric 安装");
         }
         catch (Exception ex)
         {
+            task.Fail(ex.Message);
             Log.Error(ex, "部署 Fabric 失败");
             SetInstalling(false, "安装失败：" + ex.Message);
             await ShowInstallFailureAsync("Fabric 安装失败", ex.Message);

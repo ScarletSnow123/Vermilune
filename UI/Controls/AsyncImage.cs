@@ -135,7 +135,22 @@ public sealed class AsyncImage : Image
 
     private static string CachePath(string url)
     {
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)));
-        return Path.Combine(AppPaths.CacheDir, "icons", hash + ".img");
+        // 可读的缓存名：icons/<域名>/<文件名>-<6 位后缀>.img
+        // 后缀只为区分不同 URL 的同名图片，不再拿整串哈希当文件名。
+        var host = "img";
+        var name = "icon";
+        try
+        {
+            if (System.Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            {
+                if (!string.IsNullOrWhiteSpace(uri.Host)) host = AppPaths.SafeFilePart(uri.Host, 40);
+                var leaf = Path.GetFileNameWithoutExtension(System.Uri.UnescapeDataString(uri.AbsolutePath));
+                if (!string.IsNullOrWhiteSpace(leaf)) name = AppPaths.SafeFilePart(leaf, 40);
+            }
+        }
+        catch { }
+
+        var suffix = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)))[..6].ToLowerInvariant();
+        return Path.Combine(AppPaths.CacheDir, "icons", host, $"{name}-{suffix}.img");
     }
 }
