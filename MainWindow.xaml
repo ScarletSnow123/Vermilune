@@ -94,16 +94,18 @@
                 </Grid>
 
                 <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- 左侧导航：默认收成图标条，鼠标移上去展开 -->
-                    <Border x:Name="NavRail" Grid.Column="0" BorderThickness="0" Width="56"
+                    <!-- 左侧导航：布局恒定 56px，展开时靠裁剪+位移滑出 94px，不触发布局 -->
+                    <Border x:Name="NavRail" BorderThickness="0" Width="94"
+                            HorizontalAlignment="Left" Panel.ZIndex="10"
                             Background="{DynamicResource WindowBgBrush}"
                             MouseEnter="NavRail_MouseEnter" MouseLeave="NavRail_MouseLeave">
-                        <Grid>
+                        <Border.Clip>
+                            <RectangleGeometry x:Name="NavRailClip" Rect="0,0,56,4000" />
+                        </Border.Clip>
+                        <Grid x:Name="NavRailContent">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="NavRailShift" X="-19" />
+                            </Grid.RenderTransform>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
@@ -193,7 +195,7 @@
                     </Border>
 
                     <!-- 页面 -->
-                    <ContentControl x:Name="PageHost" Grid.Column="1" Margin="0,8,0,0" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    <ContentControl x:Name="PageHost" Margin="56,8,0,0" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
                 </Grid>
 

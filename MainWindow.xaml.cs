@@ -823,13 +823,14 @@ public partial class MainWindow : Window
             ? TimeSpan.Zero
             : TimeSpan.FromMilliseconds(180);
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var width = expanded ? 94.0 : 56.0;
-        var margin = new Thickness(expanded ? 14 : 8, 12, expanded ? 14 : 8, 0);
 
-        NavRail.BeginAnimation(FrameworkElement.WidthProperty,
-            new DoubleAnimation(width, duration) { EasingFunction = ease });
-        NavRailItems.BeginAnimation(FrameworkElement.MarginProperty,
-            new ThicknessAnimation(margin, duration) { EasingFunction = ease });
+        // 只动裁剪矩形和位移，布局宽度恒定为 56 → 不触发页面重排
+        var clipTo = new Rect(0, 0, expanded ? 94.0 : 56.0, 4000);
+        var shiftTo = expanded ? 0.0 : -19.0;
+        NavRailClip.BeginAnimation(RectangleGeometry.RectProperty,
+            new RectAnimation(clipTo, duration) { EasingFunction = ease });
+        NavRailShift.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(shiftTo, duration) { EasingFunction = ease });
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
