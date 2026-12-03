@@ -19,7 +19,7 @@
     </UserControl.Resources>
 
     <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Left" VerticalAlignment="Center">
-    <Grid Width="1210" Height="720" Margin="0,14,34,28">
+    <Grid Width="1210" Height="720" Margin="16,14,34,28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
