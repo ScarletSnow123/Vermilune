@@ -95,7 +95,7 @@ public sealed class WebWallpaperRenderer : IDisposable
 
     private async Task CaptureAsync()
     {
-        if (!_ready || _capturing || _view?.CoreWebView2 is null) return;
+        if (!_ready || _capturing || UiAnimationGate.Busy || _view?.CoreWebView2 is null) return;
         _capturing = true;
         try
         {

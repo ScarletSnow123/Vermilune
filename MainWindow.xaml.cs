@@ -447,6 +447,7 @@ public partial class MainWindow : Window
             _gifTimer.Tick += (_, _) =>
             {
                 if (_gifFrames is null || _gifFrames.Count == 0) return;
+                if (UiAnimationGate.Busy) return;   // 界面动画期间先别刷帧
                 _gifIndex = (_gifIndex + 1) % _gifFrames.Count;
                 BgImageBrush.ImageSource = _gifFrames[_gifIndex];
                 if (_gifDelays is not null && _gifTimer is not null)
@@ -576,6 +577,7 @@ public partial class MainWindow : Window
     {
         var mode = LauncherApp.I.Settings.AnimationMode;
         if (mode is not ("off" or "fancy")) mode = "smooth";
+        if (mode != "off") HoldAnimatedBackdrop(TimeSpan.FromMilliseconds(360));
         var (translate, scale, rotate) = EnsurePageTransform(page);
         page.BeginAnimation(OpacityProperty, null);
         translate.BeginAnimation(TranslateTransform.YProperty, null);
@@ -821,7 +823,7 @@ public partial class MainWindow : Window
 
         var duration = LauncherApp.I.Settings.AnimationMode == "off"
             ? TimeSpan.Zero
-            : TimeSpan.FromMilliseconds(180);
+            : TimeSpan.FromMilliseconds(200);
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
 
         // 只动裁剪矩形和位移，布局宽度恒定为 56 → 不触发页面重排
@@ -831,6 +833,22 @@ public partial class MainWindow : Window
             new RectAnimation(clipTo, duration) { EasingFunction = ease });
         NavRailShift.BeginAnimation(TranslateTransform.XProperty,
             new DoubleAnimation(shiftTo, duration) { EasingFunction = ease });
+
+        // 动画期间让动态壁纸暂停抓帧，别和它抢帧
+        if (duration > TimeSpan.Zero) HoldAnimatedBackdrop(duration);
+    }
+
+    /// <summary>界面动画期间暂停动态壁纸/GIF，动画结束后恢复。</summary>
+    private void HoldAnimatedBackdrop(TimeSpan duration)
+    {
+        UiAnimationGate.Enter();
+        var timer = new DispatcherTimer { Interval = duration + TimeSpan.FromMilliseconds(60) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            UiAnimationGate.Exit();
+        };
+        timer.Start();
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
