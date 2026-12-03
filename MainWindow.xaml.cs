@@ -811,7 +811,32 @@ public partial class MainWindow : Window
         if (_navExpanded == expanded) return;
         _navExpanded = expanded;
 
+        var mode = LauncherApp.I.Settings.AnimationMode;
         var labels = expanded ? Visibility.Visible : Visibility.Collapsed;
+
+        // WPF 动画时钟锁在 ~60fps，位移型动画在全长 38px 时会看出阶梯。
+        // 流畅档改成"宽度瞬切 + 文字淡入"，没有位移就没有阶梯感；华丽档保留滑动。
+        if (mode == "smooth")
+        {
+            ApplyRailVisual(expanded);
+            var labelList = new[] { NavLaunchLabel, NavSettingsLabel, NavDownloadLabel, NavVersionsLabel,
+                                    NavMultiplayerLabel, NavSyncLabel, NavErrorLabel, NavMoreLabel };
+            foreach (var label in labelList)
+            {
+                label.Visibility = labels;
+                label.BeginAnimation(OpacityProperty, null);
+                if (expanded)
+                {
+                    label.Opacity = 0;
+                    label.BeginAnimation(OpacityProperty,
+                        new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140))
+                        { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+                }
+                else label.Opacity = 1;
+            }
+            return;
+        }
+
         NavLaunchLabel.Visibility = labels;
         NavSettingsLabel.Visibility = labels;
         NavDownloadLabel.Visibility = labels;
@@ -821,9 +846,7 @@ public partial class MainWindow : Window
         NavErrorLabel.Visibility = labels;
         NavMoreLabel.Visibility = labels;
 
-        var duration = LauncherApp.I.Settings.AnimationMode == "off"
-            ? TimeSpan.Zero
-            : TimeSpan.FromMilliseconds(200);
+        var duration = mode == "off" ? TimeSpan.Zero : TimeSpan.FromMilliseconds(200);
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
 
         // 只动裁剪矩形和位移，布局宽度恒定为 56 → 不触发页面重排
@@ -836,6 +859,15 @@ public partial class MainWindow : Window
 
         // 动画期间让动态壁纸暂停抓帧，别和它抢帧
         if (duration > TimeSpan.Zero) HoldAnimatedBackdrop(duration);
+    }
+
+    /// <summary>直接落到目标状态（不做补间）。</summary>
+    private void ApplyRailVisual(bool expanded)
+    {
+        NavRailClip.BeginAnimation(RectangleGeometry.RectProperty, null);
+        NavRailShift.BeginAnimation(TranslateTransform.XProperty, null);
+        NavRailClip.Rect = new Rect(0, 0, expanded ? 94.0 : 56.0, 4000);
+        NavRailShift.X = expanded ? 0.0 : -19.0;
     }
 
     /// <summary>界面动画期间暂停动态壁纸/GIF，动画结束后恢复。</summary>
