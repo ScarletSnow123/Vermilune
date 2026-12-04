@@ -18,8 +18,9 @@
         </Style>
     </UserControl.Resources>
 
-    <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Left" VerticalAlignment="Center">
-    <Grid Width="1210" Height="720" Margin="16,14,34,28">
+    <Grid x:Name="RootHost" ClipToBounds="True">
+    <Grid x:Name="RootCanvas" Width="1210" Height="720" Margin="16,14,34,28"
+          HorizontalAlignment="Left" VerticalAlignment="Top">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -252,5 +253,5 @@
                 Background="#01000000" Visibility="Collapsed"
                 MouseLeftButtonDown="VersionDismissLayer_Click" />
     </Grid>
-    </Viewbox>
+    </Grid>
 </UserControl>

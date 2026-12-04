@@ -26,6 +26,32 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
     private string _launchSub = "未选择版本";
     private DateTime _versionPopupClosedUtc;
 
+    /// <summary>主页画布的基准尺寸（缩放前的设计稿）与四周留白。</summary>
+    private const double CanvasWidth = 1210;
+    private const double CanvasHeight = 720;
+    private const double CanvasMarginH = 16 + 34;
+    private const double CanvasMarginV = 14 + 28;
+
+    /// <summary>
+    /// 整页按比例缩放，同时把画布横向撑到视口宽度：
+    /// 这样最大化时右侧的账号卡/启动按钮会贴住窗口右边，而不是被等比缩放留在中间。
+    /// </summary>
+    private void UpdateCanvasScale()
+    {
+        if (RootHost is null || RootCanvas is null) return;
+        var availableW = RootHost.ActualWidth;
+        var availableH = RootHost.ActualHeight;
+        if (availableW < 40 || availableH < 40) return;
+
+        var scale = Math.Min(availableW / (CanvasWidth + CanvasMarginH),
+                             availableH / (CanvasHeight + CanvasMarginV));
+        scale = Math.Clamp(scale, 0.5, 2.0);
+
+        RootCanvas.LayoutTransform = new ScaleTransform(scale, scale);
+        RootCanvas.Width = Math.Max(CanvasWidth, availableW / scale - CanvasMarginH);
+        RootCanvas.Height = Math.Max(CanvasHeight, availableH / scale - CanvasMarginV);
+    }
+
     public ObservableCollection<VersionInfo> Versions { get; } = new();
 
     public VersionInfo? SelectedVersion
@@ -52,8 +78,10 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
     {
         InitializeComponent();
         DataContext = this;
+        SizeChanged += (_, _) => UpdateCanvasScale();
         Loaded += (_, _) =>
         {
+            UpdateCanvasScale();
             if (Window.GetWindow(this) is { } window)
                 window.Deactivated += (_, _) => CloseVersionPopup();
             Refresh();
