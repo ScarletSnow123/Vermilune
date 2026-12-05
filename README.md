@@ -16,12 +16,6 @@ dotnet build Vermilune.Avalonia.csproj -c Release
 dotnet run --project Vermilune.Avalonia.csproj
 ```
 
-离屏截图（调试用）：
-
-```bash
-Vermilune.Avalonia.exe --shot
-```
-
 ## 功能同步约定
 
 1. WPF 版是参考实现；
