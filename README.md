@@ -59,6 +59,8 @@ dotnet publish Vermilune.csproj -c Release -r win-x64 \
 3. 版本号一一对应：WPF `1.3.x` ↔ Avalonia `1.3.x-ava`；
 4. 只有 UI 技术栈差异（动画实现、控件行为）可以不同，功能与交互结果必须一致。
 
+功能对照表（每个功能在两个版本中的进度）维护在 [Avalonia 仓库的 README](https://github.com/ScarletSnow123/Vermilune-Launcher-Ava#功能对照表)，发版前按表核对。
+
 WPF 版会继续维护，直到 Avalonia 版功能对齐后才切换主线。
 
 ## 数据目录
