@@ -2,6 +2,8 @@
 
 一个使用 **.NET 10 + WPF** 编写的 Windows Minecraft 启动器
 
+> UI 正在用 Avalonia 重写，见 [Vermilune-Launcher-Ava](https://github.com/ScarletSnow123/Vermilune-Launcher-Ava)。两个版本并行维护、功能保持一致。
+
 <p align="center">
   <img src="screenshots/launch-ring.png" width="72%" alt="Vermilune 主页" />
 </p>
@@ -38,6 +40,26 @@ dotnet publish Vermilune.csproj -c Release -r win-x64 \
   -p:DebugType=none \
   -o publish
 ```
+
+## Avalonia 重写版
+
+本仓库是项目的 **WPF 参考实现**（稳定版）。UI 正在用 Avalonia 重写，两个版本并行开发：
+
+| | 本仓库（WPF） | [Vermilune-Launcher-Ava](https://github.com/ScarletSnow123/Vermilune-Launcher-Ava) |
+|---|---|---|
+| 角色 | 参考实现、稳定版 | 重写版、开发中 |
+| 版本线 | `1.3.x` | `1.3.x-ava` |
+| 渲染 | WPF，动画约 60Hz | Avalonia（Skia/GPU），跟随刷新率 |
+| 状态 | 功能完整 | 外壳与主题已可用，页面与 Core 移植中 |
+
+**迁移规则**
+
+1. WPF 版是参考实现：新功能先在这里落地，再同步到 Avalonia 版；
+2. 每次功能更新两边都要有对应实现，不允许只更新一边；
+3. 版本号一一对应：WPF `1.3.x` ↔ Avalonia `1.3.x-ava`；
+4. 只有 UI 技术栈差异（动画实现、控件行为）可以不同，功能与交互结果必须一致。
+
+WPF 版会继续维护，直到 Avalonia 版功能对齐后才切换主线。
 
 ## 数据目录
 
