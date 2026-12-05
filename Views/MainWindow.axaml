@@ -4,8 +4,8 @@
         Title="Vermilune"
         Width="1200" Height="760"
         MinWidth="920" MinHeight="560"
-        Background="{StaticResource Bg}"
-        FontFamily="Inter, Microsoft YaHei UI, Segoe UI"
+        Background="{StaticResource WindowBgBrush}"
+        FontFamily="{StaticResource UiFont}"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="NoChrome"
         ExtendClientAreaTitleBarHeightHint="-1">
@@ -16,21 +16,21 @@
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Background="Transparent"
           PointerPressed="TitleBar_PointerPressed">
       <StackPanel Orientation="Horizontal" Margin="18,0,0,0" Spacing="10" VerticalAlignment="Center">
-        <TextBlock Text="VERMILUNE" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Text}" />
-        <Border Background="#1A1D21" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-          <TextBlock Text="1.3.12-ava" Classes="micro" Foreground="{StaticResource Accent}" />
+        <TextBlock Text="VERMILUNE" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+        <Border Background="{StaticResource Surface2Brush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+          <TextBlock Text="1.3.12-ava" Classes="micro" Foreground="{StaticResource AccentBrush}" />
         </Border>
       </StackPanel>
 
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
         <Button Classes="chrome" Click="Minimize_Click">
-          <Path Data="M3 8 H13" Stroke="{StaticResource Text}" StrokeThickness="1.2" />
+          <Path Data="M3 8 H13" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" />
         </Button>
         <Button Classes="chrome" Click="Maximize_Click">
-          <Path Data="M3.5 3.5 H12.5 V12.5 H3.5 Z" Stroke="{StaticResource Text}" StrokeThickness="1.2" />
+          <Path Data="M3.5 3.5 H12.5 V12.5 H3.5 Z" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" />
         </Button>
         <Button Classes="chrome close" Click="Close_Click">
-          <Path Data="M3.5 3.5 L12.5 12.5 M12.5 3.5 L3.5 12.5" Stroke="{StaticResource Text}" StrokeThickness="1.2" />
+          <Path Data="M3.5 3.5 L12.5 12.5 M12.5 3.5 L3.5 12.5" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" />
         </Button>
       </StackPanel>
     </Grid>
@@ -45,50 +45,50 @@
           <StackPanel Margin="8,12,0,0" Spacing="2">
             <Button Classes="nav">
               <StackPanel Orientation="Horizontal" Spacing="14">
-                <Path Data="M4 2 L14 8 L4 14 Z" Fill="{StaticResource Accent}" />
+                <Path Data="M4 2 L14 8 L4 14 Z" Fill="{StaticResource AccentBrush}" />
                 <TextBlock Classes="navlabel" Text="启动" />
               </StackPanel>
             </Button>
             <Button Classes="nav">
               <StackPanel Orientation="Horizontal" Spacing="14">
-                <Path Data="M2 4 H14 M2 8 H14 M2 12 H14" Stroke="{StaticResource Muted}" StrokeThickness="1.4" />
+                <Path Data="M2 4 H14 M2 8 H14 M2 12 H14" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="设置" />
               </StackPanel>
             </Button>
             <Button Classes="nav">
               <StackPanel Orientation="Horizontal" Spacing="14">
-                <Path Data="M8 2 V11 M4 7 L8 11 L12 7 M3 14 H13" Stroke="{StaticResource Muted}" StrokeThickness="1.4" />
+                <Path Data="M8 2 V11 M4 7 L8 11 L12 7 M3 14 H13" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="下载" />
               </StackPanel>
             </Button>
             <Button Classes="nav">
               <StackPanel Orientation="Horizontal" Spacing="14">
-                <Path Data="M3 5 L8 2 L13 5 V11 L8 14 L3 11 Z" Stroke="{StaticResource Muted}" StrokeThickness="1.4" />
+                <Path Data="M3 5 L8 2 L13 5 V11 L8 14 L3 11 Z" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="版本" />
               </StackPanel>
             </Button>
             <Button Classes="nav">
               <StackPanel Orientation="Horizontal" Spacing="14">
-                <Path Data="M8 1 A7 7 0 1 1 7.9 1 M1 8 H15" Stroke="{StaticResource Muted}" StrokeThickness="1.4" />
+                <Path Data="M8 1 A7 7 0 1 1 7.9 1 M1 8 H15" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="联机" />
               </StackPanel>
             </Button>
             <Button Classes="nav">
               <StackPanel Orientation="Horizontal" Spacing="14">
-                <Path Data="M13 8 A5 5 0 1 1 11 4 M11 1 V4 H14" Stroke="{StaticResource Muted}" StrokeThickness="1.4" />
+                <Path Data="M13 8 A5 5 0 1 1 11 4 M11 1 V4 H14" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="同步" />
               </StackPanel>
             </Button>
             <Button Classes="nav">
               <StackPanel Orientation="Horizontal" Spacing="14">
-                <Path Data="M8 2 L15 14 H1 Z" Stroke="{StaticResource Muted}" StrokeThickness="1.4" />
+                <Path Data="M8 2 L15 14 H1 Z" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="报错" />
               </StackPanel>
             </Button>
             <Button Classes="nav">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M3 8 A1.4 1.4 0 1 1 2.9 8 M8 8 A1.4 1.4 0 1 1 7.9 8 M13 8 A1.4 1.4 0 1 1 12.9 8"
-                      Fill="{StaticResource Muted}" />
+                      Fill="{StaticResource TextSubBrush}" />
                 <TextBlock Classes="navlabel" Text="更多" />
               </StackPanel>
             </Button>
@@ -99,71 +99,112 @@
       </Border>
 
       <!-- 内容 -->
-      <Grid Grid.Column="1" Margin="34,22,34,18" RowDefinitions="Auto,Auto,Auto,*,Auto">
+      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="34,22,34,18" Spacing="14">
 
-        <Grid Row="0" ColumnDefinitions="*,Auto">
-          <TextBlock Classes="micro" Text="SECTION 01 / LAUNCHER" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Classes="micro" Text="AVALONIA REWRITE" Foreground="{StaticResource Accent}" />
-        </Grid>
-
-        <StackPanel Grid.Row="1" Margin="0,14,0,0" Spacing="2">
-          <TextBlock Classes="display" Text="Vermilune" />
-          <TextBlock Text="Avalonia 重写版 · UI 外壳预览" FontSize="13" Foreground="{StaticResource Muted}" />
-        </StackPanel>
-
-        <UniformGrid Grid.Row="2" Columns="4" Margin="0,22,0,0">
-          <Border Classes="card" Margin="0,0,10,0">
-            <StackPanel Spacing="6">
-              <TextBlock Classes="micro" Text="UI 上限" />
-              <TextBlock Text="120 Hz" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
-              <TextBlock Text="跟随显示器刷新率" FontSize="11" Foreground="{StaticResource Dim}" />
-            </StackPanel>
-          </Border>
-          <Border Classes="card" Margin="0,0,10,0">
-            <StackPanel Spacing="6">
-              <TextBlock Classes="micro" Text="旧版 WPF" />
-              <TextBlock Text="60 Hz" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Muted}" />
-              <TextBlock Text="动画时钟被锁死" FontSize="11" Foreground="{StaticResource Dim}" />
-            </StackPanel>
-          </Border>
-          <Border Classes="card" Margin="0,0,10,0">
-            <StackPanel Spacing="6">
-              <TextBlock Classes="micro" Text="可复用核心" />
-              <TextBlock Text="45 / 50" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
-              <TextBlock Text="Core 文件不依赖 WPF" FontSize="11" Foreground="{StaticResource Dim}" />
-            </StackPanel>
-          </Border>
-          <Border Classes="card">
-            <StackPanel Spacing="6">
-              <TextBlock Classes="micro" Text="需重写" />
-              <TextBlock Text="29" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
-              <TextBlock Text="个 XAML 视图" FontSize="11" Foreground="{StaticResource Dim}" />
-            </StackPanel>
-          </Border>
-        </UniformGrid>
-
-        <Border Grid.Row="3" Classes="card" Margin="0,14,0,0" VerticalAlignment="Stretch">
-          <Grid RowDefinitions="Auto,*">
-            <TextBlock Classes="micro" Text="MIGRATION PLAN" />
-            <StackPanel Grid.Row="1" Margin="0,10,0,0" Spacing="8">
-              <TextBlock Text="01  窗口外壳：自绘标题栏、导航栏悬停展开（本页已可用）" FontSize="12" Foreground="{StaticResource Muted}" />
-              <TextBlock Text="02  主题：颜色、字体、圆角、微标签体系" FontSize="12" Foreground="{StaticResource Muted}" />
-              <TextBlock Text="03  页面：启动 / 设置 / 版本 / 下载 / 联机 / 同步 / 报错 / 更多" FontSize="12" Foreground="{StaticResource Muted}" />
-              <TextBlock Text="04  核心：移植 Core（网络、下载、Java、启动、账户）" FontSize="12" Foreground="{StaticResource Muted}" />
-            </StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="micro" Text="SECTION 01 / THEME" />
+            <TextBlock Grid.Column="1" Classes="micro" Text="AVALONIA REWRITE" Foreground="{StaticResource AccentBrush}" />
           </Grid>
-        </Border>
 
-        <TextBlock Grid.Row="4" Classes="micro" Margin="2,10,0,0"
-                   Text="此版本与 WPF 版并行开发，版本号区分：1.3.12-ava" />
-      </Grid>
+          <StackPanel Spacing="2">
+            <TextBlock Classes="display" Text="Vermilune" />
+            <TextBlock Classes="sub" Text="Avalonia 主题移植 · 1.3.12-ava" />
+          </StackPanel>
+
+          <!-- 按钮 -->
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="micro" Text="BUTTONS" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Classes="primary" Content="启动游戏" />
+                <Button Classes="soft" Content="切换账号" />
+                <Button Classes="ghost" Content="打开目录" />
+                <Button Classes="link" Content="了解更多" />
+                <Button Classes="danger" Content="卸载" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- 输入与标记 -->
+          <Grid ColumnDefinitions="*,14,320">
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="micro" Text="INPUT" />
+                <TextBox Watermark="输入实例名称…" Text="Vermilune 26.3" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <ToggleSwitch IsChecked="True" />
+                  <TextBlock Classes="sub" Text="高级视觉效果" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="micro" Text="TAGS &amp; PROGRESS" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Border Classes="pill">
+                    <TextBlock Text="Vanilla" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
+                  </Border>
+                  <Border Classes="pill">
+                    <TextBlock Text="Fabric" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
+                  </Border>
+                  <Border Classes="pill">
+                    <TextBlock Text="Java 21" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
+                  </Border>
+                </StackPanel>
+                <ProgressBar Value="62" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="mono" Text="正在校验资源…" />
+                  <TextBlock Grid.Column="1" Classes="mono" Text="62%" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- 统计 -->
+          <UniformGrid Columns="4">
+            <Border Classes="card" Margin="0,0,10,0">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="UI 上限" />
+                <TextBlock Text="120 Hz" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Classes="muted" Text="跟随显示器刷新率" />
+              </StackPanel>
+            </Border>
+            <Border Classes="card" Margin="0,0,10,0">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="旧版 WPF" />
+                <TextBlock Text="60 Hz" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextSubBrush}" />
+                <TextBlock Classes="muted" Text="动画时钟被锁死" />
+              </StackPanel>
+            </Border>
+            <Border Classes="card" Margin="0,0,10,0">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="可复用核心" />
+                <TextBlock Text="45 / 50" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                <TextBlock Classes="muted" Text="Core 文件不依赖 WPF" />
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="micro" Text="需重写" />
+                <TextBlock Text="29" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                <TextBlock Classes="muted" Text="个 XAML 视图" />
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+
+          <TextBlock Classes="micro" Margin="2,2,0,0"
+                     Text="主题取自 WPF 版 Theme.xaml：同一套颜色、字体、圆角与语义色" />
+        </StackPanel>
+      </ScrollViewer>
     </Grid>
 
     <!-- 状态栏 -->
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Background="#0E1013">
       <StackPanel Orientation="Horizontal" Spacing="8" Margin="14,0,0,0" VerticalAlignment="Center">
-        <Ellipse Width="6" Height="6" Fill="{StaticResource Accent}" />
-        <TextBlock Classes="micro" Text="READY" Foreground="{StaticResource Muted}" />
+        <Ellipse Width="6" Height="6" Fill="{StaticResource AccentBrush}" />
+        <TextBlock Classes="micro" Text="READY" Foreground="{StaticResource TextSubBrush}" />
       </StackPanel>
       <TextBlock Grid.Column="1" Classes="micro" Text="AVALONIA 11.3 · .NET 10" Margin="0,0,14,0" VerticalAlignment="Center" />
     </Grid>
