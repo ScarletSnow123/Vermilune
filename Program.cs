@@ -11,6 +11,11 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // 开发/调试：允许把数据目录指到别处（--data-dir <path> 或 VERMILUNE_DATA_DIR）
+        var dataDir = args.SkipWhile(a => a != "--data-dir").Skip(1).FirstOrDefault()
+                      ?? Environment.GetEnvironmentVariable("VERMILUNE_DATA_DIR");
+        if (!string.IsNullOrWhiteSpace(dataDir)) AppPaths.UseDataDir(Path.GetFullPath(dataDir));
+
         if (args.Contains("--selftest"))
         {
             SelfTest();

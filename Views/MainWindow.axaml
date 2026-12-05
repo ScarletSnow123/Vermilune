@@ -43,49 +43,49 @@
               PointerEntered="Rail_PointerEntered" PointerExited="Rail_PointerExited">
         <Grid Width="190" HorizontalAlignment="Left" RowDefinitions="Auto,*,Auto">
           <StackPanel Margin="8,12,0,0" Spacing="2">
-            <Button Classes="nav">
+            <Button Classes="nav" Tag="launch" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M4 2 L14 8 L4 14 Z" Fill="{StaticResource AccentBrush}" />
                 <TextBlock Classes="navlabel" Text="启动" />
               </StackPanel>
             </Button>
-            <Button Classes="nav">
+            <Button Classes="nav" Tag="settings" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M2 4 H14 M2 8 H14 M2 12 H14" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="设置" />
               </StackPanel>
             </Button>
-            <Button Classes="nav">
+            <Button Classes="nav" Tag="download" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M8 2 V11 M4 7 L8 11 L12 7 M3 14 H13" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="下载" />
               </StackPanel>
             </Button>
-            <Button Classes="nav">
+            <Button Classes="nav" Tag="versions" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M3 5 L8 2 L13 5 V11 L8 14 L3 11 Z" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="版本" />
               </StackPanel>
             </Button>
-            <Button Classes="nav">
+            <Button Classes="nav" Tag="multiplayer" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M8 1 A7 7 0 1 1 7.9 1 M1 8 H15" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="联机" />
               </StackPanel>
             </Button>
-            <Button Classes="nav">
+            <Button Classes="nav" Tag="sync" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M13 8 A5 5 0 1 1 11 4 M11 1 V4 H14" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="同步" />
               </StackPanel>
             </Button>
-            <Button Classes="nav">
+            <Button Classes="nav" Tag="error" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M8 2 L15 14 H1 Z" Stroke="{StaticResource TextSubBrush}" StrokeThickness="1.4" />
                 <TextBlock Classes="navlabel" Text="报错" />
               </StackPanel>
             </Button>
-            <Button Classes="nav">
+            <Button Classes="nav" Tag="more" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Path Data="M3 8 A1.4 1.4 0 1 1 2.9 8 M8 8 A1.4 1.4 0 1 1 7.9 8 M13 8 A1.4 1.4 0 1 1 12.9 8"
                       Fill="{StaticResource TextSubBrush}" />
@@ -98,106 +98,8 @@
         </Grid>
       </Border>
 
-      <!-- 内容 -->
-      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="34,22,34,18" Spacing="14">
-
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="micro" Text="SECTION 01 / THEME" />
-            <TextBlock Grid.Column="1" Classes="micro" Text="AVALONIA REWRITE" Foreground="{StaticResource AccentBrush}" />
-          </Grid>
-
-          <StackPanel Spacing="2">
-            <TextBlock Classes="display" Text="Vermilune" />
-            <TextBlock Classes="sub" Text="Avalonia 主题移植 · 1.3.12-ava" />
-          </StackPanel>
-
-          <!-- 按钮 -->
-          <Border Classes="card">
-            <StackPanel Spacing="12">
-              <TextBlock Classes="micro" Text="BUTTONS" />
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <Button Classes="primary" Content="启动游戏" />
-                <Button Classes="soft" Content="切换账号" />
-                <Button Classes="ghost" Content="打开目录" />
-                <Button Classes="link" Content="了解更多" />
-                <Button Classes="danger" Content="卸载" />
-              </StackPanel>
-            </StackPanel>
-          </Border>
-
-          <!-- 输入与标记 -->
-          <Grid ColumnDefinitions="*,14,320">
-            <Border Classes="card">
-              <StackPanel Spacing="12">
-                <TextBlock Classes="micro" Text="INPUT" />
-                <TextBox Watermark="输入实例名称…" Text="Vermilune 26.3" />
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <ToggleSwitch IsChecked="True" />
-                  <TextBlock Classes="sub" Text="高级视觉效果" VerticalAlignment="Center" />
-                </StackPanel>
-              </StackPanel>
-            </Border>
-
-            <Border Grid.Column="2" Classes="card">
-              <StackPanel Spacing="12">
-                <TextBlock Classes="micro" Text="TAGS &amp; PROGRESS" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Border Classes="pill">
-                    <TextBlock Text="Vanilla" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
-                  </Border>
-                  <Border Classes="pill">
-                    <TextBlock Text="Fabric" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
-                  </Border>
-                  <Border Classes="pill">
-                    <TextBlock Text="Java 21" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
-                  </Border>
-                </StackPanel>
-                <ProgressBar Value="62" />
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Classes="mono" Text="正在校验资源…" />
-                  <TextBlock Grid.Column="1" Classes="mono" Text="62%" />
-                </Grid>
-              </StackPanel>
-            </Border>
-          </Grid>
-
-          <!-- 统计 -->
-          <UniformGrid Columns="4">
-            <Border Classes="card" Margin="0,0,10,0">
-              <StackPanel Spacing="6">
-                <TextBlock Classes="micro" Text="UI 上限" />
-                <TextBlock Text="120 Hz" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
-                <TextBlock Classes="muted" Text="跟随显示器刷新率" />
-              </StackPanel>
-            </Border>
-            <Border Classes="card" Margin="0,0,10,0">
-              <StackPanel Spacing="6">
-                <TextBlock Classes="micro" Text="旧版 WPF" />
-                <TextBlock Text="60 Hz" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextSubBrush}" />
-                <TextBlock Classes="muted" Text="动画时钟被锁死" />
-              </StackPanel>
-            </Border>
-            <Border Classes="card" Margin="0,0,10,0">
-              <StackPanel Spacing="6">
-                <TextBlock Classes="micro" Text="可复用核心" />
-                <TextBlock Text="45 / 50" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                <TextBlock Classes="muted" Text="Core 文件不依赖 WPF" />
-              </StackPanel>
-            </Border>
-            <Border Classes="card">
-              <StackPanel Spacing="6">
-                <TextBlock Classes="micro" Text="需重写" />
-                <TextBlock Text="29" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                <TextBlock Classes="muted" Text="个 XAML 视图" />
-              </StackPanel>
-            </Border>
-          </UniformGrid>
-
-          <TextBlock Classes="micro" Margin="2,2,0,0"
-                     Text="主题取自 WPF 版 Theme.xaml：同一套颜色、字体、圆角与语义色" />
-        </StackPanel>
-      </ScrollViewer>
+      <!-- 页面容器 -->
+      <ContentControl x:Name="PageHost" Grid.Column="1" />
     </Grid>
 
     <!-- 状态栏 -->

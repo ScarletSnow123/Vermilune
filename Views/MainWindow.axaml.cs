@@ -12,10 +12,29 @@ namespace Vermilune.Avalonia.Views;
 
 public partial class MainWindow : Window
 {
+    private LaunchPage? _launchPage;
+    private ThemePreviewPage? _previewPage;
+
     public MainWindow()
     {
         InitializeComponent();
         Opened += OnOpened;
+        ShowPage("launch");
+    }
+
+    /// <summary>切换页面。没移植完成的页面暂时落在主题预览页上。</summary>
+    private void ShowPage(string key)
+    {
+        PageHost.Content = key switch
+        {
+            "launch" => _launchPage ??= new LaunchPage(),
+            _ => _previewPage ??= new ThemePreviewPage()
+        };
+    }
+
+    private void Nav_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string key }) ShowPage(key);
     }
 
     private void OnOpened(object? sender, EventArgs e)

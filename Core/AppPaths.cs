@@ -19,6 +19,12 @@ public static class AppPaths
     public static string SkinCacheDir => Path.Combine(CacheDir, "skins");
     public static bool IsPortable { get; private set; } = true;
 
+    /// <summary>开发/测试用：在 <see cref="EnsureInitialized"/> 之前切换数据目录。</summary>
+    public static void UseDataDir(string dir)
+    {
+        if (!string.IsNullOrWhiteSpace(dir)) DataDir = dir;
+    }
+
     public static void EnsureInitialized()
     {
         try
