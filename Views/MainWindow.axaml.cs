@@ -1,0 +1,78 @@
+using System;
+using System.IO;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+
+namespace Vermilune.Avalonia.Views;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        Opened += OnOpened;
+    }
+
+    private void OnOpened(object? sender, EventArgs e)
+    {
+        var args = Environment.GetCommandLineArgs();
+        if (!args.Any(a => a.StartsWith("--shot", StringComparison.OrdinalIgnoreCase))) return;
+        if (args.Contains("--shot-open") && this.FindControl<Border>("NavRail") is { } rail)
+        {
+            rail.Classes.Add("open");
+            Dispatcher.UIThread.Post(() => Console.WriteLine($"rail width = {rail.Bounds.Width}"), DispatcherPriority.Background);
+        }
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            try
+            {
+                var scaling = RenderScaling;
+                var w = (int)Math.Round(ClientSize.Width * scaling);
+                var h = (int)Math.Round(ClientSize.Height * scaling);
+                var bmp = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96 * scaling, 96 * scaling));
+                bmp.Render(this);
+                var path = Path.Combine(Path.GetTempPath(), "ava-shot.png");
+                bmp.Save(path);
+                Console.WriteLine("shot " + path);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("shot failed: " + ex);
+            }
+            Close();
+        };
+        timer.Start();
+    }
+
+    private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (e.Source is Button) return;
+        BeginMoveDrag(e);
+    }
+
+    private void Rail_PointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control rail) rail.Classes.Add("open");
+    }
+
+    private void Rail_PointerExited(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control rail) rail.Classes.Remove("open");
+    }
+
+    private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Maximize_Click(object? sender, RoutedEventArgs e)
+        => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void Close_Click(object? sender, RoutedEventArgs e) => Close();
+}

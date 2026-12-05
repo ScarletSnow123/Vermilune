@@ -1,0 +1,105 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Styles.Resources>
+    <SolidColorBrush x:Key="Bg" Color="#0B0C0E" />
+    <SolidColorBrush x:Key="Panel" Color="#121417" />
+    <SolidColorBrush x:Key="PanelRaised" Color="#171A1E" />
+    <SolidColorBrush x:Key="Stroke" Color="#20242A" />
+    <SolidColorBrush x:Key="Text" Color="#E8EAEC" />
+    <SolidColorBrush x:Key="Muted" Color="#8A9099" />
+    <SolidColorBrush x:Key="Dim" Color="#5A6068" />
+    <SolidColorBrush x:Key="Accent" Color="#E5B567" />
+  </Styles.Resources>
+
+  <!-- 等宽微标签 -->
+  <Style Selector="TextBlock.micro">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, monospace" />
+    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="Foreground" Value="{StaticResource Dim}" />
+  </Style>
+
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontFamily" Value="Inter, Microsoft YaHei UI, Segoe UI" />
+    <Setter Property="FontSize" Value="44" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource Text}" />
+  </Style>
+
+  <!-- 左侧导航 -->
+  <Style Selector="Border.rail">
+    <Setter Property="Width" Value="64" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Background" Value="#0E1013" />
+    <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Width" Duration="0:0:0.18" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.rail.open">
+    <Setter Property="Width" Value="190" />
+  </Style>
+
+  <Style Selector="Button.nav">
+    <Setter Property="Height" Value="44" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="14,0">
+          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.nav:pointerover /template/ Border#Bd">
+    <Setter Property="Background" Value="#171A1E" />
+  </Style>
+
+  <Style Selector="TextBlock.navlabel">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.rail.open TextBlock.navlabel">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <!-- 标题栏按钮 -->
+  <Style Selector="Button.chrome">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.chrome:pointerover /template/ Border#Bd">
+    <Setter Property="Background" Value="#1B1E23" />
+  </Style>
+  <Style Selector="Button.chrome.close:pointerover /template/ Border#Bd">
+    <Setter Property="Background" Value="#C42B1C" />
+  </Style>
+
+  <!-- 面板 -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{StaticResource Panel}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Stroke}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="18" />
+  </Style>
+
+</Styles>
