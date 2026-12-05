@@ -1,12 +1,61 @@
 using System;
+using System.IO;
+using System.Linq;
 using Avalonia;
+using Vermilune.Core;
 
 namespace Vermilune.Avalonia;
 
 internal static class Program
 {
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        if (args.Contains("--selftest"))
+        {
+            SelfTest();
+            return;
+        }
+
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    /// <summary>无界面自检：确认移植过来的 Core 能在 Avalonia 宿主里跑起来。</summary>
+    private static void SelfTest()
+    {
+        var failures = 0;
+        void Check(string name, bool ok, string detail = "")
+        {
+            Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name}{(detail.Length > 0 ? " — " + detail : "")}");
+            if (!ok) failures++;
+        }
+
+        AppPaths.EnsureInitialized();
+        Check("数据目录", Directory.Exists(AppPaths.DataDir), AppPaths.DataDir);
+
+        var settings = SettingsStore.Load();
+        Check("设置读取", settings is not null, $"HomeLayout={settings.HomeLayout}, 内存={settings.MemoryMb}MB");
+
+        AnimationFps.Initialize(settings.UiFrameRate);
+        Check("动画帧率", AnimationFps.Ui is 30 or 60, $"{AnimationFps.Ui} fps");
+
+        var skinDir = Path.Combine(AppPaths.DataDir, "Skins");
+        var skin = Directory.Exists(skinDir)
+            ? Directory.GetFiles(skinDir, "*.png").FirstOrDefault()
+            : null;
+        if (skin is not null)
+        {
+            var valid = SkinService.ValidateSkin(skin, out var error);
+            Check("皮肤校验", valid, valid ? Path.GetFileName(skin) : error);
+        }
+        else
+        {
+            Console.WriteLine("skip 皮肤校验 — 本地没有皮肤文件");
+        }
+
+        Console.WriteLine(failures == 0 ? "ALL PASS" : $"{failures} FAILED");
+        Environment.Exit(failures == 0 ? 0 : 1);
+    }
 
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
