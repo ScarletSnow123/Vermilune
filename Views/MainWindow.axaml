@@ -28,15 +28,15 @@
 
       <TextBlock x:Name="PageCounter" Grid.Column="1" Classes="micro" VerticalAlignment="Center" Margin="0,0,14,0" />
 
-      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2" Margin="0,0,6,0">
         <Button Classes="chrome" Click="Minimize_Click">
-          <Path Data="M3 8 H13" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" />
+          <Path Data="M3 8 H13" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" Width="10" Height="10" Stretch="None" />
         </Button>
         <Button Classes="chrome" Click="Maximize_Click">
-          <Path Data="M3.5 3.5 H12.5 V12.5 H3.5 Z" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" />
+          <Path Data="M3.5 3.5 H12.5 V12.5 H3.5 Z" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" Width="10" Height="10" Stretch="None" />
         </Button>
         <Button Classes="chrome close" Click="Close_Click">
-          <Path Data="M3.5 3.5 L12.5 12.5 M12.5 3.5 L3.5 12.5" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" />
+          <Path Data="M3.5 3.5 L12.5 12.5 M12.5 3.5 L3.5 12.5" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" Width="10" Height="10" Stretch="None" />
         </Button>
       </StackPanel>
     </Grid>
