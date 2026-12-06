@@ -7,7 +7,7 @@
 
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Classes="micro" Text="SECTION 02 / THEME" />
-        <TextBlock Grid.Column="1" Classes="micro" Text="AVALONIA REWRITE" Foreground="{StaticResource AccentBrush}" />
+        <TextBlock Grid.Column="1" Classes="micro" Text="AVALONIA REWRITE" Foreground="{DynamicResource AccentBrush}" />
       </Grid>
 
       <StackPanel Spacing="2">
@@ -45,13 +45,13 @@
             <TextBlock Classes="micro" Text="TAGS &amp; PROGRESS" />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Border Classes="pill">
-                <TextBlock Text="Vanilla" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="Vanilla" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" />
               </Border>
               <Border Classes="pill">
-                <TextBlock Text="Fabric" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="Fabric" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" />
               </Border>
               <Border Classes="pill">
-                <TextBlock Text="Java 21" FontSize="10.5" Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="Java 21" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" />
               </Border>
             </StackPanel>
             <ProgressBar Value="62" />

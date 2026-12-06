@@ -18,7 +18,7 @@
       <StackPanel Orientation="Horizontal" Margin="18,0,0,0" Spacing="10" VerticalAlignment="Center">
         <TextBlock Text="VERMILUNE" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
         <Border Background="{StaticResource Surface2Brush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-          <TextBlock Text="1.3.12-ava" Classes="micro" Foreground="{StaticResource AccentBrush}" />
+          <TextBlock Text="1.3.12-ava" Classes="micro" Foreground="{DynamicResource AccentBrush}" />
         </Border>
       </StackPanel>
 
@@ -45,7 +45,7 @@
           <StackPanel Margin="8,12,0,0" Spacing="2">
             <Button Classes="nav" Tag="launch" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
-                <Path Data="M4 2 L14 8 L4 14 Z" Fill="{StaticResource AccentBrush}" />
+                <Path Data="M4 2 L14 8 L4 14 Z" Fill="{DynamicResource AccentBrush}" />
                 <TextBlock Classes="navlabel" Text="启动" />
               </StackPanel>
             </Button>
@@ -105,7 +105,7 @@
     <!-- 状态栏 -->
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Background="#0E1013">
       <StackPanel Orientation="Horizontal" Spacing="8" Margin="14,0,0,0" VerticalAlignment="Center">
-        <Ellipse Width="6" Height="6" Fill="{StaticResource AccentBrush}" />
+        <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" />
         <TextBlock Classes="micro" Text="READY" Foreground="{StaticResource TextSubBrush}" />
       </StackPanel>
       <TextBlock Grid.Column="1" Classes="micro" Text="AVALONIA 11.3 · .NET 10" Margin="0,0,14,0" VerticalAlignment="Center" />

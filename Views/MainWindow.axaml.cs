@@ -14,6 +14,7 @@ public partial class MainWindow : Window
 {
     private LaunchPage? _launchPage;
     private ThemePreviewPage? _previewPage;
+    private SettingsPage? _settingsPage;
 
     public MainWindow()
     {
@@ -28,6 +29,7 @@ public partial class MainWindow : Window
         PageHost.Content = key switch
         {
             "launch" => _launchPage ??= new LaunchPage(),
+            "settings" => _settingsPage ??= new SettingsPage(),
             _ => _previewPage ??= new ThemePreviewPage()
         };
     }
@@ -40,6 +42,8 @@ public partial class MainWindow : Window
     private void OnOpened(object? sender, EventArgs e)
     {
         var args = Environment.GetCommandLineArgs();
+        var pageIndex = Array.IndexOf(args, "--page");
+        if (pageIndex >= 0 && pageIndex + 1 < args.Length) ShowPage(args[pageIndex + 1]);
         if (!args.Any(a => a.StartsWith("--shot", StringComparison.OrdinalIgnoreCase))) return;
         if (args.Contains("--shot-open") && this.FindControl<Border>("NavRail") is { } rail)
         {

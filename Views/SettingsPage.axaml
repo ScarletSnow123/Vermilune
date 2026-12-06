@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vermilune.Avalonia.Views.SettingsPage"
+             x:CompileBindings="False">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="34,22,34,18" Spacing="14">
+
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="micro" Text="SECTION 03 / SETTINGS" />
+        <TextBlock Grid.Column="1" Classes="micro" Text="1.3.12-ava" />
+      </Grid>
+
+      <TextBlock Classes="display" Text="设置" />
+
+      <!-- 分页 -->
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <RadioButton Classes="tab" GroupName="SettingsTab" Tag="appearance" Content="外观"
+                     IsChecked="True" Checked="Tab_Checked" />
+        <RadioButton Classes="tab" GroupName="SettingsTab" Tag="launch" Content="启动" Checked="Tab_Checked" />
+        <RadioButton Classes="tab" GroupName="SettingsTab" Tag="download" Content="下载" Checked="Tab_Checked" />
+        <RadioButton Classes="tab" GroupName="SettingsTab" Tag="data" Content="数据" Checked="Tab_Checked" />
+        <RadioButton Classes="tab" GroupName="SettingsTab" Tag="advanced" Content="高级" Checked="Tab_Checked" />
+      </StackPanel>
+
+      <!-- 外观 -->
+      <Border x:Name="PanelAppearance" Classes="card">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="section" Text="主页样式" />
+              <TextBlock Classes="muted" Text="旧版卡片与新版全屏二选一" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <RadioButton Classes="seg" GroupName="HomeLayout" Tag="classic" Content="旧版" Checked="HomeLayout_Checked" />
+              <RadioButton Classes="seg" GroupName="HomeLayout" Tag="modern" Content="新版" Checked="HomeLayout_Checked" />
+            </StackPanel>
+          </Grid>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="强调色" />
+                <TextBlock Classes="muted" Text="立即生效，只影响强调与高亮" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Border Classes="swatch" Background="#8FD6B4" Tag="#8FD6B4" PointerPressed="Accent_Click" />
+                <Border Classes="swatch" Background="#F2A0B5" Tag="#F2A0B5" PointerPressed="Accent_Click" />
+                <Border Classes="swatch" Background="#E5B567" Tag="#E5B567" PointerPressed="Accent_Click" />
+                <Border Classes="swatch" Background="#7FB5F0" Tag="#7FB5F0" PointerPressed="Accent_Click" />
+                <Border Classes="swatch" Background="#B49BE8" Tag="#B49BE8" PointerPressed="Accent_Click" />
+                <Border Classes="swatch" Background="#EB6B6B" Tag="#EB6B6B" PointerPressed="Accent_Click" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="动画效果" />
+                <TextBlock Classes="muted" Text="关闭后所有过渡瞬切" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <RadioButton Classes="seg" GroupName="AnimMode" Tag="off" Content="关" Checked="AnimationMode_Checked" />
+                <RadioButton Classes="seg" GroupName="AnimMode" Tag="smooth" Content="流畅" Checked="AnimationMode_Checked" />
+                <RadioButton Classes="seg" GroupName="AnimMode" Tag="fancy" Content="华丽" Checked="AnimationMode_Checked" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="高级视觉效果" />
+                <TextBlock Classes="muted" Text="模糊与缓存，会多吃一点显存" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" x:Name="EffectsSwitch" IsCheckedChanged="Effects_Toggled" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="界面刷新率" />
+                <TextBlock Classes="muted" Text="Avalonia 跟随显示器刷新率，这里只保留设置项" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <RadioButton Classes="seg" GroupName="UiFps" Tag="30" Content="30" Checked="UiFps_Checked" />
+                <RadioButton Classes="seg" GroupName="UiFps" Tag="60" Content="60" Checked="UiFps_Checked" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="动态壁纸帧率" />
+                <TextBlock Classes="muted" Text="这个功能不保证是否起效" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <RadioButton Classes="seg" GroupName="WallFps" Tag="15" Content="省电" Checked="WallFps_Checked" />
+                <RadioButton Classes="seg" GroupName="WallFps" Tag="30" Content="30" Checked="WallFps_Checked" />
+                <RadioButton Classes="seg" GroupName="WallFps" Tag="60" Content="60" Checked="WallFps_Checked" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row last">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="性能模式" />
+                <TextBlock Classes="muted" Text="关闭窗口透明以及圆角（WPF 专用，Avalonia 版仅保留设置项）" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" x:Name="PerformanceSwitch" IsCheckedChanged="Performance_Toggled" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- 启动 -->
+      <Border x:Name="PanelLaunch" Classes="card" IsVisible="False">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="section" Text="内存分配" />
+              <TextBlock Classes="muted" Text="给游戏进程的堆内存，超过物理内存会警告" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Slider x:Name="MemorySlider" Width="220" Minimum="1024" Maximum="16384" TickFrequency="256"
+                      IsSnapToTickEnabled="True" ValueChanged="Memory_Changed" />
+              <TextBlock x:Name="MemoryText" Classes="mono" Width="72" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+
+          <Border Classes="row last">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="版本隔离" />
+                <TextBlock Classes="muted" Text="每个实例独立存档与 Mod 目录" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" x:Name="IsolationSwitch" IsCheckedChanged="Isolation_Toggled" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- 下载 -->
+      <Border x:Name="PanelDownload" Classes="card" IsVisible="False">
+        <StackPanel>
+          <Border Classes="row last">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="下载源" />
+                <TextBlock Classes="muted" Text="官方源或 BMCLAPI 镜像" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <RadioButton Classes="seg" GroupName="Source" Tag="auto" Content="自动" Checked="Source_Checked" />
+                <RadioButton Classes="seg" GroupName="Source" Tag="official" Content="官方" Checked="Source_Checked" />
+                <RadioButton Classes="seg" GroupName="Source" Tag="bmclapi" Content="镜像" Checked="Source_Checked" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- 数据 -->
+      <Border x:Name="PanelData" Classes="card" IsVisible="False">
+        <StackPanel>
+          <Border Classes="row last">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="数据目录" />
+                <TextBlock x:Name="DataDirText" Classes="muted" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="soft" Content="打开目录" Click="OpenDataDir_Click" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- 高级 -->
+      <Border x:Name="PanelAdvanced" Classes="card" IsVisible="False">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section" Text="高级" />
+          <TextBlock Classes="muted" Text="调试面板、更新提示等功能还在移植中。" />
+          <TextBlock Classes="mono" Text="相同功能会在两个版本中保持一致，参考 README 的同步约定。" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
