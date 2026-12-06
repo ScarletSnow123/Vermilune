@@ -17,6 +17,7 @@
     <Product>Vermilune Avalonia</Product>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,5 +27,6 @@
     <PackageReference Include="Avalonia.Diagnostics" Version="11.3.23" Condition="'$(Configuration)' == 'Debug'" />
     <PackageReference Include="Open.Nat" Version="2.1.0" />
     <PackageReference Include="System.Management" Version="10.0.15" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
   </ItemGroup>
 </Project>

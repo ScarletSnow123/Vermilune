@@ -123,11 +123,76 @@ public partial class MainWindow : Window
         if (string.IsNullOrEmpty(path) || path == _backdropPath) return;
         try
         {
+            if (AnimatedBackdrop.LooksAnimated(path))
+            {
+                var animated = await Task.Run(() => AnimatedBackdrop.Load(path));
+                if (animated is not null)
+                {
+                    StopAnimatedBackdrop();
+                    _animated = animated;
+                    Backdrop.Source = animated.Current;
+                    Backdrop.Opacity = Math.Clamp(opacity <= 0 ? 0.34 : opacity, 0.05, 1);
+                    StartAnimatedBackdrop();
+                    _backdropPath = path;
+                    return;
+                }
+            }
+
             Backdrop.Source = new Bitmap(path);
             Backdrop.Opacity = Math.Clamp(opacity <= 0 ? 0.34 : opacity, 0.05, 1);
             _backdropPath = path;
         }
         catch (Exception ex) { Console.WriteLine("backdrop load: " + ex.Message); }
+    }
+
+    private AnimatedBackdrop? _animated;
+    private DispatcherTimer? _backdropTimer;
+
+    private void StartAnimatedBackdrop()
+    {
+        if (_animated is null) return;
+        _backdropTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(_animated.CurrentDelay) };
+        _backdropTimer.Tick += (_, _) =>
+        {
+            if (_animated is null) return;
+            if (UiAnimationGate.Busy) return;
+            if (!_animated.Advance()) return;
+            Backdrop.Source = _animated.Current;
+            if (_backdropTimer is not null)
+                _backdropTimer.Interval = TimeSpan.FromMilliseconds(_animated.CurrentDelay);
+        };
+        _backdropTimer.Start();
+    }
+
+    private void StopAnimatedBackdrop()
+    {
+        _backdropTimer?.Stop();
+        _backdropTimer = null;
+        _animated?.Dispose();
+        _animated = null;
+    }
+
+    /// <summary>调试：验证动图背景的帧是否在推进。</summary>
+    private async Task AnimTestAsync()
+    {
+        await Task.Delay(300);
+        var settings = LauncherApp.I.Settings;
+        var path = settings.BackgroundImage;
+        var anim = AnimatedBackdrop.Load(path);
+        Console.WriteLine($"frames={(anim?.FrameCount ?? 0)}");
+        if (anim is not null)
+        {
+            var seen = new HashSet<string>();
+            for (var i = 0; i < 12; i++)
+            {
+                anim.Advance();
+                seen.Add(anim.CurrentDelay + ":" + (anim.Current?.Size.Width ?? 0) + "x" + (anim.Current?.Size.Height ?? 0));
+                await Task.Delay(60);
+            }
+            Console.WriteLine($"distinct={seen.Count} first={anim.CurrentDelay}");
+            anim.Dispose();
+        }
+        Close();
     }
 
     /// <summary>调试：截一张微软登录对话框的图。</summary>
@@ -283,6 +348,11 @@ public partial class MainWindow : Window
         if (args.Contains("--shot-dialog"))
         {
             _ = ShotDialogAsync();
+            return;
+        }
+        if (args.Contains("--anim-test"))
+        {
+            _ = AnimTestAsync();
             return;
         }
         if (args.Contains("--shot-login"))
