@@ -300,14 +300,18 @@ public partial class DownloadPage : UserControl
         {
             "resourcepack" => ResourceType.ResourcePack,
             "shader" => ResourceType.Shader,
+            "mod" => ResourceType.Mod,
             _ => ResourceType.Modpack
         };
+        var targetVersion = LauncherApp.I.Versions.Versions.FirstOrDefault(v => v.Id == TargetBox.SelectedItem as string);
+        var mcVersion = resourceType is ResourceType.Mod ? targetVersion?.MinecraftVersion : null;
+        var loaderTag = resourceType is ResourceType.Mod ? LoaderTag(targetVersion?.Loader) : null;
 
         CommunityStatus.Text = "找着呢…";
         try
         {
             var results = await LauncherApp.I.Modrinth.SearchAsync(
-                resourceType, query, null, null, offset, CancellationToken.None);
+                resourceType, query, mcVersion, loaderTag, offset, CancellationToken.None);
 
             var entries = results.Select(r => new CommunityEntry(r)).ToList();
             if (!append) _community.Clear();
@@ -388,6 +392,15 @@ public partial class DownloadPage : UserControl
         CommunityInstallButton.IsEnabled = !_busy;
     }
 
+    private static string? LoaderTag(LoaderKind? loader) => loader switch
+    {
+        LoaderKind.Fabric => "fabric",
+        LoaderKind.Forge => "forge",
+        LoaderKind.Quilt => "quilt",
+        LoaderKind.NeoForge => "neoforge",
+        _ => null
+    };
+
     private static string FormatDownloads(long value)
     {
         if (value >= 100_000_000) return (value / 100_000_000.0).ToString("0.0") + " 亿";
@@ -425,12 +438,16 @@ public partial class DownloadPage : UserControl
         try
         {
             CommunityStatus.Text = "找文件…";
-            var files = await app.Modrinth.GetFilesAsync(project, target?.MinecraftVersion, null, CancellationToken.None);
+            var files = await app.Modrinth.GetFilesAsync(project, target?.MinecraftVersion,
+                type == ResourceType.Mod ? LoaderTag(target?.Loader) : null, CancellationToken.None);
             var file = files.FirstOrDefault() ?? throw new InvalidOperationException("这个项目没有可下载的文件。");
 
-            var result = type == ResourceType.Modpack
-                ? await app.Modrinth.InstallModpackAsync(project, file, progress, CancellationToken.None)
-                : await app.Modrinth.InstallResourceAsync(project, file, target!, type, progress, CancellationToken.None);
+            var result = type switch
+            {
+                ResourceType.Modpack => await app.Modrinth.InstallModpackAsync(project, file, progress, CancellationToken.None),
+                ResourceType.Mod => await app.Modrinth.InstallModAsync(project, file, target!, progress, CancellationToken.None),
+                _ => await app.Modrinth.InstallResourceAsync(project, file, target!, type, progress, CancellationToken.None)
+            };
 
             task.Done();
             CommunityStatus.Text = $"装好了：{result.Name}" + (result.Files > 0 ? $" · {result.Files} 个文件" : "");

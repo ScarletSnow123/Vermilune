@@ -48,6 +48,7 @@
       <Grid x:Name="CommunityPanel" Grid.Row="2" RowDefinitions="Auto,*" IsVisible="False" Margin="0,12,0,0">
         <Grid ColumnDefinitions="140,*,Auto,Auto" ColumnSpacing="8">
           <ComboBox x:Name="CommunityTypeBox" SelectedIndex="0" SelectionChanged="CommunityType_Changed">
+            <ComboBoxItem Content="模组" Tag="mod" />
             <ComboBoxItem Content="整合包" Tag="modpack" />
             <ComboBoxItem Content="资源包" Tag="resourcepack" />
             <ComboBoxItem Content="光影" Tag="shader" />
