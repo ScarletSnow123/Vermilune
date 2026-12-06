@@ -207,7 +207,7 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
     private async void SwitchAccount_Click(object? sender, RoutedEventArgs e)
     {
         var owner = TopLevel.GetTopLevel(this) as Window;
-        var ok = await Dialogs.LoginDialog.ShowAsync(owner);
+        var ok = await Dialogs.AccountDialog.ShowAsync(owner);
         if (!ok) return;
         RefreshAccount();
         await LoadDollAsync();
