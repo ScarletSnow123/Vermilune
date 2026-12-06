@@ -78,18 +78,7 @@
             </Grid>
           </Border>
 
-          <Border Classes="row">
-            <Grid ColumnDefinitions="*,Auto">
-              <StackPanel Spacing="2">
-                <TextBlock Classes="section" Text="界面刷新率" />
-                <TextBlock Classes="muted" Text="其实跟着屏幕走，留着是为了跟 WPF 对齐" />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <RadioButton Classes="seg" GroupName="UiFps" Tag="30" Content="30" Checked="UiFps_Checked" />
-                <RadioButton Classes="seg" GroupName="UiFps" Tag="60" Content="60" Checked="UiFps_Checked" />
-              </StackPanel>
-            </Grid>
-          </Border>
+          
 
           <Border Classes="row">
             <Grid ColumnDefinitions="*,Auto">

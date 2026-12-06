@@ -37,9 +37,6 @@ public partial class SettingsPage : UserControl
             foreach (var mode in radios.Where(r => r.Tag is "off" or "smooth" or "fancy"))
                 mode.IsChecked = string.Equals((string)mode.Tag!, Settings.AnimationMode, StringComparison.OrdinalIgnoreCase);
 
-            foreach (var fps in radios.Where(r => r.Tag is "30" or "60"))
-                fps.IsChecked = (string)fps.Tag! == Settings.UiFrameRate.ToString();
-
             foreach (var wall in radios.Where(r => r.Tag is "15" or "30" or "60"))
                 wall.IsChecked = (string)wall.Tag! == Settings.WallpaperFrameRate.ToString();
 
@@ -87,14 +84,6 @@ public partial class SettingsPage : UserControl
     {
         if (_loading || sender is not RadioButton { Tag: string tag }) return;
         Settings.AnimationMode = tag;
-        Save();
-    }
-
-    private void UiFps_Checked(object? sender, RoutedEventArgs e)
-    {
-        if (_loading || sender is not RadioButton { Tag: string tag }) return;
-        Settings.UiFrameRate = int.Parse(tag);
-        AnimationFps.Initialize(Settings.UiFrameRate);
         Save();
     }
 
