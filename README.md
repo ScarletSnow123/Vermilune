@@ -3,11 +3,6 @@
 > ## 新版在这喵 → **[Vermilune Aurora](https://github.com/ScarletSnow123/Vermilune-Aurora)**
 >
 > 这是原来的 WPF 实现，已转为参考版本（Legacy）。
-> 日常使用、新功能、后续更新都在 Avalonia 重写版 **Aurora** 里：
-> **https://github.com/ScarletSnow123/Vermilune-Aurora**
->
-> 两个版本功能保持一致；旧版（本仓库）版本号是 `1.3.13`，新版 Aurora 是 `v1.0.1`。新功能会在两边同步。
-
 
 ## 构建
 
