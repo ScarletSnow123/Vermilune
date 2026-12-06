@@ -60,8 +60,20 @@ public partial class MainWindow : Window
         catch (Exception ex) { Log.Warn("检查更新失败：" + ex.Message); }
     }
 
-    /// <summary>右上角提示条，几秒后自己消失。</summary>
+    private readonly Queue<(string Title, string Body)> _toastQueue = new();
+
+    /// <summary>右上角提示条，几秒后自己消失；同时来多条就排队。</summary>
     public void ShowToast(string title, string body)
+    {
+        if (Toast.IsVisible)
+        {
+            _toastQueue.Enqueue((title, body));
+            return;
+        }
+        ShowToastNow(title, body);
+    }
+
+    private void ShowToastNow(string title, string body)
     {
         ToastTitle.Text = title;
         ToastBody.Text = body;
@@ -72,6 +84,11 @@ public partial class MainWindow : Window
         {
             _toastTimer?.Stop();
             Toast.IsVisible = false;
+            if (_toastQueue.Count > 0)
+            {
+                var next = _toastQueue.Dequeue();
+                ShowToastNow(next.Title, next.Body);
+            }
         };
         _toastTimer.Start();
     }
@@ -101,6 +118,8 @@ public partial class MainWindow : Window
     }
 
     private Dialogs.TaskListWindow? _taskWindow;
+
+    public void OpenTaskWindow() => OpenTasks_Click(null, new RoutedEventArgs());
 
     private void OpenTasks_Click(object? sender, RoutedEventArgs e)
     {

@@ -73,6 +73,7 @@ public partial class AccountDialog : Window
         if (!string.IsNullOrWhiteSpace(account.Uuid)) detail += " · UUID " + ShortUuid(account.Uuid);
         if (!string.IsNullOrWhiteSpace(account.CapeUrl)) detail += " · 有披风";
         CurrentDetailText.Text = detail;
+        SavedDetailText.Text = $"{name} · {TypeLabel(account)} · {detail}";
 
         LogoutButton.IsEnabled = account.IsOnline && !_busy;
         OfflineNameBox.Text = account.IsOnline ? "" : name;
@@ -313,6 +314,15 @@ public partial class AccountDialog : Window
         ErrorText.IsVisible = false;
         StatusText.Text = message;
         StatusText.IsVisible = true;
+    }
+
+    private void Tab_Checked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton { Tag: string tag }) return;
+        PanelSaved.IsVisible = tag == "saved";
+        PanelMicrosoft.IsVisible = tag == "microsoft";
+        PanelOffline.IsVisible = tag == "offline";
+        PanelYgg.IsVisible = tag == "ygg";
     }
 
     private void Close_Click(object? sender, RoutedEventArgs e) => Close(_changed);

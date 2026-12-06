@@ -11,7 +11,6 @@
           BoxShadow="0 18 40 0 #66000000">
     <StackPanel Spacing="12">
 
-      <!-- 标题 -->
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="2">
           <TextBlock Classes="section" FontSize="14" Text="账户" />
@@ -39,42 +38,53 @@
         </Grid>
       </Border>
 
-      <!-- 离线 / 微软 -->
-      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-        <Border Classes="cardTight" Padding="16,12">
-          <StackPanel Spacing="8">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="section" Text="离线账号" />
-              <TextBlock Classes="muted" Text="不想买正版也能玩，名字随便起，别太长。" />
-            </StackPanel>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox x:Name="OfflineNameBox" Watermark="起个名字" MaxLength="64" />
-              <Button Grid.Column="1" x:Name="OfflineButton" Classes="primary" Height="34"
-                      Content="换上" Click="Offline_Click" />
-            </Grid>
-          </StackPanel>
-        </Border>
+      <!-- 分页 -->
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <RadioButton Classes="seg" GroupName="AccountTab" Tag="saved" Content="已保存" IsChecked="True" Checked="Tab_Checked" />
+        <RadioButton Classes="seg" GroupName="AccountTab" Tag="microsoft" Content="微软" Checked="Tab_Checked" />
+        <RadioButton Classes="seg" GroupName="AccountTab" Tag="offline" Content="离线" Checked="Tab_Checked" />
+        <RadioButton Classes="seg" GroupName="AccountTab" Tag="ygg" Content="外置" Checked="Tab_Checked" />
+      </StackPanel>
 
-        <Border Grid.Column="1" Classes="cardTight" Padding="16,12">
-          <StackPanel Spacing="8">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="section" Text="微软账号" />
-              <TextBlock Classes="muted" Text="正版登录，皮肤和披风一起同步。" />
-            </StackPanel>
-            <TextBlock Classes="muted" Text="会弹一个设备码窗口，去浏览器里输一下。" TextWrapping="Wrap" />
-            <Button x:Name="MicrosoftButton" Classes="soft" Content="去登录 Microsoft"
-                    HorizontalAlignment="Left" Click="Microsoft_Click" />
-          </StackPanel>
-        </Border>
-      </Grid>
-
-      <!-- 外置登录 -->
-      <Border Classes="cardTight" Padding="16,12">
+      <!-- 已保存 -->
+      <Border x:Name="PanelSaved" Classes="cardTight" Padding="16,12">
         <StackPanel Spacing="8">
-          <StackPanel Spacing="2">
-            <TextBlock Classes="section" Text="外置登录（Yggdrasil）" />
-            <TextBlock Classes="muted" Text="LittleSkin 那类的皮肤站，地址别填歪。" />
-          </StackPanel>
+          <TextBlock Classes="section" Text="当前用的就是这个" />
+          <TextBlock x:Name="SavedDetailText" Classes="muted" TextWrapping="Wrap" Text="—" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="想换号就点上面的「微软」「离线」「外置」，登录完自动替换。" />
+        </StackPanel>
+      </Border>
+
+      <!-- 微软 -->
+      <Border x:Name="PanelMicrosoft" Classes="cardTight" Padding="16,12" IsVisible="False">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="section" Text="微软账号" />
+          <TextBlock Classes="muted" Text="正版登录，皮肤和披风一起同步。" />
+          <TextBlock Classes="muted" Text="会弹一个设备码窗口，去浏览器里输一下。" TextWrapping="Wrap" />
+          <Button x:Name="MicrosoftButton" Classes="soft" Content="去登录 Microsoft"
+                  HorizontalAlignment="Left" Click="Microsoft_Click" />
+        </StackPanel>
+      </Border>
+
+      <!-- 离线 -->
+      <Border x:Name="PanelOffline" Classes="cardTight" Padding="16,12" IsVisible="False">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="section" Text="离线账号" />
+          <TextBlock Classes="muted" Text="不想买正版也能玩，名字随便起，别太长。" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox x:Name="OfflineNameBox" Watermark="起个名字" MaxLength="64" />
+            <Button Grid.Column="1" x:Name="OfflineButton" Classes="primary" Height="34"
+                    Content="换上" Click="Offline_Click" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- 外置 -->
+      <Border x:Name="PanelYgg" Classes="cardTight" Padding="16,12" IsVisible="False">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="section" Text="外置登录（Yggdrasil）" />
+          <TextBlock Classes="muted" Text="LittleSkin 那类的皮肤站，地址别填歪。" />
           <Grid ColumnDefinitions="92,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
             <TextBlock Classes="muted" Text="服务器地址" VerticalAlignment="Center" />
             <TextBox Grid.Column="1" x:Name="YggServerBox"
@@ -93,7 +103,6 @@
         </StackPanel>
       </Border>
 
-      <!-- 提示：错误用红字，成功用绿字，都不弹窗 -->
       <TextBlock x:Name="ErrorText" FontSize="11.5" Foreground="{DynamicResource DangerBrush}"
                  TextWrapping="Wrap" IsVisible="False" />
       <TextBlock x:Name="StatusText" FontSize="11.5" Foreground="{DynamicResource SuccessBrush}"
