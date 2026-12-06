@@ -35,6 +35,60 @@
           <Border Classes="row">
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="背景来源" />
+                <TextBlock Classes="muted" Text="默认、自己的图，或者壁纸引擎" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <RadioButton x:Name="BgDefaultRadio" Classes="seg" GroupName="BgMode" Tag="default" Content="默认" Checked="BackgroundMode_Checked" />
+                <RadioButton x:Name="BgCustomRadio" Classes="seg" GroupName="BgMode" Tag="custom" Content="自定义" Checked="BackgroundMode_Checked" />
+                <RadioButton x:Name="BgWallpaperRadio" Classes="seg" GroupName="BgMode" Tag="wallpaper" Content="壁纸引擎" Checked="BackgroundMode_Checked" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="自定义背景" />
+                <TextBlock x:Name="BgPathText" Classes="muted" Text="图片、GIF、WebP 或者 HTML 都行"
+                           TextTrimming="CharacterEllipsis" MaxWidth="420" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <CheckBox x:Name="RandomBgCheck" Content="每次启动随机" Checked="RandomBg_Changed" Unchecked="RandomBg_Changed" />
+                <Button Classes="soft" Content="选一个" Click="ChooseBg_Click" />
+                <Button Classes="ghost" Content="打开文件夹" Click="OpenBgFolder_Click" />
+                <Button Classes="ghost" Content="清除" Click="ClearBg_Click" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="背景亮度" />
+                <TextBlock Classes="muted" Text="太亮会盖住文字" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Width="300" VerticalAlignment="Center">
+                <Slider x:Name="BgOpacitySlider" Minimum="0" Maximum="100" ValueChanged="BgOpacity_Changed" Width="200" />
+                <TextBlock x:Name="BgOpacityText" Classes="micro" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="场景壁纸动态预览" />
+                <TextBlock Classes="muted" Text="壁纸引擎的 scene 先只放静态帧" />
+              </StackPanel>
+              <CheckBox Grid.Column="1" x:Name="SceneAnimatedCheck" VerticalAlignment="Center"
+                        Checked="SceneAnimated_Changed" Unchecked="SceneAnimated_Changed" />
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="强调色" />
                 <TextBlock Classes="muted" Text="就是换个颜色" />
               </StackPanel>

@@ -6,7 +6,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using Avalonia.Media;
 using Vermilune.Core;
 
@@ -60,6 +62,18 @@ public partial class SettingsPage : UserControl
 
             FontBox.ItemsSource = FontService.Presets.Select(p => p.Name).ToList();
             FontBox.SelectedIndex = FontService.IndexOf(Settings.UiFont);
+
+            BgOpacitySlider.Value = Math.Clamp(Settings.BackgroundImageOpacity * 100, 0, 100);
+            BgOpacityText.Text = ((int)Math.Round(Settings.BackgroundImageOpacity * 100)) + "%";
+            RandomBgCheck.IsChecked = Settings.RandomCustomBackground;
+            SceneAnimatedCheck.IsChecked = Settings.WallpaperSceneAnimated;
+            BgPathText.Text = string.IsNullOrWhiteSpace(Settings.BackgroundImage) || Settings.BackgroundImage == "none"
+                ? "图片、GIF、WebP 或者 HTML 都行"
+                : System.IO.Path.GetFileName(Settings.BackgroundImage);
+
+            BgDefaultRadio.IsChecked = Settings.BackgroundMode == "default";
+            BgCustomRadio.IsChecked = Settings.BackgroundMode == "custom";
+            BgWallpaperRadio.IsChecked = Settings.BackgroundMode == "wallpaper";
         }
         finally
         {
@@ -132,6 +146,80 @@ public partial class SettingsPage : UserControl
         var preset = FontService.Presets[FontBox.SelectedIndex];
         Settings.UiFont = preset.Family;
         FontService.Apply(preset.Family);
+        Save();
+    }
+
+    private void BackgroundMode_Checked(object? sender, RoutedEventArgs e)
+    {
+        if (!_ready || sender is not RadioButton { Tag: string tag }) return;
+        Settings.BackgroundMode = tag;
+        Save();
+        (TopLevel.GetTopLevel(this) as MainWindow)?.RefreshBackdrop();
+    }
+
+    private async void ChooseBg_Click(object? sender, RoutedEventArgs e)
+    {
+        var top = TopLevel.GetTopLevel(this);
+        if (top is null) return;
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "选一张背景",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("图片 / 动图 / 网页")
+                {
+                    Patterns = new[] { "*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.html", "*.htm" }
+                }
+            }
+        });
+        var path = files.FirstOrDefault()?.TryGetLocalPath();
+        if (string.IsNullOrEmpty(path)) return;
+
+        Settings.BackgroundImage = path;
+        Settings.BackgroundMode = "custom";
+        BgPathText.Text = System.IO.Path.GetFileName(path);
+        BgCustomRadio.IsChecked = true;
+        Save();
+        (TopLevel.GetTopLevel(this) as MainWindow)?.RefreshBackdrop();
+    }
+
+    private void OpenBgFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        BackgroundService.EnsureFolder();
+        Shell.OpenFolder(BackgroundService.Folder);
+    }
+
+    private void ClearBg_Click(object? sender, RoutedEventArgs e)
+    {
+        Settings.BackgroundImage = "none";
+        Settings.BackgroundMode = "default";
+        BgPathText.Text = "图片、GIF、WebP 或者 HTML 都行";
+        BgDefaultRadio.IsChecked = true;
+        Save();
+        (TopLevel.GetTopLevel(this) as MainWindow)?.RefreshBackdrop();
+    }
+
+    private void BgOpacity_Changed(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        if (!_ready || BgOpacitySlider is null) return;
+        Settings.BackgroundImageOpacity = Math.Clamp(BgOpacitySlider.Value / 100.0, 0, 1);
+        BgOpacityText.Text = ((int)Math.Round(BgOpacitySlider.Value)) + "%";
+        Save();
+        (TopLevel.GetTopLevel(this) as MainWindow)?.RefreshBackdrop();
+    }
+
+    private void RandomBg_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        Settings.RandomCustomBackground = RandomBgCheck.IsChecked == true;
+        Save();
+    }
+
+    private void SceneAnimated_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        Settings.WallpaperSceneAnimated = SceneAnimatedCheck.IsChecked == true;
         Save();
     }
 

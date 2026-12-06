@@ -152,6 +152,23 @@ public partial class MainWindow : Window
         ShowPage(_page);
     }
 
+    /// <summary>设置页换背景时调这个，先把旧的清掉再按新设置加载。</summary>
+    public void RefreshBackdrop()
+    {
+        try { StopWebWallpaper(); } catch { }
+        try
+        {
+            _backdropTimer?.Stop();
+            _animated?.Dispose();
+            _animated = null;
+        }
+        catch { }
+        Backdrop.Source = null;
+        Backdrop.IsVisible = false;
+        _backdropPath = null;
+        ApplyBackdrop();
+    }
+
     /// <summary>背景：自定义图片或 Wallpaper Engine 当前壁纸，取不到就保持纯色。</summary>
     private void ApplyBackdrop()
     {
