@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         Opened += (_, _) => CheckUpdatesAsync();
         TaskCenter.Changed += OnTasksChanged;
         Closed += (_, _) => TaskCenter.Changed -= OnTasksChanged;
+        Closed += (_, _) => StopWebWallpaper();
         ShowPage("launch");
     }
 
@@ -123,6 +124,14 @@ public partial class MainWindow : Window
         if (string.IsNullOrEmpty(path) || path == _backdropPath) return;
         try
         {
+            if (path.EndsWith(".html", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".htm", StringComparison.OrdinalIgnoreCase))
+            {
+                StartWebWallpaper(path, opacity);
+                _backdropPath = path;
+                return;
+            }
+
             if (AnimatedBackdrop.LooksAnimated(path))
             {
                 var animated = await Task.Run(() => AnimatedBackdrop.Load(path));
@@ -143,6 +152,38 @@ public partial class MainWindow : Window
             _backdropPath = path;
         }
         catch (Exception ex) { Console.WriteLine("backdrop load: " + ex.Message); }
+    }
+
+    private Vermilune.WebHost.WebWallpaperHost? _webWallpaper;
+
+    private void StartWebWallpaper(string htmlPath, double opacity)
+    {
+        StopWebWallpaper();
+        var host = new Vermilune.WebHost.WebWallpaperHost(30,
+            (int)Math.Max(640, ClientSize.Width), (int)Math.Max(360, ClientSize.Height));
+        var alpha = Math.Clamp(opacity <= 0 ? 0.34 : opacity, 0.05, 1);
+        host.FrameReady += bytes => _ = Task.Run(() =>
+        {
+            try
+            {
+                using var stream = new MemoryStream(bytes);
+                var frame = new Bitmap(stream);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    Backdrop.Source = frame;
+                    Backdrop.Opacity = alpha;
+                });
+            }
+            catch { }
+        });
+        host.Start(htmlPath);
+        _webWallpaper = host;
+    }
+
+    private void StopWebWallpaper()
+    {
+        _webWallpaper?.Dispose();
+        _webWallpaper = null;
     }
 
     private AnimatedBackdrop? _animated;
@@ -377,7 +418,7 @@ public partial class MainWindow : Window
             Dispatcher.UIThread.Post(() => Console.WriteLine($"rail width = {rail.Bounds.Width}"), DispatcherPriority.Background);
         }
 
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2600) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();
