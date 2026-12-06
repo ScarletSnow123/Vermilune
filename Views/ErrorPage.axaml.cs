@@ -40,7 +40,7 @@ public partial class ErrorPage : UserControl
 
         ReportList.ItemsSource = _reports.Select(f => f.Name).ToList();
         ReportTitle.Text = _reports.Count == 0 ? "没崩过，挺好" : $"最近崩了 {_reports.Count} 次";
-        ReportBody.Text = _reports.Count == 0 ? "游戏崩了就会在这儿冒出一份报告，能直接看原文。" : "左边点一份。";
+        ReportBody.Text = _reports.Count == 0 ? "崩了就会有报告，能直接看。" : "左边点一份。";
     }
 
     private void Report_SelectionChanged(object? sender, SelectionChangedEventArgs e)

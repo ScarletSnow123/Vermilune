@@ -9,7 +9,7 @@
 
       <StackPanel Spacing="2">
         <TextBlock Classes="display" Text="联机" />
-        <TextBlock Classes="sub" Text="房间和联机参数；开服那套还在搬" />
+        <TextBlock Classes="sub" Text="房间和联机参数，开服还在搬" />
       </StackPanel>
 
       <Border Classes="card">

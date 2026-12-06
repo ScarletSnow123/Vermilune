@@ -9,7 +9,7 @@
 
       <StackPanel Spacing="2">
         <TextBlock Classes="display" Text="同步" />
-        <TextBlock Classes="sub" Text="把这个实例的按键、设置、地图复制给其他实例" />
+        <TextBlock Classes="sub" Text="把按键、设置、地图复制给别的实例" />
       </StackPanel>
 
       <Border Classes="card">

@@ -55,7 +55,7 @@
         <StackPanel Spacing="8">
           <TextBlock Classes="micro" Text="NOTE" />
           <TextBlock Classes="muted" TextWrapping="Wrap"
-                     Text="两个版本的功能得对得上：新东西先在 WPF 版做出来，再搬到这儿。版本号后面带 -ava 的就是这个重写版，别装错了。" />
+                     Text="两个版本功能要一致：新东西先在 WPF 版做，再搬过来。带 -ava 的是重写版，别装错。" />
         </StackPanel>
       </Border>
     </StackPanel>

@@ -9,7 +9,7 @@
       <TextBlock Classes="micro" Text="SECTION 05 / DOWNLOAD" />
       <StackPanel Grid.Row="1" Spacing="10" Margin="0,8,0,12">
         <TextBlock Classes="display" Text="下载" />
-        <TextBlock Classes="sub" Text="正在下载、正在安装的东西都堆在这儿" />
+        <TextBlock Classes="sub" Text="下载和安装都堆在这儿" />
       </StackPanel>
 
       <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
@@ -53,7 +53,7 @@
         <StackPanel Spacing="8">
           <TextBlock Classes="micro" Text="INSTALL" />
           <Button Classes="primary" Content="安装新版本" Click="Install_Click" HorizontalAlignment="Stretch" Height="38" />
-          <TextBlock Classes="muted" Text="安装向导还在搬，先用 WPF 版装；装的时候这里的任务条会自己动。" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="安装向导还没搬完，先用 WPF 版；装的时候这边会自己动。" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
     </StackPanel>
