@@ -108,6 +108,19 @@ public partial class InstallDialog : Window
 
         try
         {
+            if (LoaderBox.SelectedIndex == 1)
+            {
+                StatusText.Text = "先把原版装上，再加 Fabric…";
+                await app.Downloads.EnsureVanillaAsync(remote.Id, app.MinecraftDir, progress, _cts.Token);
+                var installed = await app.Downloads.InstallFabricAsync(remote.Id, null, app.MinecraftDir, progress, _cts.Token);
+                task.Done();
+                app.Versions.Refresh();
+                StatusText.Text = $"Fabric 装好了：{installed}";
+                _busy = false;
+                Close(true);
+                return;
+            }
+
             await app.Downloads.InstallVanillaAsync(remote, app.MinecraftDir, progress, _cts.Token);
             task.Done();
             app.Versions.Refresh();

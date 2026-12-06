@@ -44,6 +44,11 @@
             <TextBlock Classes="micro" Text="SUMMARY" />
             <TextBlock x:Name="SelectedText" Classes="section" Text="未选择版本" />
             <TextBlock x:Name="SelectedSub" Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Classes="micro" Text="装哪种" />
+            <ComboBox x:Name="LoaderBox" HorizontalAlignment="Stretch" Height="34" SelectedIndex="0">
+              <ComboBoxItem Content="原版（Vanilla）" />
+              <ComboBoxItem Content="Fabric（稳定版 Loader）" />
+            </ComboBox>
             <TextBlock Classes="muted" TextWrapping="Wrap"
                        Text="会下载该版本的 JSON、客户端 jar、依赖库与完整资源文件；任务会出现在下载页，可随时取消。" />
             <ProgressBar x:Name="InstallBar" Height="4" Minimum="0" Maximum="100" Value="0" />
