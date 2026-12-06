@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vermilune.Avalonia.Views.MorePage"
+             x:CompileBindings="False">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="34,22,34,18" Spacing="14" MaxWidth="820" HorizontalAlignment="Left">
+      <TextBlock Classes="micro" Text="SECTION 08 / ABOUT" />
+
+      <StackPanel Spacing="2">
+        <TextBlock Classes="display" Text="更多" />
+        <TextBlock Classes="sub" Text="版本信息、数据目录与诊断" />
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="micro" Text="ABOUT" />
+          <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Classes="muted" Text="Vermilune" />
+            <TextBlock Grid.Column="1" x:Name="VersionText" Classes="label" />
+            <TextBlock Grid.Row="1" Classes="muted" Text="运行时" />
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="RuntimeText" Classes="label" />
+            <TextBlock Grid.Row="2" Classes="muted" Text="数据目录" />
+            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="DataText" Classes="mono" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="3" Classes="muted" Text="启动器目录" />
+            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="ExeText" Classes="mono" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="micro" Text="ACTIONS" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="soft" Content="打开数据目录" Click="OpenData_Click" />
+            <Button Classes="soft" Content="导出诊断包" Click="ExportDiagnostics_Click" />
+            <Button Classes="ghost" Content="GitHub 仓库" Click="OpenRepo_Click" />
+          </StackPanel>
+          <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="micro" Text="NOTE" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Avalonia 重写版与 WPF 版功能保持一致：新功能先在 WPF 版落地，再同步到这里。当前版本号后缀 -ava 用于区分两个版本线。" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

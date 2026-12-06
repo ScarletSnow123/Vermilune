@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vermilune.Avalonia.Views.MultiplayerPage"
+             x:CompileBindings="False">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="34,22,34,18" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+      <TextBlock Classes="micro" Text="SECTION 07 / MULTIPLAYER" />
+
+      <StackPanel Spacing="2">
+        <TextBlock Classes="display" Text="联机" />
+        <TextBlock Classes="sub" Text="房间与联机参数（服务端进程管理还在移植中）" />
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="micro" Text="ROOM" />
+          <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Classes="muted" Text="房间名" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" x:Name="RoomBox" Watermark="例如 ScarletSnow 的房间" />
+            <TextBlock Grid.Row="1" Classes="muted" Text="联机 IP" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="IpBox" />
+            <TextBlock Grid.Row="2" Classes="muted" Text="服务端端口" VerticalAlignment="Center" />
+            <TextBox Grid.Row="2" Grid.Column="1" x:Name="PortBox" />
+          </Grid>
+          <Button Classes="primary" Content="保存设置" Click="Save_Click" HorizontalAlignment="Left" />
+          <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="micro" Text="TODO" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="服务端启动、EasyTier / FRP 隧道、端口映射等功能依赖 MinecraftServerService / UpnpService / FrpService，接口已经在 Core 里，页面会在下一批移植。" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

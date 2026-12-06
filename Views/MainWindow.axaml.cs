@@ -15,6 +15,12 @@ public partial class MainWindow : Window
     private LaunchPage? _launchPage;
     private ThemePreviewPage? _previewPage;
     private SettingsPage? _settingsPage;
+    private VersionsPage? _versionsPage;
+    private DownloadPage? _downloadPage;
+    private MultiplayerPage? _multiplayerPage;
+    private SyncPage? _syncPage;
+    private ErrorPage? _errorPage;
+    private MorePage? _morePage;
 
     public MainWindow()
     {
@@ -30,6 +36,12 @@ public partial class MainWindow : Window
         {
             "launch" => _launchPage ??= new LaunchPage(),
             "settings" => _settingsPage ??= new SettingsPage(),
+            "versions" => _versionsPage ??= new VersionsPage(),
+            "download" => _downloadPage ??= new DownloadPage(),
+            "multiplayer" => _multiplayerPage ??= new MultiplayerPage(),
+            "sync" => _syncPage ??= new SyncPage(),
+            "error" => _errorPage ??= new ErrorPage(),
+            "more" => _morePage ??= new MorePage(),
             _ => _previewPage ??= new ThemePreviewPage()
         };
     }

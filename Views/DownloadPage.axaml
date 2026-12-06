@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vermilune.Avalonia.Views.DownloadPage"
+             x:CompileBindings="False">
+
+  <Grid ColumnDefinitions="*,320" Margin="34,22,34,18">
+
+    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" Margin="0,0,20,0">
+      <TextBlock Classes="micro" Text="SECTION 05 / DOWNLOAD" />
+      <StackPanel Grid.Row="1" Spacing="10" Margin="0,8,0,12">
+        <TextBlock Classes="display" Text="下载" />
+        <TextBlock Classes="sub" Text="任务来自正在运行的下载与安装流程" />
+      </StackPanel>
+
+      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="TaskList">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="card" Margin="0,0,0,10" Padding="14">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{Binding PercentText}" Classes="mono" />
+                  </Grid>
+                  <ProgressBar Value="{Binding BarValue, Mode=OneWay}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Stage}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="1" Classes="link" Content="取消" Click="CancelTask_Click" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+
+    <StackPanel Grid.Column="1" Spacing="12">
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="micro" Text="QUEUE" />
+          <TextBlock x:Name="SummaryText" Classes="sub" Text="0 个任务" />
+          <StackPanel Spacing="8">
+            <Button Classes="soft" Content="暂停 / 继续全部" Click="ToggleGate_Click" HorizontalAlignment="Stretch" />
+            <Button Classes="soft" Content="取消全部" Click="CancelAll_Click" HorizontalAlignment="Stretch" />
+            <Button Classes="ghost" Content="清理已完成" Click="Clear_Click" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="micro" Text="INSTALL" />
+          <TextBlock Classes="muted" Text="「下载游戏 / 安装整合包」的安装向导还在移植中，先在 WPF 版里安装，这里的任务列表会实时显示进度。" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

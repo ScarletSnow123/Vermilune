@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vermilune.Avalonia.Views.ErrorPage"
+             x:CompileBindings="False">
+
+  <Grid ColumnDefinitions="320,18,*" Margin="34,22,34,18">
+
+    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*">
+      <TextBlock Classes="micro" Text="SECTION 06 / CRASH" />
+      <StackPanel Grid.Row="1" Spacing="8" Margin="0,8,0,12">
+        <TextBlock Classes="display" Text="报错" />
+        <Button Classes="ghost" Content="刷新 / 打开报告目录" Click="Refresh_Click" HorizontalAlignment="Left" />
+      </StackPanel>
+      <ListBox Grid.Row="2" x:Name="ReportList" SelectionChanged="Report_SelectionChanged" />
+    </Grid>
+
+    <Border Grid.Column="2" Classes="card">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock x:Name="ReportTitle" Classes="section" Text="选择一份崩溃报告" />
+          <Button Grid.Column="1" Classes="link" Content="复制内容" Click="Copy_Click" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" Margin="0,10,0,0">
+          <TextBlock x:Name="ReportBody" Classes="mono" Text="暂无报告。" TextWrapping="Wrap" />
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

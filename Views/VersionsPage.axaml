@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vermilune.Avalonia.Views.VersionsPage"
+             x:CompileBindings="False">
+
+  <Grid ColumnDefinitions="340,18,*" Margin="34,22,34,18">
+
+    <!-- 列表 -->
+    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*">
+      <TextBlock Classes="micro" Text="SECTION 04 / VERSIONS" />
+      <StackPanel Grid.Row="1" Spacing="10" Margin="0,8,0,12">
+        <TextBlock Classes="display" Text="版本" />
+        <TextBox x:Name="SearchBox" Watermark="搜索实例…" TextChanged="Search_Changed" />
+      </StackPanel>
+      <ListBox Grid.Row="2" x:Name="VersionList" SelectionChanged="List_SelectionChanged">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding DisplayName}" FontSize="13" />
+              <TextBlock Text="{Binding SubLine}" Classes="micro" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+
+    <!-- 详情 -->
+    <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="14">
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="micro" Text="SELECTED INSTANCE" />
+              <TextBlock Grid.Column="1" x:Name="CountText" Classes="micro" />
+            </Grid>
+            <TextBlock x:Name="TitleText" Classes="display" FontSize="34" Text="未选择实例" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="SubText" Classes="sub" Text="" />
+            <TextBlock x:Name="MetaText" Classes="mono" Text="" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="micro" Text="ACTIONS" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="soft" Content="打开目录" Click="OpenDir_Click" />
+              <Button Classes="soft" Content="复制实例" Click="Copy_Click" />
+              <Button Classes="soft" Content="刷新列表" Click="Refresh_Click" />
+              <Button Classes="danger" Content="删除实例" Click="Delete_Click" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="micro" Text="MODS" />
+            <TextBlock x:Name="ModsText" Classes="sub" Text="—" />
+            <TextBlock Classes="muted" Text="Mod 管理、资源包、存档等页面还在移植中。" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
