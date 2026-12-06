@@ -236,6 +236,29 @@ public partial class MainWindow : Window
         Close();
     }
 
+    /// <summary>调试：截一张实例设置对话框的图。</summary>
+    private async Task ShotInstanceAsync()
+    {
+        var version = LauncherApp.I.Versions.Versions.FirstOrDefault();
+        var dialog = version is null
+            ? new Dialogs.InstanceSettingsDialog("demo", "演示实例")
+            : new Dialogs.InstanceSettingsDialog(version.Id, version.DisplayName);
+        _ = dialog.ShowDialog<bool>(this);
+        await Task.Delay(800);
+        try
+        {
+            var scaling = RenderScaling;
+            var w = (int)Math.Round(dialog.ClientSize.Width * scaling);
+            var h = (int)Math.Round(dialog.ClientSize.Height * scaling);
+            var bmp = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96 * scaling, 96 * scaling));
+            bmp.Render(dialog);
+            bmp.Save(Path.Combine(Path.GetTempPath(), "ava-instance.png"));
+        }
+        catch (Exception ex) { Console.WriteLine("instance shot failed: " + ex.Message); }
+        dialog.Close(false);
+        Close();
+    }
+
     /// <summary>调试：截一张微软登录对话框的图。</summary>
     private async Task ShotLoginAsync()
     {
@@ -394,6 +417,11 @@ public partial class MainWindow : Window
         if (args.Contains("--anim-test"))
         {
             _ = AnimTestAsync();
+            return;
+        }
+        if (args.Contains("--shot-instance"))
+        {
+            _ = ShotInstanceAsync();
             return;
         }
         if (args.Contains("--shot-login"))

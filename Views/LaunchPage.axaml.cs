@@ -297,7 +297,9 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
                 MinecraftDir = app.MinecraftDir,
                 GameDir = gameDir,
                 NativesDir = app.Versions.GetNativesDir(version.Id),
-                JavaPath = java.Path,
+                JavaPath = !instance.AutoJava && !string.IsNullOrWhiteSpace(instance.JavaPath) && File.Exists(instance.JavaPath)
+                    ? instance.JavaPath
+                    : java.Path,
                 MemoryMb = instance.MemoryMb ?? app.Settings.MemoryMb,
                 Width = instance.Width > 0 ? instance.Width : 854,
                 Height = instance.Height > 0 ? instance.Height : 480,

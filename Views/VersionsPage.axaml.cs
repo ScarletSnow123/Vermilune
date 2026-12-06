@@ -175,6 +175,14 @@ public partial class VersionsPage : UserControl
         catch (Exception ex) { StatusText.Text = "打开目录失败：" + ex.Message; }
     }
 
+    private async void InstanceSettings_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null) return;
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var saved = await Dialogs.InstanceSettingsDialog.ShowAsync(owner, _selected);
+        if (saved) StatusText.Text = "实例设置存好了。";
+    }
+
     private void Copy_Click(object? sender, RoutedEventArgs e)
     {
         if (_selected is null) return;
