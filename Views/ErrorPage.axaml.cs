@@ -1,14 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Vermilune.Core;
 
@@ -16,406 +13,201 @@ namespace Vermilune.Avalonia.Views;
 
 public partial class ErrorPage : UserControl
 {
-    private const int MaxFindings = 8;
-
-    // 和 Themes/Palette.axaml 的语义色保持一致：Critical 红、Warning 黄、Info 灰
     private static readonly IBrush CriticalBrush = new SolidColorBrush(Color.Parse("#EB6B6B"));
     private static readonly IBrush WarningBrush = new SolidColorBrush(Color.Parse("#F0C86A"));
     private static readonly IBrush InfoBrush = new SolidColorBrush(Color.Parse("#66757E"));
-    private static readonly IBrush TitleBrush = new SolidColorBrush(Color.Parse("#E6EDF0"));
-    private static readonly IBrush SubBrush = new SolidColorBrush(Color.Parse("#9AA8B0"));
 
-    private readonly List<FileInfo> _reports = new();
-    private CancellationTokenSource? _analysisCts;
-    private int _analysisGeneration;
+    private readonly List<FindingItem> _findings = new();
+    private CancellationTokenSource? _cts;
+    private CrashAnalysis? _analysis;
+    private VersionInfo? _version;
 
     public ErrorPage()
     {
         InitializeComponent();
         Loaded += (_, _) => Reload();
-        Unloaded += (_, _) => CancelAnalysis();
+        Unloaded += (_, _) => _cts?.Cancel();
     }
 
     private void Reload()
     {
-        CancelAnalysis();
-        _reports.Clear();
-        try
+        var versions = LauncherApp.I.Versions.Versions;
+        VersionCombo.ItemsSource = versions.Select(v => new ComboTarget(v)).ToList();
+        if (versions.Count == 0)
         {
-            var dir = AppPaths.CrashDir;
-            if (Directory.Exists(dir))
-                _reports.AddRange(new DirectoryInfo(dir)
-                    .GetFiles("*", SearchOption.AllDirectories)
-                    .OrderByDescending(f => f.LastWriteTimeUtc)
-                    .Take(50));
-        }
-        catch (Exception ex)
-        {
-            ReportTitle.Text = "读报告失败了";
-            ReportBody.Text = ex.Message;
-            ResetAnalysis("报告都没读出来，先别分析了。");
+            SummaryTitle.Text = "还没有安装实例";
+            SummarySub.Text = "先去下载页装一个";
             return;
         }
 
-        ReportList.ItemsSource = _reports.Select(f => f.Name).ToList();
-        ReportTitle.Text = _reports.Count == 0 ? "没崩过，挺好" : $"最近崩了 {_reports.Count} 次";
-        ReportBody.Text = _reports.Count == 0 ? "崩了就会有报告，能直接看。" : "左边点一份。";
-        ResetAnalysis(_reports.Count == 0 ? "没崩过，没什么好分析的。" : "左边点一份，帮你看看哪里炸了。");
+        var list = versions.ToList();
+        var index = list.FindIndex(v => string.Equals(v.Id, LauncherApp.I.Settings.LastVersion, StringComparison.OrdinalIgnoreCase));
+        VersionCombo.SelectedIndex = index >= 0 ? index : 0;
     }
 
-    private async void Report_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void Version_Changed(object? sender, SelectionChangedEventArgs e)
     {
-        var index = ReportList.SelectedIndex;
-        if (index < 0 || index >= _reports.Count) return;
-        var file = _reports[index];
-        ReportTitle.Text = file.Name;
+        if (VersionCombo.SelectedItem is not ComboTarget target) return;
+        _version = target.Version;
+        _ = AnalyzeAsync();
+    }
+
+    private void Analyze_Click(object? sender, RoutedEventArgs e) => _ = AnalyzeAsync();
+
+    private async Task AnalyzeAsync()
+    {
+        if (_version is null) return;
+
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+
+        LoadingOverlay.IsVisible = true;
+        FindingCount.Text = "";
+
         try
         {
-            var text = File.ReadAllText(file.FullName);
-            ReportBody.Text = text.Length > 20000 ? text[..20000] + "\n…（已截断）" : text;
-        }
-        catch (Exception ex) { ReportBody.Text = "读取失败：" + ex.Message; }
+            var version = _version;
+            var analysis = await Task.Run(() => CrashAnalyzer.Analyze(
+                version.Id, version.Folder, version.Loader, version.MinecraftVersion,
+                includeMods: true, sinceUtc: null), token);
 
-        // 切报告就把上一次的活取消掉，只认最新一次的结果。
-        CancelAnalysis();
-        var cts = new CancellationTokenSource();
-        _analysisCts = cts;
-        var generation = ++_analysisGeneration;
-        ResetAnalysis("正在看这份报告…");
-
-        try
-        {
-            var result = await Task.Run(() => AnalyzeReport(file, cts.Token), cts.Token);
-            if (cts.IsCancellationRequested || generation != _analysisGeneration) return;
-            ShowAnalysis(result);
+            if (token.IsCancellationRequested) return;
+            _analysis = analysis;
+            Render(analysis);
         }
-        catch (OperationCanceledException)
-        {
-            // 换了一份，旧结果直接扔。
-        }
+        catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            if (generation == _analysisGeneration)
-            {
-                AnalysisStatus.Text = "这份报告没法自动分析。";
-                ToolTip.SetTip(AnalysisStatus, ex.Message);
-            }
-            Log.Warn("自动分析崩溃报告失败：" + ex.Message);
+            SummaryTitle.Text = "分析失败了";
+            SummarySub.Text = ex.Message;
+            ModSummaryText.Text = "";
         }
         finally
         {
-            if (ReferenceEquals(_analysisCts, cts)) _analysisCts = null;
-            cts.Dispose();
-        }
-    }
-
-    private void CancelAnalysis()
-    {
-        _analysisGeneration++;
-        var cts = _analysisCts;
-        _analysisCts = null;
-        try { cts?.Cancel(); } catch { }
-    }
-
-    private void ResetAnalysis(string status)
-    {
-        AnalysisStatus.Text = status;
-        ToolTip.SetTip(AnalysisStatus, null);
-        AnalysisList.Children.Clear();
-        AnalysisScroll.IsVisible = false;
-        AnalysisMore.Text = "";
-        AnalysisMore.IsVisible = false;
-    }
-
-    private void ShowAnalysis((CrashAnalysis? Analysis, string Source, string? Error) result)
-    {
-        AnalysisList.Children.Clear();
-        AnalysisScroll.IsVisible = false;
-        AnalysisMore.Text = "";
-        AnalysisMore.IsVisible = false;
-        ToolTip.SetTip(AnalysisStatus, null);
-
-        if (result.Analysis is null)
-        {
-            AnalysisStatus.Text = "这份报告没法自动分析。";
-            if (!string.IsNullOrWhiteSpace(result.Error)) ToolTip.SetTip(AnalysisStatus, result.Error);
-            return;
-        }
-
-        var analysis = result.Analysis;
-        var findings = analysis.Findings
-            .OrderByDescending(f => f.Severity)
-            .ToList();
-        var source = string.IsNullOrWhiteSpace(result.Source) ? "报告原文" : result.Source;
-
-        if (findings.Count == 0)
-        {
-            AnalysisStatus.Text = analysis.HasCrash
-                ? "看着像崩了，但没抓到眼熟的毛病，自己翻原文吧。"
-                : "这份报告里没看到眼熟的崩溃模式。";
-            return;
-        }
-
-        var summary = Shorten(analysis.Summary, 36);
-        AnalysisStatus.Text = string.IsNullOrWhiteSpace(summary)
-            ? $"{source} · 抓到 {findings.Count} 条线索。"
-            : $"{source} · 看着像「{summary}」的问题。";
-
-        foreach (var finding in findings.Take(MaxFindings))
-            AnalysisList.Children.Add(BuildFindingRow(finding));
-
-        AnalysisScroll.IsVisible = true;
-        var rest = findings.Count - MaxFindings;
-        if (rest > 0)
-        {
-            AnalysisMore.Text = $"还有 {rest} 条没说，想看就翻下面的原文。";
-            AnalysisMore.IsVisible = true;
-        }
-    }
-
-    private Control BuildFindingRow(CrashFinding finding)
-    {
-        var (label, brush) = finding.Severity switch
-        {
-            ModIssueSeverity.Critical => ("严重", CriticalBrush),
-            ModIssueSeverity.Warning => ("警告", WarningBrush),
-            _ => ("提示", InfoBrush)
-        };
-
-        var header = new DockPanel { LastChildFill = true };
-        var severity = new TextBlock
-        {
-            Text = label,
-            Foreground = brush,
-            FontSize = 11,
-            FontWeight = FontWeight.SemiBold,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 1, 8, 0)
-        };
-        DockPanel.SetDock(severity, Dock.Left);
-        header.Children.Add(severity);
-
-        var title = new TextBlock
-        {
-            Text = finding.Title,
-            Foreground = TitleBrush,
-            FontSize = 12.5,
-            FontWeight = FontWeight.SemiBold,
-            TextWrapping = TextWrapping.Wrap
-        };
-        header.Children.Add(title);
-
-        var stack = new StackPanel { Spacing = 2 };
-        stack.Children.Add(header);
-
-        var suggestion = FirstLine(finding.Suggestion);
-        if (suggestion.Length > 0)
-        {
-            var line = new TextBlock
+            if (!token.IsCancellationRequested)
             {
-                Text = "建议：" + Shorten(suggestion, 140),
-                Foreground = SubBrush,
-                FontSize = 11.5,
-                TextWrapping = TextWrapping.Wrap
+                LoadingOverlay.IsVisible = false;
+                _cts?.Dispose();
+                _cts = null;
+            }
+        }
+    }
+
+    private void Render(CrashAnalysis analysis)
+    {
+        SummaryTitle.Text = analysis.HasCrash ? "崩溃报告" : (analysis.IsHealthy ? "没啥大毛病" : "有要处理的东西");
+        SummarySub.Text = string.IsNullOrWhiteSpace(analysis.Summary)
+            ? (analysis.HasCrash ? "找到崩溃记录" : "没找到崩溃记录")
+            : analysis.Summary;
+        if (!string.IsNullOrWhiteSpace(analysis.Description) && !string.Equals(analysis.Description, analysis.Summary))
+            SummarySub.Text = analysis.Summary + " · " + analysis.Description;
+
+        _findings.Clear();
+        foreach (var finding in analysis.Findings.OrderBy(f => f.Severity))
+        {
+            _findings.Add(new FindingItem(finding));
+        }
+
+        FindingList.ItemsSource = null;
+        FindingList.ItemsSource = _findings;
+        NoFindings.IsVisible = _findings.Count == 0;
+        FindingCount.Text = _findings.Count == 0 ? "" : $"{_findings.Count} 条";
+
+        var mods = analysis.Mods;
+        ModEnabled.Text = mods is null ? "—" : mods.EnabledCount.ToString();
+        ModIssues.Text = mods is null ? "—" : mods.Issues.Count.ToString();
+        ModSummaryText.Text = mods is null
+            ? "这个实例没有 Mods 目录"
+            : $"{mods.EnabledCount} 个启用，{mods.DisabledCount} 个停用" +
+              (mods.Issues.Count == 0 ? "，没发现冲突" : $"，{mods.Issues.Count} 个问题");
+
+        LogPathText.Text = analysis.LogFile ?? "没找到 logs/latest.log";
+        CrashPathText.Text = analysis.CrashFile ?? "没找到崩溃报告";
+    }
+
+    private void OpenLog_Click(object? sender, RoutedEventArgs e)
+    {
+        var path = _analysis?.LogFile;
+        if (!string.IsNullOrEmpty(path) && File.Exists(path)) Shell.OpenFile(path);
+        else if (_version is not null) Shell.OpenFolder(_version.Folder);
+    }
+
+    private void OpenCrashFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_version is null) return;
+        var dir = Path.Combine(_version.Folder, "crash-reports");
+        if (Directory.Exists(dir)) Shell.OpenFolder(dir);
+        else Shell.OpenFolder(_version.Folder);
+    }
+
+    private void OpenModsFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_version is null) return;
+        var dir = Path.Combine(_version.Folder, "mods");
+        if (Directory.Exists(dir)) Shell.OpenFolder(dir);
+        else Shell.OpenFolder(_version.Folder);
+    }
+
+    private void OpenLauncherLog_Click(object? sender, RoutedEventArgs e) => Shell.OpenLogs();
+
+    private async void CopyReport_Click(object? sender, RoutedEventArgs e)
+    {
+        var top = TopLevel.GetTopLevel(this);
+        if (top?.Clipboard is null || _analysis is null) return;
+
+        var lines = new List<string>
+        {
+            $"实例：{_analysis.VersionId}",
+            $"分析时间：{_analysis.AnalyzedAt:yyyy-MM-dd HH:mm}",
+            $"结论：{_analysis.Summary}",
+            ""
+        };
+        foreach (var finding in _analysis.Findings)
+            lines.Add($"[{finding.Severity}] {finding.Title}\n  {finding.Detail}\n  {finding.Suggestion}\n");
+        if (_analysis.Mods is { } mods)
+            lines.Add($"Mods：{mods.EnabledCount} 启用 / {mods.DisabledCount} 停用 / {mods.Issues.Count} 问题");
+
+        await top.Clipboard.SetTextAsync(string.Join(Environment.NewLine, lines));
+        SummarySub.Text = "报告复制好了";
+    }
+
+    private sealed class ComboTarget
+    {
+        public ComboTarget(VersionInfo version) => Version = version;
+        public VersionInfo Version { get; }
+        public override string ToString() => $"{Version.Id} · {Version.LoaderName}";
+    }
+
+    private sealed class FindingItem
+    {
+        public FindingItem(CrashFinding finding)
+        {
+            Title = finding.Title;
+            Detail = finding.Detail;
+            Suggestion = finding.Suggestion;
+            Evidence = finding.Evidence;
+            SeverityText = finding.Severity switch
+            {
+                ModIssueSeverity.Critical => "严重",
+                ModIssueSeverity.Warning => "警告",
+                _ => "提示"
             };
-            ToolTip.SetTip(line, finding.Suggestion);
-            stack.Children.Add(line);
-        }
-
-        return new Border
-        {
-            BorderBrush = brush,
-            BorderThickness = new Thickness(2, 0, 0, 0),
-            Padding = new Thickness(9, 0, 0, 0),
-            Child = stack
-        };
-    }
-
-    private static (CrashAnalysis? Analysis, string Source, string? Error) AnalyzeReport(FileInfo file, CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        IReadOnlyList<VersionInfo> versions = LauncherApp.I.Initialized
-            ? LauncherApp.I.Versions.Versions
-            : Array.Empty<VersionInfo>();
-
-        var owner = FindOwningInstance(file, versions);
-        var context = owner ?? FindRecentInstance(versions);
-        ct.ThrowIfCancellationRequested();
-
-        // 报告就在实例的 crash-reports 里，而且是最新一份：交给分析器连日志和 Mod 一起看。
-        if (owner is not null)
-        {
-            try
+            SeverityBrush = finding.Severity switch
             {
-                var gameDir = GetGameDirSafe(owner);
-                var latest = CrashAnalyzer.FindLatestCrashReport(gameDir, DateTime.UnixEpoch);
-                if (!string.IsNullOrEmpty(latest) && SamePath(latest, file.FullName))
-                {
-                    var analysis = CrashAnalyzer.Analyze(owner.Id, gameDir, owner.Loader, owner.MinecraftVersion,
-                        includeMods: true, sinceUtc: file.LastWriteTimeUtc);
-                    return (analysis, owner.DisplayName, null);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warn("按实例分析崩溃报告失败：" + ex.Message);
-            }
+                ModIssueSeverity.Critical => CriticalBrush,
+                ModIssueSeverity.Warning => WarningBrush,
+                _ => InfoBrush
+            };
         }
 
-        ct.ThrowIfCancellationRequested();
-        // 数据目录里的副本、或者不是最新那份：只拿这份原文分析，别让分析器去读别的报告。
-        return AnalyzeTextOnly(file, context, owner is null ? "" : owner.DisplayName, ct);
-    }
-
-    /// <summary>分析器只认 &lt;gameDir&gt;/crash-reports 里的 crash-*.txt，先摆一份只有原文的临时目录。</summary>
-    private static (CrashAnalysis? Analysis, string Source, string? Error) AnalyzeTextOnly(FileInfo file, VersionInfo? context,
-        string source, CancellationToken ct)
-    {
-        var tempRoot = Path.Combine(Path.GetTempPath(), "Vermilune", "crash-analysis-" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            var crashDir = Path.Combine(tempRoot, "crash-reports");
-            Directory.CreateDirectory(crashDir);
-            File.Copy(file.FullName, Path.Combine(crashDir, "crash-selected.txt"), true);
-            ct.ThrowIfCancellationRequested();
-
-            var analysis = CrashAnalyzer.Analyze(
-                context?.Id ?? "manual",
-                tempRoot,
-                context?.Loader ?? LoaderKind.Unknown,
-                context?.MinecraftVersion ?? "",
-                includeMods: false);
-            return (analysis, source, null);
-        }
-        catch (OperationCanceledException) { throw; }
-        catch (Exception ex)
-        {
-            return (null, "", ex.Message);
-        }
-        finally
-        {
-            try { if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true); } catch { }
-        }
-    }
-
-    private static VersionInfo? FindOwningInstance(FileInfo file, IReadOnlyList<VersionInfo> versions)
-    {
-        if (versions.Count == 0) return null;
-        var full = Path.GetFullPath(file.FullName);
-
-        // 1) 报告直接躺在某个实例的 crash-reports 里
-        foreach (var version in versions)
-        {
-            var gameDir = GetGameDirSafe(version);
-            if (string.IsNullOrEmpty(gameDir)) continue;
-            try
-            {
-                var crashDir = Path.GetFullPath(Path.Combine(gameDir, "crash-reports"));
-                if (full.StartsWith(crashDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                    return version;
-            }
-            catch { }
-        }
-
-        // 2) 数据目录 reports 下面可能按实例分过文件夹，目录名对得上也算
-        try
-        {
-            var reportsRoot = Path.GetFullPath(AppPaths.CrashDir);
-            if (full.StartsWith(reportsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-            {
-                var relative = Path.GetRelativePath(reportsRoot, full);
-                var segments = Path.GetDirectoryName(relative)?
-                    .Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
-                foreach (var version in versions)
-                {
-                    if (segments.Any(segment => string.Equals(segment, version.Id, StringComparison.OrdinalIgnoreCase)))
-                        return version;
-                }
-            }
-        }
-        catch { }
-
-        return null;
-    }
-
-    /// <summary>推断不出报告所属实例时，拿最近启动 / 最近改过的实例当参考，至少把加载器和 MC 版本对上。</summary>
-    private static VersionInfo? FindRecentInstance(IReadOnlyList<VersionInfo> versions)
-    {
-        if (versions.Count == 0) return null;
-        try
-        {
-            var lastGameDir = LauncherApp.I.Launch.LastGameDir;
-            if (!string.IsNullOrEmpty(lastGameDir))
-            {
-                foreach (var version in versions)
-                {
-                    var gameDir = GetGameDirSafe(version);
-                    if (!string.IsNullOrEmpty(gameDir) && SamePath(gameDir, lastGameDir)) return version;
-                }
-            }
-
-            var lastId = LauncherApp.I.Settings.LastVersion;
-            var match = versions.FirstOrDefault(v => string.Equals(v.Id, lastId, StringComparison.OrdinalIgnoreCase));
-            if (match is not null) return match;
-        }
-        catch { }
-        return versions[0];
-    }
-
-    private static string GetGameDirSafe(VersionInfo version)
-    {
-        try
-        {
-            var instance = InstanceStore.Load(version.Id);
-            return LauncherApp.I.Versions.GetGameDir(version.Id, instance, LauncherApp.I.Settings.VersionIsolation);
-        }
-        catch { return version.Folder; }
-    }
-
-    private static bool SamePath(string a, string b)
-    {
-        try { return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase); }
-        catch { return false; }
-    }
-
-    private static string FirstLine(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text)) return "";
-        foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
-        {
-            var trimmed = line.Trim();
-            if (trimmed.Length > 0) return trimmed;
-        }
-        return "";
-    }
-
-    private static string Shorten(string? text, int max)
-    {
-        if (string.IsNullOrWhiteSpace(text)) return "";
-        var line = text.Replace('\r', ' ').Replace('\n', ' ').Trim();
-        while (line.Contains("  ", StringComparison.Ordinal)) line = line.Replace("  ", " ");
-        return line.Length > max ? line[..max] + "…" : line;
-    }
-
-    private async void Copy_Click(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-            if (clipboard is not null) await clipboard.SetTextAsync(ReportBody.Text ?? "");
-            ReportTitle.Text = "已复制到剪贴板";
-        }
-        catch (Exception ex) { ReportBody.Text = "复制失败：" + ex.Message; }
-    }
-
-    private void Refresh_Click(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            Directory.CreateDirectory(AppPaths.CrashDir);
-            Process.Start(new ProcessStartInfo { FileName = AppPaths.CrashDir, UseShellExecute = true });
-        }
-        catch (Exception ex) { ReportBody.Text = "打开目录失败：" + ex.Message; }
-        Reload();
+        public string Title { get; }
+        public string Detail { get; }
+        public string Suggestion { get; }
+        public string Evidence { get; }
+        public string SeverityText { get; }
+        public IBrush SeverityBrush { get; }
+        public bool HasDetail => !string.IsNullOrWhiteSpace(Detail);
+        public bool HasEvidence => !string.IsNullOrWhiteSpace(Evidence);
     }
 }
