@@ -4,8 +4,8 @@ Minecraft 启动器，两套界面：
 
 | 目录 | 版本 | 说明 |
 |---|---|---|
-| [`Vermilune_legacy/`](Vermilune_legacy/) | `v1.3.114514` | 原来的WPF |
-| [`ava/`](ava/) | `v1.3.114514-ava` | Avalonia 重写版 |
+| [`Vermilune_legacy/`](Vermilune_legacy/) | `v1.3.114514` | 原来的 WPF |
+| [`Vermilune_Aurora/`](Vermilune_Aurora/) | `v1.3.114514-aurora` | Avalonia 重写版，代号 Aurora |
 
 ## 构建
 
@@ -16,13 +16,13 @@ Minecraft 启动器，两套界面：
 dotnet build Vermilune_legacy/Vermilune.csproj -c Release   # 输出 Vermilune_legacy.exe
 
 # Avalonia 版
-dotnet build ava/Vermilune.Avalonia.csproj -c Release        # 输出 Vermilune.exe
+dotnet build Vermilune_Aurora/Vermilune.Avalonia.csproj -c Release   # 输出 Vermilune.exe
 ```
 
 Avalonia 版可以打成单文件 exe（自包含，不依赖 .NET 运行时）：
 
 ```powershell
-dotnet publish ava/Vermilune.Avalonia.csproj -c Release -r win-x64 --self-contained true `
+dotnet publish Vermilune_Aurora/Vermilune.Avalonia.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true -o publish
 ```
@@ -40,7 +40,7 @@ dotnet publish ava/Vermilune.Avalonia.csproj -c Release -r win-x64 --self-contai
 
 ```
 exe/
-├── Vermilune.exe           新版（Avalonia）
+├── Vermilune.exe           新版（Aurora）
 ├── Vermilune_legacy.exe    旧版（WPF）
 └── Vermilune/              数据目录（launcher.json、Skins、cache…）
 ```
@@ -50,7 +50,7 @@ exe/
 ## 版本与标签
 
 - WPF 版：`v1.3.12` 这类标签；
-- Avalonia 版：`v1.3.12-ava` 这类标签；
+- Aurora 版：`v1.3.12-aurora` 这类标签；
 - 两边版本号一一对应，功能差异只在实现方式，不在功能表。
 
 ## 许可

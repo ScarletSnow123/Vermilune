@@ -11,11 +11,11 @@ publish*/
 Vermilune_legacy/bin/
 Vermilune_legacy/obj/
 Vermilune_legacy/publish/
-ava/bin/
-ava/obj/
-ava/publish/
-ava/WebHost/bin/
-ava/WebHost/obj/
+Vermilune_Aurora/bin/
+Vermilune_Aurora/obj/
+Vermilune_Aurora/publish/
+Vermilune_Aurora/WebHost/bin/
+Vermilune_Aurora/WebHost/obj/
 
 # 本地杂项
 .idea/
