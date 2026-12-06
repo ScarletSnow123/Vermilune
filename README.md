@@ -1,6 +1,6 @@
 # Vermilune Legacy
 
-> ## 🚀 新版在这里 → **[Vermilune Aurora](https://github.com/ScarletSnow123/Vermilune-Launcher-Aurora)**
+> ## 新版在这喵 → **[Vermilune Aurora](https://github.com/ScarletSnow123/Vermilune-Launcher-Aurora)**
 >
 > 这是原来的 WPF 实现，已转为参考版本（Legacy）。
 > 日常使用、新功能、后续更新都在 Avalonia 重写版 **Aurora** 里：
