@@ -108,18 +108,30 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
         DateText = DateTime.Now.ToString("yyyy.MM.dd dddd");
         Status = Versions.Count == 0 ? "还没有安装任何版本" : "就绪";
 
+        await LoadDollAsync();
         app.Launch.ProgressChanged += OnProgress;
         StartJavaPolling();
         await RevealAsync();
     }
 
     /// <summary>错开进入动画：每个元素依次淡入，模仿参考站里逐个出现的效果。</summary>
+    private async Task LoadDollAsync()
+    {
+        try
+        {
+            var skin = await LauncherApp.I.Skins.LoadSkinAsync();
+            DollPreview.Skin = skin;
+            DollPreview.Slim = LauncherApp.I.Skins.IsSlim;
+        }
+        catch (Exception ex) { Log.Warn("读取皮肤预览失败：" + ex.Message); }
+    }
+
     private async Task RevealAsync()
     {
         if (_revealed) return;
         _revealed = true;
 
-        var items = new Control[] { TopBar, Kicker, TitleBlock, RuleRow, SubText, VersionRow, AccountBlock, LaunchBlock, BottomBar };
+        var items = new Control[] { TopBar, Kicker, TitleBlock, RuleRow, SubText, VersionRow, DollFrame, AccountBlock, LaunchBlock, BottomBar };
         foreach (var control in items)
         {
             control.Transitions = new Transitions
@@ -196,7 +208,11 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
     {
         var owner = TopLevel.GetTopLevel(this) as Window;
         var changed = await Dialogs.SkinDialog.ShowAsync(owner);
-        if (changed) Status = "已应用皮肤：" + LauncherApp.I.Skins.ActiveSkinName;
+        if (changed)
+        {
+            Status = "已应用皮肤：" + LauncherApp.I.Skins.ActiveSkinName;
+            await LoadDollAsync();
+        }
     }
 
     private async void SwitchCape_Click(object? sender, RoutedEventArgs e)

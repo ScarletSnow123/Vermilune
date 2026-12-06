@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Vermilune.Avalonia.Controls"
              x:Class="Vermilune.Avalonia.Views.LaunchPage"
              x:CompileBindings="False">
 
@@ -62,8 +63,14 @@
       </Grid>
 
       <!-- 右：账号与启动 -->
-      <Grid Grid.Column="1" RowDefinitions="*,Auto,Auto" Margin="0,0,0,0">
-        <StackPanel x:Name="AccountBlock" Grid.Row="1" Spacing="4" HorizontalAlignment="Right" Opacity="0">
+      <Grid Grid.Column="1" RowDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,0">
+        <Border Grid.Row="1" Width="148" Height="148" CornerRadius="74" ClipToBounds="True"
+                HorizontalAlignment="Right" Margin="0,0,0,14" Opacity="0" x:Name="DollFrame"
+                Background="{DynamicResource AccentSoftBrush}">
+          <controls:SkinPreview x:Name="DollPreview" />
+        </Border>
+
+        <StackPanel x:Name="AccountBlock" Grid.Row="2" Spacing="4" HorizontalAlignment="Right" Opacity="0">
           <TextBlock Text="{Binding AccountName}" FontFamily="{DynamicResource DisplayFont}"
                      FontSize="26" FontWeight="Bold" HorizontalAlignment="Right"
                      Foreground="{DynamicResource TextBrush}" />
@@ -75,7 +82,7 @@
           </StackPanel>
         </StackPanel>
 
-        <StackPanel x:Name="LaunchBlock" Grid.Row="2" Spacing="10" Margin="0,26,0,0" Opacity="0">
+        <StackPanel x:Name="LaunchBlock" Grid.Row="3" Spacing="10" Margin="0,26,0,0" Opacity="0">
           <Button Classes="flat" Height="82" Click="Launch_Click" HorizontalAlignment="Stretch">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Path Data="M4 2 L16 11 L4 20 Z" Fill="#0B0C0E" VerticalAlignment="Center" />
