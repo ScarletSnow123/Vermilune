@@ -1,9 +1,23 @@
-﻿bin/
+bin/
 obj/
 publish/
+publish*/
 *.user
 *.suo
 .vs/
-
 .wrangler/
 
+# 两个子项目的构建产物
+wpf/bin/
+wpf/obj/
+wpf/publish/
+ava/bin/
+ava/obj/
+ava/publish/
+ava/WebHost/bin/
+ava/WebHost/obj/
+
+# 本地杂项
+.idea/
+.DS_Store
+*.log
