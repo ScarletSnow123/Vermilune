@@ -4,10 +4,8 @@ Minecraft 启动器，两套界面：
 
 | 目录 | 版本 | 说明 |
 |---|---|---|
-| [`Vermilune_legacy/`](Vermilune_legacy/) | `v1.3.12` | 原来的 WPF 实现，功能参考版 |
-| [`ava/`](ava/) | `v1.3.12-ava` | Avalonia 重写版，外观和交互向参考版看齐 |
-
-两个版本**功能保持一致**：新功能先在 `Vermilune_legacy/` 里做，再移植到 `ava/`；带 `-ava` 后缀的是重写版，别装错。各自的说明见 [Vermilune_legacy/README.md](Vermilune_legacy/README.md) 和 [ava/README.md](ava/README.md)。
+| [`Vermilune_legacy/`](Vermilune_legacy/) | `v1.3.12` | 原来的WPF |
+| [`ava/`](ava/) | `v1.3.12-ava` | Avalonia 重写版 |
 
 ## 构建
 
