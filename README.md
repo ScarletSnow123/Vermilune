@@ -1,4 +1,4 @@
-# Vermilune Legacy
+# Vermilune Minecraft Launcher-Legacy
 
 > ## 新版在这喵 → **[Vermilune Aurora](https://github.com/ScarletSnow123/Vermilune-Aurora-Minecraft-Launcher)**
 >
