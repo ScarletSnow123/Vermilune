@@ -44,6 +44,7 @@
             <TextBlock Classes="micro" Text="ACTIONS" />
             <StackPanel Orientation="Horizontal" Spacing="10">
               <Button Classes="soft" Content="打开目录" Click="OpenDir_Click" />
+              <Button Classes="soft" Content="重命名" Click="Rename_Click" />
               <Button Classes="soft" Content="复制实例" Click="Copy_Click" />
               <Button Classes="soft" Content="刷新列表" Click="Refresh_Click" />
               <Button Classes="danger" Content="删除实例" Click="Delete_Click" />

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Vermilune.Core;
 
 namespace Vermilune.Avalonia.Views;
@@ -90,13 +91,41 @@ public partial class VersionsPage : UserControl
         if (ok) Reload();
     }
 
-    private void Delete_Click(object? sender, RoutedEventArgs e)
+    private async void Delete_Click(object? sender, RoutedEventArgs e)
     {
         if (_selected is null) return;
         var id = _selected.Id;
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var confirmed = await Dialogs.MessageDialog.ShowAsync(owner, "删除实例",
+            $"确定要删除「{id}」吗？\n实例目录会移到回收站，存档与 Mod 会一起删除。",
+            "删除", "取消", danger: true);
+        if (!confirmed) return;
+
         var (ok, error) = LauncherApp.I.Versions.Delete(id);
         StatusText.Text = ok ? $"已删除 {id}（进了回收站）" : "删除失败：" + error;
-        _selected = null;
+        if (ok) _selected = null;
+        Reload();
+    }
+
+    private async void Rename_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null) return;
+        var oldId = _selected.Id;
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var newId = await Dialogs.InputDialog.ShowAsync(owner, "重命名实例",
+            $"把「{oldId}」改成新名字（只允许字母、数字与 . _ -）：", oldId,
+            validate: value =>
+            {
+                if (string.IsNullOrWhiteSpace(value)) return "名字不能为空";
+                if (!VersionService.IsValidName(value)) return "名字里有不允许的字符";
+                if (value == oldId) return "新名字和原来一样";
+                if (LauncherApp.I.Versions.VersionExists(value)) return "已经有同名实例了";
+                return null;
+            });
+        if (string.IsNullOrEmpty(newId)) return;
+
+        var (ok, error) = LauncherApp.I.Versions.Rename(oldId, newId);
+        StatusText.Text = ok ? $"已重命名为 {newId}" : "重命名失败：" + error;
         Reload();
     }
 
