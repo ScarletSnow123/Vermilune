@@ -36,8 +36,54 @@ public partial class MainWindow : Window
         BuildTickRail();
         KeyDown += OnKeyDown;
         Opened += (_, _) => ApplyBackdrop();
+        TaskCenter.Changed += OnTasksChanged;
+        Closed += (_, _) => TaskCenter.Changed -= OnTasksChanged;
         ShowPage("launch");
     }
+
+    private DispatcherTimer? _toastTimer;
+
+    /// <summary>右上角提示条，几秒后自己消失。</summary>
+    public void ShowToast(string title, string body)
+    {
+        ToastTitle.Text = title;
+        ToastBody.Text = body;
+        Toast.IsVisible = true;
+        _toastTimer?.Stop();
+        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.2) };
+        _toastTimer.Tick += (_, _) =>
+        {
+            _toastTimer?.Stop();
+            Toast.IsVisible = false;
+        };
+        _toastTimer.Start();
+    }
+
+    /// <summary>底部任务条：有下载任务时显示当前任务与进度。</summary>
+    private void OnTasksChanged() => Dispatcher.UIThread.Post(UpdateTaskBar);
+
+    private void UpdateTaskBar()
+    {
+        var running = TaskCenter.Tasks.FirstOrDefault(t => t.IsRunning);
+        var count = TaskCenter.Tasks.Count(t => t.IsRunning);
+        TaskBarButton.IsVisible = TaskCenter.Tasks.Count > 0;
+        if (running is null)
+        {
+            TaskBarProgress.IsVisible = false;
+            TaskSummary.Text = TaskCenter.Tasks.Count > 0
+                ? $"没事干了 · {TaskCenter.Tasks.Count} 个任务"
+                : "就绪";
+            TaskBarButton.Content = "任务";
+            return;
+        }
+
+        TaskBarProgress.IsVisible = true;
+        TaskBarProgress.Value = running.BarValue;
+        TaskSummary.Text = (count > 1 ? $"{count} 个任务在跑 · " : "") + running.Title + " · " + running.PercentText;
+        TaskBarButton.Content = "打开任务";
+    }
+
+    private void OpenTasks_Click(object? sender, RoutedEventArgs e) => ShowPage("download");
 
     /// <summary>背景：自定义图片或 Wallpaper Engine 当前壁纸，取不到就保持纯色。</summary>
     private void ApplyBackdrop()

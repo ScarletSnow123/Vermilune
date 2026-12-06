@@ -211,6 +211,7 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
         if (changed)
         {
             Status = "已应用皮肤：" + LauncherApp.I.Skins.ActiveSkinName;
+            (TopLevel.GetTopLevel(this) as MainWindow)?.ShowToast("换好了", "下次启动就用这张皮肤。");
             await LoadDollAsync();
         }
     }
