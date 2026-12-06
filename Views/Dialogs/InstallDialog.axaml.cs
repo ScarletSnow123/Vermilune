@@ -108,14 +108,49 @@ public partial class InstallDialog : Window
 
         try
         {
-            if (LoaderBox.SelectedIndex == 1)
+            if (LoaderBox.SelectedIndex > 0)
             {
-                StatusText.Text = "先把原版装上，再加 Fabric…";
+                StatusText.Text = "先把原版装上…";
                 await app.Downloads.EnsureVanillaAsync(remote.Id, app.MinecraftDir, progress, _cts.Token);
-                var installed = await app.Downloads.InstallFabricAsync(remote.Id, null, app.MinecraftDir, progress, _cts.Token);
+
+                string installed;
+                switch (LoaderBox.SelectedIndex)
+                {
+                    case 1:
+                        StatusText.Text = "加 Fabric Loader…";
+                        installed = await app.Downloads.InstallFabricAsync(remote.Id, null, app.MinecraftDir, progress, _cts.Token);
+                        break;
+                    case 2:
+                    {
+                        StatusText.Text = "找 Forge 版本…";
+                        var forge = await app.Forge.GetVersionsAsync(remote.Id, _cts.Token);
+                        var pick = forge.FirstOrDefault(v => v.Recommended) ?? forge.FirstOrDefault();
+                        if (pick is null) throw new InvalidOperationException("这个版本没有可用的 Forge");
+                        await app.EnsureJavaAsync();
+                        var java = app.Java.All.OrderByDescending(j => j.Major).FirstOrDefault();
+                        if (java is null) throw new InvalidOperationException("没有可用的 Java，先装一个");
+                        installed = await app.Forge.InstallAsync(remote.Id, pick.ForgeVersion, app.MinecraftDir, java.Path, progress, _cts.Token);
+                        break;
+                    }
+                    case 3:
+                    {
+                        StatusText.Text = "找 Quilt 版本…";
+                        var quilt = await app.Quilt.GetVersionsAsync(remote.Id, _cts.Token);
+                        var pick = quilt.FirstOrDefault(v => v.Latest) ?? quilt.FirstOrDefault();
+                        if (pick is null) throw new InvalidOperationException("这个版本没有可用的 Quilt");
+                        await app.EnsureJavaAsync();
+                        var java = app.Java.All.OrderByDescending(j => j.Major).FirstOrDefault();
+                        if (java is null) throw new InvalidOperationException("没有可用的 Java，先装一个");
+                        installed = await app.Quilt.InstallAsync(remote.Id, pick.ForgeVersion, app.MinecraftDir, java.Path, progress, _cts.Token);
+                        break;
+                    }
+                    default:
+                        throw new InvalidOperationException("未知的加载器");
+                }
+
                 task.Done();
                 app.Versions.Refresh();
-                StatusText.Text = $"Fabric 装好了：{installed}";
+                StatusText.Text = $"装好了：{installed}";
                 _busy = false;
                 Close(true);
                 return;
