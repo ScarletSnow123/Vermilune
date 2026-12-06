@@ -29,7 +29,7 @@ public partial class MorePage : UserControl
         var version = info ?? UpdateService.CurrentVersion;
         var plus = version.IndexOf('+');
         if (plus > 0) version = version[..plus];
-        VersionText.Text = $"v{version}（Avalonia 重写版）";
+        VersionText.Text = $"v{version}";
         RuntimeText.Text = $".NET {Environment.Version} · {Environment.OSVersion.VersionString}";
         DataText.Text = AppPaths.DataDir;
         ExeText.Text = AppPaths.ExeDir;

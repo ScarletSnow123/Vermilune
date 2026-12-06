@@ -50,7 +50,7 @@
       <Border Classes="panel">
         <StackPanel Spacing="8">
           <Button Classes="primary" Content="安装新版本" Click="Install_Click" HorizontalAlignment="Stretch" Height="38" />
-          <TextBlock Classes="muted" Text="安装向导还没搬完，先用 WPF 版；装的时候这边会自己动。" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="装的时候进度会跑到下面的任务列表里。" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
     </StackPanel>

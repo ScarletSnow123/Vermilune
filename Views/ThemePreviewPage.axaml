@@ -10,7 +10,7 @@
 
       <StackPanel Spacing="2">
         <TextBlock Classes="display" Text="主题预览" />
-        <TextBlock Classes="sub" Text="控件样式来自 WPF 版 Theme.xaml 的移植" />
+        <TextBlock Classes="sub" Text="控件样式预览" />
       </StackPanel>
 
       <Border Classes="card">

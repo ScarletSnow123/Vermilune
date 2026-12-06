@@ -47,13 +47,6 @@
           </Grid>
         </StackPanel>
       </Border>
-
-      <Border Classes="panel">
-        <StackPanel Spacing="8">
-          <TextBlock Classes="muted" TextWrapping="Wrap"
-                     Text="两个版本功能要一致：新东西先在 WPF 版做，再搬过来。带 -ava 的是重写版，别装错。" />
-        </StackPanel>
-      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>
