@@ -248,6 +248,8 @@
     <Setter Property="Width" Value="28" />
     <Setter Property="Height" Value="28" />
     <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="RenderTransform" Value="scale(0.9)" />
+    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
   </Style>
 
   <Style Selector="Button.nav:pointerover /template/ Border#Bd">
