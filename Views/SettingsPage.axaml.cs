@@ -15,6 +15,7 @@ namespace Vermilune.Avalonia.Views;
 public partial class SettingsPage : UserControl
 {
     private bool _loading;
+    private bool _ready;
 
     public SettingsPage()
     {
@@ -54,6 +55,7 @@ public partial class SettingsPage : UserControl
         finally
         {
             _loading = false;
+            _ready = true;
         }
     }
 
@@ -127,7 +129,7 @@ public partial class SettingsPage : UserControl
     {
         var value = (int)Math.Round(e.NewValue);
         MemoryText.Text = $"{value} MB";
-        if (_loading) return;
+        if (!_ready || _loading) return;
         Settings.MemoryMb = value;
         Save();
     }
