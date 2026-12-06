@@ -73,6 +73,8 @@ public sealed class AppSettings
     public string MinecraftDir { get; set; } = "";
     public string LastVersion { get; set; } = "";
     public string Accent { get; set; } = "#8FD6B4";
+    /// <summary>界面字体族；空表示用默认（Segoe UI Variable Display + 微软雅黑）。</summary>
+    public string UiFont { get; set; } = "";
     /// <summary>头像渲染风格：minimal（正面）或 side（侧面）。</summary>
     public string AvatarStyle { get; set; } = "minimal";
     /// <summary>界面底色不透明度，0.25 - 1.0。</summary>
@@ -180,6 +182,7 @@ public sealed class AppSettings
     {
         if (string.IsNullOrWhiteSpace(MinecraftDir)) MinecraftDir = AppPaths.DefaultMinecraftDir();
         if (string.IsNullOrWhiteSpace(Accent) || !Accent.StartsWith('#')) Accent = "#8FD6B4";
+        if (UiFont is null) UiFont = "";
         if (FeaturedTitle == "Vermilune 1.2分支") FeaturedTitle = "Vermilune 1.3分支";
         if (AnimationMode is not ("off" or "smooth" or "fancy")) AnimationMode = "smooth";
         if (string.IsNullOrWhiteSpace(AvatarStyle)) AvatarStyle = "minimal";

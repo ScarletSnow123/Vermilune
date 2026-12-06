@@ -56,6 +56,45 @@
           <Border Classes="row">
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="自定义颜色" />
+                <TextBlock Classes="muted" Text="不想要预设就自己拉" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="6" Width="320">
+                <Grid ColumnDefinitions="16,*,34" RowDefinitions="Auto,Auto,Auto" RowSpacing="2">
+                  <TextBlock Text="R" Classes="micro" VerticalAlignment="Center" />
+                  <Slider Grid.Column="1" x:Name="RedSlider" Minimum="0" Maximum="255" ValueChanged="Color_Changed" />
+                  <TextBlock Grid.Column="2" x:Name="RedText" Classes="micro" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="1" Text="G" Classes="micro" VerticalAlignment="Center" />
+                  <Slider Grid.Row="1" Grid.Column="1" x:Name="GreenSlider" Minimum="0" Maximum="255" ValueChanged="Color_Changed" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" x:Name="GreenText" Classes="micro" VerticalAlignment="Center" />
+                  <TextBlock Grid.Row="2" Text="B" Classes="micro" VerticalAlignment="Center" />
+                  <Slider Grid.Row="2" Grid.Column="1" x:Name="BlueSlider" Minimum="0" Maximum="255" ValueChanged="Color_Changed" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" x:Name="BlueText" Classes="micro" VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                  <TextBox x:Name="HexBox" Watermark="#8FD6B4" />
+                  <Border Grid.Column="1" x:Name="ColorPreview" Width="26" Height="26" CornerRadius="6"
+                          BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" />
+                  <Button Grid.Column="2" Classes="soft" Content="应用" Click="ApplyColor_Click" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Text="字体" />
+                <TextBlock Classes="muted" Text="大字和正文一起换" />
+              </StackPanel>
+              <ComboBox Grid.Column="1" x:Name="FontBox" Width="240" VerticalAlignment="Center"
+                        SelectionChanged="Font_Changed" />
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="动画效果" />
                 <TextBlock Classes="muted" Text="关了就没过渡了" />
               </StackPanel>

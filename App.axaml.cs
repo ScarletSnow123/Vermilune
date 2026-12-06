@@ -21,6 +21,7 @@ public partial class App : Application
                 // 先把 Core 初始化好，页面打开时就能直接读设置与实例列表。
                 LauncherApp.I.InitializeAsync().GetAwaiter().GetResult();
                 AccentService.Apply(LauncherApp.I.Settings.Accent);
+                FontService.Apply(LauncherApp.I.Settings.UiFont);
             }
             catch (Exception ex)
             {

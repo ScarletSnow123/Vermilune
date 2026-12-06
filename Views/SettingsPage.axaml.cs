@@ -51,6 +51,15 @@ public partial class SettingsPage : UserControl
             MemorySlider.Value = Math.Clamp(Settings.MemoryMb, (int)MemorySlider.Minimum, (int)MemorySlider.Maximum);
             MemoryText.Text = $"{Settings.MemoryMb} MB";
             DataDirText.Text = AppPaths.DataDir;
+
+            var accent = global::Avalonia.Media.Color.TryParse(Settings.Accent, out var c) ? c : global::Avalonia.Media.Color.Parse("#8FD6B4");
+            RedSlider.Value = accent.R;
+            GreenSlider.Value = accent.G;
+            BlueSlider.Value = accent.B;
+            UpdateColorPreview();
+
+            FontBox.ItemsSource = FontService.Presets.Select(p => p.Name).ToList();
+            FontBox.SelectedIndex = FontService.IndexOf(Settings.UiFont);
         }
         finally
         {
@@ -79,6 +88,50 @@ public partial class SettingsPage : UserControl
     {
         if (_loading || sender is not RadioButton { Tag: string tag }) return;
         Settings.HomeLayout = tag;
+        Save();
+    }
+
+    private void Color_Changed(object? sender, RangeBaseValueChangedEventArgs e) => UpdateColorPreview();
+
+    private void UpdateColorPreview()
+    {
+        var r = (byte)Math.Clamp(RedSlider.Value, 0, 255);
+        var g = (byte)Math.Clamp(GreenSlider.Value, 0, 255);
+        var b = (byte)Math.Clamp(BlueSlider.Value, 0, 255);
+        RedText.Text = r.ToString();
+        GreenText.Text = g.ToString();
+        BlueText.Text = b.ToString();
+        var hex = $"#{r:X2}{g:X2}{b:X2}";
+        ColorPreview.Background = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.FromRgb(r, g, b));
+        if (!_loading) HexBox.Text = hex;
+    }
+
+    private void ApplyColor_Click(object? sender, RoutedEventArgs e)
+    {
+        string hex;
+        if (global::Avalonia.Media.Color.TryParse(HexBox.Text?.Trim(), out var typed))
+            hex = $"#{typed.R:X2}{typed.G:X2}{typed.B:X2}";
+        else
+        {
+            var r = (byte)Math.Clamp(RedSlider.Value, 0, 255);
+            var g = (byte)Math.Clamp(GreenSlider.Value, 0, 255);
+            var b = (byte)Math.Clamp(BlueSlider.Value, 0, 255);
+            hex = $"#{r:X2}{g:X2}{b:X2}";
+        }
+
+        Settings.Accent = hex;
+        AccentService.Apply(hex);
+        HexBox.Text = hex;
+        Save();
+        LauncherApp.I.Notify("颜色", "换好了：" + hex);
+    }
+
+    private void Font_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_ready || FontBox.SelectedIndex < 0) return;
+        var preset = FontService.Presets[FontBox.SelectedIndex];
+        Settings.UiFont = preset.Family;
+        FontService.Apply(preset.Family);
         Save();
     }
 
