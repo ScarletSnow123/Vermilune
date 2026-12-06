@@ -100,7 +100,7 @@
             </Button>
           </StackPanel>
 
-          <TextBlock Grid.Row="2" Classes="micro navlabel" Text="v1.3.12-ava" Margin="30,0,0,14" VerticalAlignment="Bottom" />
+          <TextBlock Grid.Row="2" Classes="micro navlabel" Text="v1.3.12-ava" Margin="20,0,0,14" VerticalAlignment="Bottom" />
         </Grid>
       </Border>
 

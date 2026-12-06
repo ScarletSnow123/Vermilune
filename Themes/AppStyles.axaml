@@ -241,9 +241,15 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="30,0" />
+    <Setter Property="Padding" Value="20,0" />
     <Setter Property="CornerRadius" Value="8" />
   </Style>
+    <Style Selector="Button.nav Path">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Stretch" Value="Uniform" />
+  </Style>
+
   <Style Selector="Button.nav:pointerover /template/ Border#Bd">
     <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
   </Style>
