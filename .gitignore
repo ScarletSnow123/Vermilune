@@ -8,9 +8,9 @@ publish*/
 .wrangler/
 
 # 两个子项目的构建产物
-wpf/bin/
-wpf/obj/
-wpf/publish/
+Vermilune_legacy/bin/
+Vermilune_legacy/obj/
+Vermilune_legacy/publish/
 ava/bin/
 ava/obj/
 ava/publish/
