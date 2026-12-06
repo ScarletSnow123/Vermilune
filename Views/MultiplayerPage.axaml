@@ -3,38 +3,57 @@
              x:Class="Vermilune.Avalonia.Views.MultiplayerPage"
              x:CompileBindings="False">
 
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Margin="34,22,34,18" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
-      <TextBlock Classes="micro" Text="SECTION 07 / MULTIPLAYER" />
+  <Grid ColumnDefinitions="360,18,*" Margin="34,22,34,18">
 
-      <StackPanel Spacing="2">
+    <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*">
+      <TextBlock Classes="micro" Text="SECTION 07 / MULTIPLAYER" />
+      <StackPanel Grid.Row="1" Spacing="2" Margin="0,8,0,14">
         <TextBlock Classes="display" Text="联机" />
-        <TextBlock Classes="sub" Text="房间和联机参数，开服还在搬" />
+        <TextBlock Classes="sub" Text="就地开个服，端口映射顺手弄" />
       </StackPanel>
 
-      <Border Classes="card">
+      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="12">
-          <TextBlock Classes="micro" Text="ROOM" />
-          <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
-            <TextBlock Classes="muted" Text="房间名" VerticalAlignment="Center" />
-            <TextBox Grid.Column="1" x:Name="RoomBox" Watermark="例如 ScarletSnow 的房间" />
-            <TextBlock Grid.Row="1" Classes="muted" Text="联机 IP" VerticalAlignment="Center" />
-            <TextBox Grid.Row="1" Grid.Column="1" x:Name="IpBox" />
-            <TextBlock Grid.Row="2" Classes="muted" Text="服务端端口" VerticalAlignment="Center" />
-            <TextBox Grid.Row="2" Grid.Column="1" x:Name="PortBox" />
-          </Grid>
-          <Button Classes="primary" Content="存下来" Click="Save_Click" HorizontalAlignment="Left" />
-          <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
-        </StackPanel>
-      </Border>
+          <StackPanel Spacing="6">
+            <TextBlock Classes="micro" Text="用哪个实例开服" />
+            <ComboBox x:Name="VersionBox" HorizontalAlignment="Stretch" Height="38" CornerRadius="0"
+                      Background="Transparent" BorderThickness="0,0,0,1" />
+          </StackPanel>
 
-      <Border Classes="card">
-        <StackPanel Spacing="8">
-          <TextBlock Classes="micro" Text="TODO" />
-          <TextBlock Classes="muted" TextWrapping="Wrap"
-                     Text="开服、EasyTier / FRP 隧道、端口映射这些接口 Core 里都有，页面会在下一批搬过来。" />
+          <StackPanel Spacing="6">
+            <TextBlock Classes="micro" Text="端口" />
+            <TextBox x:Name="PortBox" />
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Classes="micro" Text="内存（MB）" />
+            <TextBox x:Name="MemoryBox" />
+          </StackPanel>
+
+          <CheckBox x:Name="EulaCheck" Content="同意 Minecraft EULA" />
+          <CheckBox x:Name="WhitelistCheck" Content="开白名单" IsChecked="True" />
+
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+            <Button x:Name="StartButton" Classes="primary" Height="38" Content="开服" Click="Start_Click" />
+            <Button x:Name="StopButton" Classes="soft" Content="关服" Click="Stop_Click" IsEnabled="False" />
+            <Button Classes="ghost" Content="开公网端口" Click="Map_Click" />
+          </StackPanel>
+
+          <TextBlock x:Name="StatusText" Classes="mono" Text="" TextWrapping="Wrap" />
         </StackPanel>
-      </Border>
-    </StackPanel>
-  </ScrollViewer>
+      </ScrollViewer>
+    </Grid>
+
+    <Border Grid.Column="2" Classes="cardTight">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="micro" Text="SERVER LOG" />
+          <TextBlock Grid.Column="1" Classes="micro" Text="最后 400 行" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
+          <TextBlock x:Name="LogText" Classes="mono" Text="还没开服。" TextWrapping="Wrap" />
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
 </UserControl>
