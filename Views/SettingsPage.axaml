@@ -6,10 +6,6 @@
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="34,22,34,18" Spacing="14">
 
-      <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Grid.Column="1" Classes="micro" Text="1.3.12-ava" />
-      </Grid>
-
       <TextBlock Classes="display" Text="设置" />
 
       <!-- 分页 -->
