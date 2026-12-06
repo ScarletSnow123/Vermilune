@@ -12,19 +12,31 @@ namespace Vermilune.Avalonia.Views;
 
 public partial class VersionsPage : UserControl
 {
-    private sealed class ModRow
+    private sealed class EntryRow
     {
-        public ModRow(ModInfo info) => Info = info;
-        public ModInfo Info { get; }
-        public string Name => string.IsNullOrWhiteSpace(Info.Name) ? Info.FileName : Info.Name;
-        public string Sub => string.IsNullOrWhiteSpace(Info.Version) ? Info.FileName : Info.Version;
-        public string State => Info.Enabled ? "启用中" : "已禁用";
+        public EntryRow(string name, string sub, string state, string path, bool isDir, ModInfo? mod)
+        {
+            Name = name;
+            Sub = sub;
+            State = state;
+            Path = path;
+            IsDir = isDir;
+            Mod = mod;
+        }
+
+        public string Name { get; }
+        public string Sub { get; }
+        public string State { get; }
+        public string Path { get; }
+        public bool IsDir { get; }
+        public ModInfo? Mod { get; }
     }
 
     private List<VersionInfo> _all = new();
-    private readonly System.Collections.ObjectModel.ObservableCollection<ModRow> _mods = new();
+    private readonly System.Collections.ObjectModel.ObservableCollection<EntryRow> _mods = new();
     private VersionInfo? _selected;
     private string _modsDir = "";
+    private string _resourceKind = "mods";
 
     public VersionsPage()
     {
@@ -87,46 +99,93 @@ public partial class VersionsPage : UserControl
         {
             var app = LauncherApp.I;
             var instance = app.Versions.GetInstance(version.Id);
-            _modsDir = app.Versions.GetModsDir(version.Id, instance, app.Settings.VersionIsolation);
-            Directory.CreateDirectory(_modsDir);
-            var report = ModScanner.Scan(_modsDir, version.Loader, version.MinecraftVersion);
+            var gameDir = app.Versions.GetGameDir(version.Id, instance, app.Settings.VersionIsolation);
 
+            if (_resourceKind == "mods")
+            {
+                _modsDir = app.Versions.GetModsDir(version.Id, instance, app.Settings.VersionIsolation);
+                Directory.CreateDirectory(_modsDir);
+                var report = ModScanner.Scan(_modsDir, version.Loader, version.MinecraftVersion);
+
+                _mods.Clear();
+                foreach (var mod in report.Mods.Where(m => !m.Bundled))
+                {
+                    var name = string.IsNullOrWhiteSpace(mod.Name) ? mod.FileName : mod.Name;
+                    var sub = string.IsNullOrWhiteSpace(mod.Version) ? mod.FileName : mod.Version;
+                    _mods.Add(new EntryRow(name, sub, mod.Enabled ? "启用中" : "已禁用",
+                        mod.FilePath, false, mod));
+                }
+                ModList.ItemsSource = _mods;
+                ModsText.Text = $"{report.EnabledCount} 启用 · {report.DisabledCount} 禁用";
+                ModStatus.Text = report.Issues.Count > 0 ? $"扫出 {report.Issues.Count} 个问题" : "";
+                return;
+            }
+
+            _modsDir = Path.Combine(gameDir, _resourceKind);
+            Directory.CreateDirectory(_modsDir);
             _mods.Clear();
-            foreach (var mod in report.Mods.Where(m => !m.Bundled)) _mods.Add(new ModRow(mod));
+            foreach (var file in Directory.EnumerateFiles(_modsDir))
+            {
+                if (file.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase)) continue;
+                _mods.Add(new EntryRow(Path.GetFileName(file), FormatSize(new FileInfo(file).Length), "", file, false, null));
+            }
+            foreach (var dir in Directory.EnumerateDirectories(_modsDir))
+                _mods.Add(new EntryRow(Path.GetFileName(dir), "文件夹", "", dir, true, null));
+
             ModList.ItemsSource = _mods;
-            ModsText.Text = $"{report.EnabledCount} 启用 · {report.DisabledCount} 禁用";
-            ModStatus.Text = report.Issues.Count > 0 ? $"扫出 {report.Issues.Count} 个问题" : "";
+            ModsText.Text = $"{_mods.Count} 个";
+            ModStatus.Text = _mods.Count == 0 ? "空空如也。" : "";
         }
         catch (Exception ex)
         {
-            ModStatus.Text = "读 Mod 出错了：" + ex.Message;
+            ModStatus.Text = "读目录出错了：" + ex.Message;
         }
+    }
+
+    private static string FormatSize(long bytes)
+        => bytes > 1024 * 1024 ? $"{bytes / 1024.0 / 1024.0:0.0} MB" : $"{Math.Max(1, bytes / 1024)} KB";
+
+    private void ResTab_Checked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton { Tag: string kind }) return;
+        _resourceKind = kind;
+        ToggleButton.IsVisible = kind == "mods";
+        if (_selected is not null) LoadMods(_selected);
+    }
+
+    private void RefreshResources_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is not null) LoadMods(_selected);
     }
 
     private void Mod_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (ModList.SelectedItem is not ModRow row) return;
-        var info = row.Info;
-        var detail = string.IsNullOrWhiteSpace(info.Description) ? info.FileName : info.Description;
-        ModStatus.Text = detail.Length > 160 ? detail[..160] + "…" : detail;
+        if (ModList.SelectedItem is not EntryRow row) return;
+        if (row.Mod is { } info)
+        {
+            var detail = string.IsNullOrWhiteSpace(info.Description) ? info.FileName : info.Description;
+            ModStatus.Text = detail.Length > 160 ? detail[..160] + "…" : detail;
+            return;
+        }
+        ModStatus.Text = row.Name + " · " + row.Sub;
     }
 
     private void ToggleMod_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selected is null || ModList.SelectedItem is not ModRow row)
+        if (_selected is null || ModList.SelectedItem is not EntryRow { Mod: { } info } row)
         {
-            ModStatus.Text = "先在列表里挑一个 Mod。";
+            ModStatus.Text = "先在 MODS 里挑一个。";
             return;
         }
 
-        var (ok, error, _) = ModScanner.Toggle(row.Info.FilePath, !row.Info.Enabled);
+        var (ok, error, _) = ModScanner.Toggle(info.FilePath, !info.Enabled);
         if (!ok)
         {
             ModStatus.Text = "改不动：" + error;
             return;
         }
 
-        var action = row.Info.Enabled ? "禁用" : "启用";
+        var action = info.Enabled ? "禁用" : "启用";
         var name = row.Name;
         LoadMods(_selected);
         ModStatus.Text = $"已经{action}：{name}";
@@ -134,16 +193,25 @@ public partial class VersionsPage : UserControl
 
     private async void DeleteMod_Click(object? sender, RoutedEventArgs e)
     {
-        if (_selected is null || ModList.SelectedItem is not ModRow row) return;
+        if (_selected is null || ModList.SelectedItem is not EntryRow row) return;
         var owner = TopLevel.GetTopLevel(this) as Window;
-        var confirmed = await Dialogs.MessageDialog.ShowAsync(owner, "删 Mod",
+        var confirmed = await Dialogs.MessageDialog.ShowAsync(owner, "删掉",
             $"真把「{row.Name}」删了？删完得重新下。", "删", "算了", danger: true);
         if (!confirmed) return;
 
-        var (deleted, error) = ModScanner.Delete(row.Info.FilePath);
-        if (!deleted)
+        try
         {
-            ModStatus.Text = "删不掉：" + error;
+            if (row.Mod is { } info)
+            {
+                var (deleted, error) = ModScanner.Delete(info.FilePath);
+                if (!deleted) { ModStatus.Text = "删不掉：" + error; return; }
+            }
+            else if (row.IsDir) Directory.Delete(row.Path, true);
+            else File.Delete(row.Path);
+        }
+        catch (Exception ex)
+        {
+            ModStatus.Text = "删不掉：" + ex.Message;
             return;
         }
 
@@ -162,7 +230,6 @@ public partial class VersionsPage : UserControl
         }
         catch (Exception ex) { ModStatus.Text = "打开失败：" + ex.Message; }
     }
-
     private void OpenDir_Click(object? sender, RoutedEventArgs e)
     {
         if (_selected is null) return;

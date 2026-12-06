@@ -56,9 +56,14 @@
 
         <Border Classes="card">
           <StackPanel Spacing="10">
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Classes="micro" Text="MODS" />
-              <TextBlock Grid.Column="1" x:Name="ModsText" Classes="micro" Text="—" />
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <RadioButton Classes="seg" GroupName="ResTab" Tag="mods" Content="MODS" IsChecked="True" Checked="ResTab_Checked" />
+                <RadioButton Classes="seg" GroupName="ResTab" Tag="resourcepacks" Content="资源包" Checked="ResTab_Checked" />
+                <RadioButton Classes="seg" GroupName="ResTab" Tag="saves" Content="存档" Checked="ResTab_Checked" />
+                <RadioButton Classes="seg" GroupName="ResTab" Tag="shaderpacks" Content="光影" Checked="ResTab_Checked" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" x:Name="ModsText" Classes="micro" Text="—" VerticalAlignment="Center" />
             </Grid>
             <ListBox x:Name="ModList" Height="230" SelectionChanged="Mod_SelectionChanged">
               <ListBox.ItemTemplate>
@@ -74,9 +79,10 @@
               </ListBox.ItemTemplate>
             </ListBox>
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <Button Classes="soft" Content="启用 / 禁用" Click="ToggleMod_Click" />
+              <Button x:Name="ToggleButton" Classes="soft" Content="启用 / 禁用" Click="ToggleMod_Click" />
               <Button Classes="soft" Content="删掉" Click="DeleteMod_Click" />
-              <Button Classes="ghost" Content="Mods 目录" Click="OpenModsDir_Click" />
+              <Button Classes="ghost" Content="打开目录" Click="OpenModsDir_Click" />
+              <Button Classes="ghost" Content="刷新" Click="RefreshResources_Click" />
             </StackPanel>
             <TextBlock x:Name="ModStatus" Classes="muted" Text="" TextWrapping="Wrap" />
           </StackPanel>
