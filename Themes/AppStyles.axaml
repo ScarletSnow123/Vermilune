@@ -9,14 +9,14 @@
   </Style>
 
   <Style Selector="TextBlock.title">
-    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
     <Setter Property="FontSize" Value="22" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
   </Style>
 
   <Style Selector="TextBlock.display">
-    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
     <Setter Property="FontSize" Value="44" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -68,7 +68,7 @@
 
   <!-- ========== 按钮 ========== -->
   <Style Selector="Button">
-    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
@@ -160,7 +160,7 @@
 
   <!-- ========== 输入 ========== -->
   <Style Selector="TextBox">
-    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />

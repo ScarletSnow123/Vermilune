@@ -524,6 +524,16 @@ public partial class MainWindow : Window
     private void OnOpened(object? sender, EventArgs e)
     {
         var args = Environment.GetCommandLineArgs();
+        if (args.Contains("--font-test"))
+        {
+            var timer0 = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            timer0.Tick += (_, _) =>
+            {
+                timer0.Stop();
+                FontService.Apply(FontService.Presets[3].Family);
+            };
+            timer0.Start();
+        }
         var pageIndex = Array.IndexOf(args, "--page");
         if (pageIndex >= 0 && pageIndex + 1 < args.Length) ShowPage(args[pageIndex + 1]);
         if (args.Contains("--shot-dialog"))

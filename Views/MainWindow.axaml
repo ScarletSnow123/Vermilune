@@ -5,7 +5,7 @@
         Width="1200" Height="760"
         MinWidth="920" MinHeight="560"
         Background="{StaticResource WindowBgBrush}"
-        FontFamily="{StaticResource UiFont}"
+        FontFamily="{DynamicResource UiFont}"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="NoChrome"
         ExtendClientAreaTitleBarHeightHint="-1">
