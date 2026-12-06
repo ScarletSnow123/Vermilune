@@ -54,6 +54,8 @@ public partial class SkinDialog : Window
         var active = LauncherApp.I.Settings.SkinPath;
         var index = _skins.ToList().FindIndex(s => string.Equals(s.Path, active, StringComparison.OrdinalIgnoreCase));
         SkinList.SelectedIndex = index >= 0 ? index : (_skins.Count > 0 ? 0 : -1);
+        CountText.Text = $"{_skins.Count} 个本地皮肤";
+        PreviewHint.IsVisible = true;
         if (_skins.Count == 0)
         {
             EmptyHint.IsVisible = true;
@@ -84,14 +86,17 @@ public partial class SkinDialog : Window
     {
         if (SkinList.SelectedItem is not SkinEntry entry) return;
         PreviewDoll.Skin = entry.Bitmap;
-        PreviewDoll.Slim = LauncherApp.I.Skins.GetSlim(entry.Path);
-        PreviewHint.IsVisible = false;
-        SlimCheck.IsChecked = LauncherApp.I.Skins.GetSlim(entry.Path);
+        var slim = LauncherApp.I.Skins.GetSlim(entry.Path);
+        PreviewDoll.Slim = slim;
+        SlimBox.SelectedIndex = slim ? 1 : 0;
+        NameText.Text = Path.GetFileNameWithoutExtension(entry.Name);
+        PreviewHint.Text = "预览";
         InfoText.Text = entry.Name;
         ApplyButton.IsEnabled = true;
     }
 
-    private void Slim_Checked(object? sender, RoutedEventArgs e) { }
+    private void Slim_Changed(object? sender, SelectionChangedEventArgs e)
+        => PreviewDoll.Slim = SlimBox.SelectedIndex == 1;
 
     private async void Import_Click(object? sender, RoutedEventArgs e)
     {
@@ -142,7 +147,7 @@ public partial class SkinDialog : Window
             return;
         }
 
-        LauncherApp.I.Skins.UseSkin(entry.Path, SlimCheck.IsChecked == true);
+        LauncherApp.I.Skins.UseSkin(entry.Path, SlimBox.SelectedIndex == 1);
         LauncherApp.I.Save();
         Close(true);
     }
