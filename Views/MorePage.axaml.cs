@@ -68,6 +68,12 @@ public partial class MorePage : UserControl
         catch (Exception ex) { StatusText.Text = "打开失败：" + ex.Message; }
     }
 
+    private async void OpenDebug_Click(object? sender, RoutedEventArgs e)
+    {
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        await Dialogs.DebugDialog.ShowAsync(owner);
+    }
+
     private void OpenRepo_Click(object? sender, RoutedEventArgs e)
     {
         try

@@ -102,6 +102,24 @@ public partial class MainWindow : Window
 
     private void OpenTasks_Click(object? sender, RoutedEventArgs e) => ShowPage("download");
 
+    /// <summary>丢掉缓存重建当前页，用来重放进入动画。</summary>
+    public void ReplayCurrentPage()
+    {
+        switch (_page)
+        {
+            case "launch": _launchPage = null; break;
+            case "settings": _settingsPage = null; break;
+            case "versions": _versionsPage = null; break;
+            case "download": _downloadPage = null; break;
+            case "multiplayer": _multiplayerPage = null; break;
+            case "sync": _syncPage = null; break;
+            case "error": _errorPage = null; break;
+            case "more": _morePage = null; break;
+            default: _previewPage = null; break;
+        }
+        ShowPage(_page);
+    }
+
     /// <summary>背景：自定义图片或 Wallpaper Engine 当前壁纸，取不到就保持纯色。</summary>
     private void ApplyBackdrop()
     {
@@ -233,6 +251,26 @@ public partial class MainWindow : Window
             Console.WriteLine($"distinct={seen.Count} first={anim.CurrentDelay}");
             anim.Dispose();
         }
+        Close();
+    }
+
+    /// <summary>调试：截一张调试面板的图。</summary>
+    private async Task ShotDebugAsync()
+    {
+        var dialog = new Dialogs.DebugDialog();
+        _ = dialog.ShowDialog(this);
+        await Task.Delay(700);
+        try
+        {
+            var scaling = RenderScaling;
+            var w = (int)Math.Round(dialog.ClientSize.Width * scaling);
+            var h = (int)Math.Round(dialog.ClientSize.Height * scaling);
+            var bmp = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96 * scaling, 96 * scaling));
+            bmp.Render(dialog);
+            bmp.Save(Path.Combine(Path.GetTempPath(), "ava-debug.png"));
+        }
+        catch (Exception ex) { Console.WriteLine("debug shot failed: " + ex.Message); }
+        dialog.Close();
         Close();
     }
 
@@ -417,6 +455,11 @@ public partial class MainWindow : Window
         if (args.Contains("--anim-test"))
         {
             _ = AnimTestAsync();
+            return;
+        }
+        if (args.Contains("--shot-debug"))
+        {
+            _ = ShotDebugAsync();
             return;
         }
         if (args.Contains("--shot-instance"))

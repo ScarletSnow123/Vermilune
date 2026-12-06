@@ -35,6 +35,7 @@
             <Button Classes="soft" Content="打开数据目录" Click="OpenData_Click" />
             <Button Classes="soft" Content="导出诊断包" Click="ExportDiagnostics_Click" />
             <Button Classes="ghost" Content="GitHub 仓库" Click="OpenRepo_Click" />
+            <Button Classes="ghost" Content="调试面板" Click="OpenDebug_Click" />
           </StackPanel>
           <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
         </StackPanel>
