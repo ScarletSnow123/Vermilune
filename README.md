@@ -4,8 +4,8 @@ Minecraft 启动器，两套界面：
 
 | 目录 | 版本 | 说明 |
 |---|---|---|
-| [`Vermilune_legacy/`](Vermilune_legacy/) | `v1.3.114514` | 原来的 WPF |
-| [`Vermilune_Aurora/`](Vermilune_Aurora/) | `v1.3.114514-aurora` | Avalonia 重写版，代号 Aurora |
+| [`Vermilune_legacy/`](Vermilune_legacy/) | `v1.3.13` | 原来的 WPF |
+| [`Vermilune_Aurora/`](Vermilune_Aurora/) | `v1.3.13-aurora` | Avalonia 重写版，代号 Aurora |
 
 ## 构建
 
@@ -50,8 +50,8 @@ exe/
 
 ## 版本与标签
 
-- WPF 版：`v1.3.12` 这类标签；
-- Aurora 版：`v1.3.12-aurora` 这类标签；
+- WPF 版：`v1.3.13` 这类标签；
+- Aurora 版：`v1.3.13-aurora` 这类标签；
 - 两边版本号一一对应，功能差异只在实现方式，不在功能表。
 
 ## 许可

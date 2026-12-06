@@ -45,7 +45,7 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
 
         var scale = Math.Min(availableW / (CanvasWidth + CanvasMarginH),
                              availableH / (CanvasHeight + CanvasMarginV));
-        scale = Math.Clamp(scale, 0.5, 2.0);
+        scale = Math.Clamp(scale, 0.34, 2.0);
 
         RootCanvas.LayoutTransform = new ScaleTransform(scale, scale);
         RootCanvas.Width = Math.Max(CanvasWidth, availableW / scale - CanvasMarginH);
