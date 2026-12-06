@@ -39,7 +39,7 @@
                       <StackPanel Spacing="4">
                         <controls:SkinPreview Skin="{Binding Bitmap}" FullBody="True"
                                               Width="64" Height="86" HorizontalAlignment="Center" />
-                        <TextBlock Text="{Binding Name}" Classes="micro" FontSize="9.5"
+                        <TextBlock Text="{Binding Display}" Classes="micro" FontSize="9.5"
                                    TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
                       </StackPanel>
                     </Border>
@@ -72,11 +72,12 @@
             </ComboBox>
           </StackPanel>
 
-          <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8" Margin="0,4,0,0">
+          <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="8" Margin="0,4,0,0">
             <Button Classes="soft" Content="取消" Click="Cancel_Click" />
             <Button Grid.Column="1" x:Name="ApplyButton" Classes="primary" Content="使用此皮肤"
                     IsEnabled="False" Click="Apply_Click" />
             <Button Grid.Column="2" Classes="soft" Content="导入" Click="Import_Click" />
+            <Button Grid.Column="3" Classes="soft" Content="导入文件夹" Click="ImportFolder_Click" />
           </Grid>
         </StackPanel>
       </Grid>

@@ -39,11 +39,13 @@ public partial class SkinDialog : Window
         _skins.Clear();
         try
         {
-            foreach (var name in LauncherApp.I.Skins.ListSkins())
+            var files = LauncherApp.I.Skins.ListSkins();
+            for (var i = 0; i < files.Count; i++)
             {
-                var path = Path.Combine(LauncherApp.I.Skins.SkinDir, name);
+                var path = files[i];
                 if (!File.Exists(path)) continue;
-                _skins.Add(new SkinEntry(Path.GetFileName(name), path, new Bitmap(path)));
+                var fileName = Path.GetFileName(path);
+                _skins.Add(new SkinEntry(fileName, NiceName(fileName, i), path, new Bitmap(path)));
             }
         }
         catch (Exception ex)
@@ -89,9 +91,9 @@ public partial class SkinDialog : Window
         var slim = LauncherApp.I.Skins.GetSlim(entry.Path);
         PreviewDoll.Slim = slim;
         SlimBox.SelectedIndex = slim ? 1 : 0;
-        NameText.Text = Path.GetFileNameWithoutExtension(entry.Name);
+        NameText.Text = entry.Display;
         PreviewHint.Text = "预览";
-        InfoText.Text = entry.Name;
+        InfoText.Text = entry.Display + " · " + entry.Name;
         ApplyButton.IsEnabled = true;
     }
 
@@ -154,5 +156,39 @@ public partial class SkinDialog : Window
 
     private void Cancel_Click(object? sender, RoutedEventArgs e) => Close(false);
 
-    private sealed record SkinEntry(string Name, string Path, Bitmap Bitmap);
+    /// <summary>哈希/纯数字的文件名不拿来当显示名，换成「皮肤 01」这种。</summary>
+    private static string NiceName(string fileName, int index)
+    {
+        var stem = Path.GetFileNameWithoutExtension(fileName);
+        // 去掉 -2、-3 这种去重后缀再判断
+        var bare = System.Text.RegularExpressions.Regex.Replace(stem, @"-\d+$", "");
+        var hex = bare.Length >= 12 && bare.All(Uri.IsHexDigit) && bare.Any(char.IsDigit) && bare.Any(char.IsLetter);
+        var digits = bare.Length >= 10 && bare.All(char.IsDigit);
+        return hex || digits ? $"皮肤 {index + 1:00}" : stem;
+    }
+
+    private async void ImportFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "选择皮肤文件夹",
+                AllowMultiple = false
+            });
+            var folder = folders.FirstOrDefault();
+            if (folder is null) return;
+            var path = folder.TryGetLocalPath();
+            if (string.IsNullOrEmpty(path)) return;
+
+            var (copied, skipped) = LauncherApp.I.Skins.ImportSkinFolder(path);
+            ReloadSkins();
+            InfoText.Text = copied == 0 && skipped == 0
+                ? "这个文件夹里没找到皮肤图。"
+                : $"搬进来 {copied} 张" + (skipped > 0 ? $"，跳过 {skipped} 张" : "") + "。";
+        }
+        catch (Exception ex) { InfoText.Text = "导入文件夹失败：" + ex.Message; }
+    }
+
+    private sealed record SkinEntry(string Name, string Display, string Path, Bitmap Bitmap);
 }
