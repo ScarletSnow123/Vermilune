@@ -114,6 +114,26 @@ public partial class MainWindow : Window
         catch (Exception ex) { Console.WriteLine("backdrop load: " + ex.Message); }
     }
 
+    /// <summary>调试：截一张微软登录对话框的图。</summary>
+    private async Task ShotLoginAsync()
+    {
+        var dialog = new Dialogs.LoginDialog();
+        _ = dialog.ShowDialog<bool>(this);
+        await Task.Delay(4500);
+        try
+        {
+            var scaling = RenderScaling;
+            var w = (int)Math.Round(dialog.ClientSize.Width * scaling);
+            var h = (int)Math.Round(dialog.ClientSize.Height * scaling);
+            var bmp = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96 * scaling, 96 * scaling));
+            bmp.Render(dialog);
+            bmp.Save(Path.Combine(Path.GetTempPath(), "ava-login.png"));
+        }
+        catch (Exception ex) { Console.WriteLine("login shot failed: " + ex.Message); }
+        dialog.Close(false);
+        Close();
+    }
+
     /// <summary>调试：截一张安装对话框的图。</summary>
     private async Task ShotInstallAsync()
     {
@@ -247,6 +267,11 @@ public partial class MainWindow : Window
         if (args.Contains("--shot-dialog"))
         {
             _ = ShotDialogAsync();
+            return;
+        }
+        if (args.Contains("--shot-login"))
+        {
+            _ = ShotLoginAsync();
             return;
         }
         if (args.Contains("--shot-install"))

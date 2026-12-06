@@ -204,6 +204,29 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
         catch (Exception ex) { Status = "打开目录失败：" + ex.Message; }
     }
 
+    private async void SwitchAccount_Click(object? sender, RoutedEventArgs e)
+    {
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var ok = await Dialogs.LoginDialog.ShowAsync(owner);
+        if (!ok) return;
+        RefreshAccount();
+        await LoadDollAsync();
+        (TopLevel.GetTopLevel(this) as MainWindow)?.ShowToast("登录好了", "皮肤和披风会跟着账号走。");
+    }
+
+    private void RefreshAccount()
+    {
+        var account = LauncherApp.I.Settings.Account;
+        AccountName = string.IsNullOrWhiteSpace(account.Name) ? "Player" : account.Name;
+        AccountSub = account.Type switch
+        {
+            "microsoft" => "Microsoft 正版",
+            "yggdrasil" => "外置登录",
+            "nide" => "统一通行证",
+            _ => "离线账号"
+        };
+    }
+
     private async void SwitchSkin_Click(object? sender, RoutedEventArgs e)
     {
         var owner = TopLevel.GetTopLevel(this) as Window;
