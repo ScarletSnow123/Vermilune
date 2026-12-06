@@ -105,7 +105,13 @@
       </Border>
 
       <!-- 页面容器 -->
-      <ContentControl x:Name="PageHost" Grid.Column="1" />
+      <ContentControl x:Name="PageHost" Grid.Column="1">
+        <ContentControl.Transitions>
+          <Transitions>
+            <DoubleTransition Property="Opacity" Duration="0:0:0.18" Easing="CubicEaseOut" />
+          </Transitions>
+        </ContentControl.Transitions>
+      </ContentControl>
 
       <!-- 右侧刻度导轨：当前页对应的刻度会亮起 -->
       <StackPanel x:Name="TickRail" Grid.Column="2" VerticalAlignment="Center" Spacing="9" Margin="0,0,10,0" />

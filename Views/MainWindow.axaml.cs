@@ -422,6 +422,10 @@ public partial class MainWindow : Window
         };
         _page = key;
         UpdateTickRail();
+
+        // 切页时淡入，别硬切
+        PageHost.Opacity = 0;
+        Dispatcher.UIThread.Post(() => PageHost.Opacity = 1, DispatcherPriority.Background);
     }
 
     /// <summary>右侧刻度导轨：每页一根，当前页那根变长并染成强调色。</summary>

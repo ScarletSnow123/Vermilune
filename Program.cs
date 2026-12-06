@@ -17,6 +17,11 @@ internal static class Program
                       ?? Environment.GetEnvironmentVariable("VERMILUNE_DATA_DIR");
         if (!string.IsNullOrWhiteSpace(dataDir)) AppPaths.UseDataDir(Path.GetFullPath(dataDir));
 
+        if (args.Contains("--server-test"))
+        {
+            ServerTest().GetAwaiter().GetResult();
+            return;
+        }
         if (args.Contains("--modsearch-test"))
         {
             ModSearchTest().GetAwaiter().GetResult();
@@ -29,6 +34,45 @@ internal static class Program
         }
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    /// <summary>真开一次服：起进程、等 Ready、再关掉。</summary>
+    private static async Task ServerTest()
+    {
+        AppPaths.EnsureInitialized();
+        await LauncherApp.I.InitializeAsync();
+        await LauncherApp.I.EnsureJavaAsync();
+
+        var version = LauncherApp.I.Versions.Versions
+            .FirstOrDefault(v => v.Loader is LoaderKind.Vanilla or LoaderKind.Fabric);
+        if (version is null) { Console.WriteLine("fail: 没有原版实例"); Environment.Exit(2); }
+
+        Console.WriteLine($"using {version.Id} / java {LauncherApp.I.Java.All.Count} 个");
+        var ready = new TaskCompletionSource<bool>();
+        LauncherApp.I.Server.Ready += () => ready.TrySetResult(true);
+        LauncherApp.I.Server.LogReceived += line =>
+        {
+            if (line.Contains("Done") || line.Contains("完成") || line.Contains("For help"))
+                Console.WriteLine("LOG " + line);
+        };
+
+        var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        try
+        {
+            await LauncherApp.I.Server.StartAsync(version, 1024, 25566, true, false, null, cts.Token);
+            Console.WriteLine("started, waiting ready…");
+            var done = await Task.WhenAny(ready.Task, Task.Delay(TimeSpan.FromSeconds(90)));
+            Console.WriteLine($"ready={ready.Task.IsCompleted} running={LauncherApp.I.Server.IsRunning} " +
+                              $"local={LauncherApp.I.Server.LocalAddress}");
+            Console.WriteLine("port test: " + await LauncherApp.I.Server.TestLocalPortAsync());
+            await LauncherApp.I.Server.StopAsync();
+            Console.WriteLine("stopped, running=" + LauncherApp.I.Server.IsRunning);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("FAIL " + ex.Message);
+        }
+        Environment.Exit(0);
     }
 
     private static async Task ModSearchTest()
