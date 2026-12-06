@@ -12,7 +12,7 @@
         <TextBlock Classes="sub" Text="版本、数据目录、还有诊断包" />
       </StackPanel>
 
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="10">
           <TextBlock Classes="micro" Text="ABOUT" />
           <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
@@ -28,7 +28,7 @@
         </StackPanel>
       </Border>
 
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="10">
           <TextBlock Classes="micro" Text="ACTIONS" />
           <StackPanel Orientation="Horizontal" Spacing="10">
@@ -41,7 +41,7 @@
         </StackPanel>
       </Border>
 
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="10">
           <TextBlock Classes="micro" Text="UPDATE" />
           <Grid ColumnDefinitions="*,Auto">
@@ -52,7 +52,7 @@
         </StackPanel>
       </Border>
 
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="8">
           <TextBlock Classes="micro" Text="NOTE" />
           <TextBlock Classes="muted" TextWrapping="Wrap"

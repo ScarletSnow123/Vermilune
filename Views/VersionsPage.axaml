@@ -27,7 +27,7 @@
     <!-- 详情 -->
     <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Spacing="14">
-        <Border Classes="card">
+        <Border Classes="panel">
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Classes="micro" Text="SELECTED INSTANCE" />
@@ -39,7 +39,7 @@
           </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <Border Classes="panel">
           <StackPanel Spacing="12">
             <TextBlock Classes="micro" Text="ACTIONS" />
             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -54,7 +54,7 @@
           </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <Border Classes="panel">
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <StackPanel Orientation="Horizontal" Spacing="4">
