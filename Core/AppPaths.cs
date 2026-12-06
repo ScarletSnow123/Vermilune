@@ -21,6 +21,31 @@ public static class AppPaths
 
     public static void EnsureInitialized()
     {
+        // 往上翻三层找现成的启动器目录，exe 被放进子文件夹时也能读到原配置
+        if (!File.Exists(SettingsFile))
+        {
+            string? found = null;
+            var probe = ExeDir;
+            for (var depth = 0; depth < 3 && found is null; depth++)
+            {
+                var parent = Path.GetFullPath(Path.Combine(probe, ".."));
+                if (string.Equals(parent, probe, StringComparison.OrdinalIgnoreCase)) break;
+                if (File.Exists(Path.Combine(parent, "launcher.json")))
+                {
+                    found = parent;
+                    break;
+                }
+                if (File.Exists(Path.Combine(parent, "Vermilune", "launcher.json")))
+                {
+                    found = Path.Combine(parent, "Vermilune");
+                    break;
+                }
+                probe = parent;
+            }
+
+            if (found is not null) DataDir = found;
+        }
+
         try
         {
             Directory.CreateDirectory(DataDir);

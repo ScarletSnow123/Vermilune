@@ -1,9 +1,9 @@
-﻿bin/
+bin/
 obj/
-publish/
+publish*/
 *.user
 *.suo
 .vs/
-
-.wrangler/
-
+.idea/
+.DS_Store
+*.log

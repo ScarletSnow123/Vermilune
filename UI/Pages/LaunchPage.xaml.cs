@@ -76,8 +76,16 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
         SetupHomeEditing();
 
         LauncherApp.I.SettingsChanged += OnSettingsChanged;
-        SizeChanged += (_, _) => UpdateHomeResponsiveLayout();
-        Loaded += (_, _) => UpdateHomeResponsiveLayout();
+        SizeChanged += (_, _) =>
+        {
+            UpdateHomeResponsiveLayout();
+            ClampHomeCards();
+        };
+        Loaded += (_, _) =>
+        {
+            UpdateHomeResponsiveLayout();
+            ClampHomeCards();
+        };
         LauncherApp.I.VersionsChanged += OnVersionsChanged;
         LauncherApp.I.Launch.ProgressChanged += OnLaunchProgress;
         LauncherApp.I.Launch.OutputLine += OnGameLine;
@@ -1097,6 +1105,46 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
         Skin3DHost.Height = modelHeight;
         SkinPreview.Width = modelWidth;
         SkinPreview.Height = modelHeight;
+    }
+
+    /// <summary>卡片被拖出窗口后，下次打开会裁掉一截；这里把它们拉回可见范围。</summary>
+    private void ClampHomeCards()
+    {
+        if (_homeCards.Count == 0) return;
+        var width = ActualWidth;
+        var height = ActualHeight;
+        if (width <= 0 || height <= 0) return;
+
+        var changed = false;
+        const double margin = 8;
+        foreach (var card in _homeCards)
+        {
+            if (card.Visibility != Visibility.Visible) continue;
+            if (!_homeCardKeys.TryGetValue(card, out var key) || !_homeTransforms.TryGetValue(key, out var transform)) continue;
+            if (card.ActualWidth <= 0 || card.ActualHeight <= 0) continue;
+
+            var topLeft = card.TranslatePoint(new Point(0, 0), this);
+
+            var dx = 0.0;
+            var dy = 0.0;
+            if (topLeft.X + card.ActualWidth > width - margin)
+                dx = width - margin - (topLeft.X + card.ActualWidth);
+            if (topLeft.X < margin)
+                dx = margin - topLeft.X;
+            if (topLeft.Y + card.ActualHeight > height - margin)
+                dy = height - margin - (topLeft.Y + card.ActualHeight);
+            if (topLeft.Y < margin)
+                dy = margin - topLeft.Y;
+
+            if (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5) continue;
+
+            transform.X += dx;
+            transform.Y += dy;
+            LauncherApp.I.Settings.HomeOffsets[key] = new HomeCardOffset { X = transform.X, Y = transform.Y };
+            changed = true;
+        }
+
+        if (changed) LauncherApp.I.SaveDebounced();
     }
 
     private void SetupHomeEditing()

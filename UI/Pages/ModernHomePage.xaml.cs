@@ -29,7 +29,7 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
     /// <summary>主页画布的基准尺寸（缩放前的设计稿）与四周留白。</summary>
     private const double CanvasWidth = 1210;
     private const double CanvasHeight = 720;
-    private const double CanvasMarginH = 16 + 34;
+    private const double CanvasMarginH = 16 + 90;
     private const double CanvasMarginV = 14 + 28;
 
     /// <summary>
@@ -43,13 +43,16 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
         var availableH = RootHost.ActualHeight;
         if (availableW < 40 || availableH < 40) return;
 
-        var scale = Math.Min(availableW / (CanvasWidth + CanvasMarginH),
-                             availableH / (CanvasHeight + CanvasMarginV));
-        scale = Math.Clamp(scale, 0.5, 2.0);
+        // 留白是固定像素，不参与缩放：先扣掉留白再算缩放，保证缩放后 + 留白正好等于视口
+        var usableW = Math.Max(80, availableW - CanvasMarginH);
+        var usableH = Math.Max(80, availableH - CanvasMarginV);
+
+        var scale = Math.Min(usableW / CanvasWidth, usableH / CanvasHeight);
+        scale = Math.Clamp(scale, 0.22, 2.0);
 
         RootCanvas.LayoutTransform = new ScaleTransform(scale, scale);
-        RootCanvas.Width = Math.Max(CanvasWidth, availableW / scale - CanvasMarginH);
-        RootCanvas.Height = Math.Max(CanvasHeight, availableH / scale - CanvasMarginV);
+        RootCanvas.Width = Math.Max(CanvasWidth, usableW / scale);
+        RootCanvas.Height = Math.Max(CanvasHeight, usableH / scale);
     }
 
     public ObservableCollection<VersionInfo> Versions { get; } = new();

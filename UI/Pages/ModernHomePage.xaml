@@ -19,7 +19,7 @@
     </UserControl.Resources>
 
     <Grid x:Name="RootHost" ClipToBounds="True">
-    <Grid x:Name="RootCanvas" Width="1210" Height="720" Margin="16,14,34,28"
+    <Grid x:Name="RootCanvas" Width="1210" Height="720" Margin="16,14,90,28"
           HorizontalAlignment="Left" VerticalAlignment="Top">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -174,7 +174,7 @@
         <!-- 底部右侧：账号与启动 -->
         <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="310">
             <controls:SkinPreview3D x:Name="SkinPreview" Width="220" Height="300" ShowHint="False"
-                                    HorizontalAlignment="Right" Margin="0,0,-64,26" />
+                                    HorizontalAlignment="Right" Margin="0,0,0,26" />
             <Grid HorizontalAlignment="Right" Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
