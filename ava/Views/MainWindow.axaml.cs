@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     private readonly List<Border> _ticks = new();
     private string _page = "launch";
     private string? _backdropPath;
+    private int _backdropGeneration;
 
     public MainWindow()
     {
@@ -155,6 +156,7 @@ public partial class MainWindow : Window
     /// <summary>设置页换背景时调这个，先把旧的清掉再按新设置加载。</summary>
     public void RefreshBackdrop()
     {
+        _backdropGeneration++;
         try { StopWebWallpaper(); } catch { }
         try
         {
@@ -173,9 +175,25 @@ public partial class MainWindow : Window
     private void ApplyBackdrop()
     {
         var settings = LauncherApp.I.Settings;
-        if (settings.BackgroundMode == "custom" && settings.RandomCustomBackground)
+        if (settings.BackgroundMode == "custom")
         {
-            var picked = BackgroundService.PickRandom(settings.BackgroundImage);
+            // 数据目录搬过家时旧路径会失效，按文件名去 Pictures 里捞一次
+            var stored = settings.BackgroundImage;
+            if (!string.IsNullOrWhiteSpace(stored) && stored != "none" && !File.Exists(stored))
+            {
+                var byName = Path.Combine(BackgroundService.Folder, Path.GetFileName(stored));
+                if (File.Exists(byName))
+                {
+                    settings.BackgroundImage = byName;
+                    LauncherApp.I.Save();
+                }
+            }
+
+            var missing = string.IsNullOrWhiteSpace(settings.BackgroundImage) ||
+                          settings.BackgroundImage == "none" ||
+                          !File.Exists(settings.BackgroundImage);
+            var picked = settings.RandomCustomBackground || missing ? BackgroundService.PickRandom() : null;
+            if (string.IsNullOrEmpty(picked) && missing) picked = BackgroundService.PickLatest();
             if (!string.IsNullOrEmpty(picked))
             {
                 settings.BackgroundImage = picked;
@@ -183,10 +201,11 @@ public partial class MainWindow : Window
             }
         }
 
-        _ = LoadBackdropAsync(settings.BackgroundMode, settings.BackgroundImage, settings.BackgroundImageOpacity);
+        _ = LoadBackdropAsync(settings.BackgroundMode, settings.BackgroundImage, settings.BackgroundImageOpacity,
+            _backdropGeneration);
     }
 
-    private async Task LoadBackdropAsync(string mode, string customPath, double opacity)
+    private async Task LoadBackdropAsync(string mode, string customPath, double opacity, int generation)
     {
         string? path = null;
         try
@@ -198,13 +217,14 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) { Console.WriteLine("backdrop: " + ex.Message); }
 
+        if (generation != _backdropGeneration) return;
         if (string.IsNullOrEmpty(path) || path == _backdropPath) return;
         try
         {
             if (path.EndsWith(".html", StringComparison.OrdinalIgnoreCase) ||
                 path.EndsWith(".htm", StringComparison.OrdinalIgnoreCase))
             {
-                StartWebWallpaper(path, opacity);
+                StartWebWallpaper(path, opacity, generation);
                 _backdropPath = path;
                 return;
             }
@@ -212,11 +232,17 @@ public partial class MainWindow : Window
             if (AnimatedBackdrop.LooksAnimated(path))
             {
                 var animated = await Task.Run(() => AnimatedBackdrop.Load(path));
+                if (generation != _backdropGeneration)
+                {
+                    animated?.Dispose();
+                    return;
+                }
                 if (animated is not null)
                 {
                     StopAnimatedBackdrop();
                     _animated = animated;
                     Backdrop.Source = animated.Current;
+                    Backdrop.IsVisible = true;
                     Backdrop.Opacity = Math.Clamp(opacity <= 0 ? 0.34 : opacity, 0.05, 1);
                     StartAnimatedBackdrop();
                     _backdropPath = path;
@@ -225,15 +251,19 @@ public partial class MainWindow : Window
             }
 
             Backdrop.Source = new Bitmap(path);
+            Backdrop.IsVisible = true;
             Backdrop.Opacity = Math.Clamp(opacity <= 0 ? 0.34 : opacity, 0.05, 1);
             _backdropPath = path;
         }
-        catch (Exception ex) { Console.WriteLine("backdrop load: " + ex.Message); }
+        catch (Exception ex)
+        {
+            Console.WriteLine("backdrop load: " + ex.Message);
+        }
     }
 
     private Vermilune.WebHost.WebWallpaperHost? _webWallpaper;
 
-    private void StartWebWallpaper(string htmlPath, double opacity)
+    private void StartWebWallpaper(string htmlPath, double opacity, int generation)
     {
         StopWebWallpaper();
         var host = new Vermilune.WebHost.WebWallpaperHost(30,
@@ -248,6 +278,7 @@ public partial class MainWindow : Window
                 Dispatcher.UIThread.Post(() =>
                 {
                     Backdrop.Source = frame;
+                    Backdrop.IsVisible = true;
                     Backdrop.Opacity = alpha;
                 });
             }
@@ -611,6 +642,20 @@ public partial class MainWindow : Window
             return;
         }
         if (!args.Any(a => a.StartsWith("--shot", StringComparison.OrdinalIgnoreCase))) return;
+        if (args.Contains("--bg-switch-test"))
+        {
+            var ticker = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(90) };
+            var steps = 0;
+            ticker.Tick += (_, _) =>
+            {
+                steps++;
+                LauncherApp.I.Settings.BackgroundMode = steps % 2 == 0 ? "custom" : "default";
+                RefreshBackdrop();
+                if (steps >= 20) ticker.Stop();
+            };
+            ticker.Start();
+        }
+
         if (args.Contains("--shot-open") && this.FindControl<Border>("NavRail") is { } rail)
         {
             rail.Classes.Add("open");
