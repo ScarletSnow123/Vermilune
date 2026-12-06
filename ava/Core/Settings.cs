@@ -138,7 +138,7 @@ public sealed class AppSettings
     public bool ShowHomeFeatured { get; set; } = true;
     public bool ShowHomeStats { get; set; } = true;
     public bool ShowHome3D { get; set; } = true;
-    public string HomeLayout { get; set; } = "classic";
+    public string HomeLayout { get; set; } = "modern";
     public bool ShowCardBorders { get; set; } = true;
     public Dictionary<string, HomeCardOffset> HomeOffsets { get; set; } = new();
     public List<HomeWidgetConfig> HomeWidgets { get; set; } = new();
@@ -187,15 +187,14 @@ public sealed class AppSettings
         if (AnimationMode is not ("off" or "smooth" or "fancy")) AnimationMode = "smooth";
         if (string.IsNullOrWhiteSpace(AvatarStyle)) AvatarStyle = "minimal";
         if (!string.Equals(AvatarStyle, "side", StringComparison.OrdinalIgnoreCase)) AvatarStyle = "minimal";
-        HomeLayout = string.Equals(HomeLayout, "modern", StringComparison.OrdinalIgnoreCase) ? "modern" : "classic";
+        HomeLayout = "modern";
         HomeOffsets ??= new();
         HomeWidgets ??= new();
         HomeStyles ??= new();
         UiOpacity = Math.Clamp(UiOpacity, 0.25, 1.0);
         if (BackgroundMode is not ("default" or "custom" or "wallpaper"))
             BackgroundMode = string.IsNullOrWhiteSpace(BackgroundImage) || BackgroundImage == "none" ? "default" : "custom";
-        if (BackgroundMode == "custom" && (string.IsNullOrWhiteSpace(BackgroundImage) || BackgroundImage == "none"))
-            BackgroundMode = "default";
+        // 选了「自定义」但还没指定图片时不打回默认，交给主窗口从背景文件夹里挑一张
         ServerMemoryMb = Math.Clamp(ServerMemoryMb, 1024, 16384);
         ServerPort = Math.Clamp(ServerPort, 1024, 65535);
         SyncOptionsScope = Math.Clamp(SyncOptionsScope, 0, (int)GameSettingsScope.All);

@@ -173,6 +173,16 @@ public partial class MainWindow : Window
     private void ApplyBackdrop()
     {
         var settings = LauncherApp.I.Settings;
+        if (settings.BackgroundMode == "custom" && settings.RandomCustomBackground)
+        {
+            var picked = BackgroundService.PickRandom(settings.BackgroundImage);
+            if (!string.IsNullOrEmpty(picked))
+            {
+                settings.BackgroundImage = picked;
+                LauncherApp.I.Save();
+            }
+        }
+
         _ = LoadBackdropAsync(settings.BackgroundMode, settings.BackgroundImage, settings.BackgroundImageOpacity);
     }
 

@@ -191,8 +191,7 @@ public sealed class AppSettings
         UiOpacity = Math.Clamp(UiOpacity, 0.25, 1.0);
         if (BackgroundMode is not ("default" or "custom" or "wallpaper"))
             BackgroundMode = string.IsNullOrWhiteSpace(BackgroundImage) || BackgroundImage == "none" ? "default" : "custom";
-        if (BackgroundMode == "custom" && (string.IsNullOrWhiteSpace(BackgroundImage) || BackgroundImage == "none"))
-            BackgroundMode = "default";
+
         ServerMemoryMb = Math.Clamp(ServerMemoryMb, 1024, 16384);
         ServerPort = Math.Clamp(ServerPort, 1024, 65535);
         SyncOptionsScope = Math.Clamp(SyncOptionsScope, 0, (int)GameSettingsScope.All);

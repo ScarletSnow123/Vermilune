@@ -21,17 +21,6 @@
       <!-- 外观 -->
       <Border x:Name="PanelAppearance" Classes="panel">
         <StackPanel>
-          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="section" Text="主页样式" />
-              <TextBlock Classes="muted" Text="旧的新的，随便挑" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-              <RadioButton Classes="seg" GroupName="HomeLayout" Tag="classic" Content="旧版" Checked="HomeLayout_Checked" />
-              <RadioButton Classes="seg" GroupName="HomeLayout" Tag="modern" Content="新版" Checked="HomeLayout_Checked" />
-            </StackPanel>
-          </Grid>
-
           <Border Classes="row">
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
