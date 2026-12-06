@@ -41,7 +41,6 @@
 
         <Border Grid.Column="2" Classes="cardTight">
           <StackPanel Spacing="12">
-            <TextBlock Classes="micro" Text="SUMMARY" />
             <TextBlock x:Name="SelectedText" Classes="section" Text="未选择版本" />
             <TextBlock x:Name="SelectedSub" Classes="muted" TextWrapping="Wrap" />
             <TextBlock Classes="micro" Text="装哪种" />

@@ -40,7 +40,6 @@
 
         <Border Grid.Column="2" Classes="cardTight">
           <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="4">
-            <TextBlock Classes="micro" Text="FILES" />
             <TextBlock Grid.Row="1" x:Name="SelectedText" Classes="sub" Text="先从左边挑一个" Margin="0,6,0,8" TextWrapping="Wrap" />
             <ListBox Grid.Row="2" x:Name="FileList">
               <ListBox.ItemTemplate>

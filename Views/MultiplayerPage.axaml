@@ -6,7 +6,6 @@
   <Grid ColumnDefinitions="360,18,*" Margin="34,22,34,18">
 
     <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*">
-      <TextBlock Classes="micro" Text="SECTION 07 / MULTIPLAYER" />
       <StackPanel Grid.Row="1" Spacing="2" Margin="0,8,0,14">
         <TextBlock Classes="display" Text="联机" />
         <TextBlock Classes="sub" Text="就地开个服，端口映射顺手弄" />
@@ -47,7 +46,6 @@
     <Border Grid.Column="2" Classes="cardTight">
       <Grid RowDefinitions="Auto,*">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Classes="micro" Text="SERVER LOG" />
           <TextBlock Grid.Column="1" Classes="micro" Text="最后 400 行" />
         </Grid>
         <ScrollViewer Grid.Row="1" Margin="0,8,0,0">

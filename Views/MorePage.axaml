@@ -5,7 +5,6 @@
 
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="34,22,34,18" Spacing="14" MaxWidth="820" HorizontalAlignment="Left">
-      <TextBlock Classes="micro" Text="SECTION 08 / ABOUT" />
 
       <StackPanel Spacing="2">
         <TextBlock Classes="display" Text="更多" />
@@ -14,7 +13,6 @@
 
       <Border Classes="panel">
         <StackPanel Spacing="10">
-          <TextBlock Classes="micro" Text="ABOUT" />
           <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
             <TextBlock Classes="muted" Text="Vermilune" />
             <TextBlock Grid.Column="1" x:Name="VersionText" Classes="label" />
@@ -30,7 +28,6 @@
 
       <Border Classes="panel">
         <StackPanel Spacing="10">
-          <TextBlock Classes="micro" Text="ACTIONS" />
           <StackPanel Orientation="Horizontal" Spacing="10">
             <Button Classes="soft" Content="打开数据目录" Click="OpenData_Click" />
             <Button Classes="soft" Content="导出诊断包" Click="ExportDiagnostics_Click" />
@@ -43,7 +40,6 @@
 
       <Border Classes="panel">
         <StackPanel Spacing="10">
-          <TextBlock Classes="micro" Text="UPDATE" />
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock x:Name="UpdateText" Classes="sub" Text="还没检查更新。" VerticalAlignment="Center" />
             <Button x:Name="UpdateButton" Grid.Column="1" Classes="soft" Content="去下载"
@@ -54,7 +50,6 @@
 
       <Border Classes="panel">
         <StackPanel Spacing="8">
-          <TextBlock Classes="micro" Text="NOTE" />
           <TextBlock Classes="muted" TextWrapping="Wrap"
                      Text="两个版本功能要一致：新东西先在 WPF 版做，再搬过来。带 -ava 的是重写版，别装错。" />
         </StackPanel>

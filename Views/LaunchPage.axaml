@@ -10,10 +10,8 @@
     <Grid x:Name="TopBar" Grid.Row="0" ColumnDefinitions="*,Auto" Margin="34,0,34,0" Opacity="0">
       <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
         <Border Width="7" Height="7" CornerRadius="4" Background="{DynamicResource DangerBrush}" />
-        <TextBlock Classes="micro" Text="INSTANCE" />
         <TextBlock Classes="micro" Text="{Binding IndexText}" Foreground="{DynamicResource AccentBrush}" />
       </StackPanel>
-      <TextBlock Grid.Column="1" Classes="micro" Text="LAUNCH / 1.3.12-ava" VerticalAlignment="Center" />
       <Border Grid.ColumnSpan="2" Height="1" Background="{DynamicResource StrokeBrush}"
               VerticalAlignment="Bottom" />
     </Grid>
@@ -23,7 +21,6 @@
 
       <!-- 左：大字与实例 -->
       <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,Auto,*" VerticalAlignment="Center">
-        <TextBlock x:Name="Kicker" Classes="micro" Text="VERMILUNE LAUNCHER" Opacity="0" />
 
         <TextBlock x:Name="TitleBlock" Grid.Row="1" Text="{Binding InstanceTitle}"
                    FontFamily="{DynamicResource DisplayFont}" FontSize="76" FontWeight="Black"

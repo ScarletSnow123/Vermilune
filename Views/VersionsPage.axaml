@@ -7,7 +7,6 @@
 
     <!-- 列表 -->
     <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*">
-      <TextBlock Classes="micro" Text="SECTION 04 / VERSIONS" />
       <StackPanel Grid.Row="1" Spacing="10" Margin="0,8,0,12">
         <TextBlock Classes="display" Text="版本" />
         <TextBox x:Name="SearchBox" Watermark="搜个实例…" TextChanged="Search_Changed" />
@@ -30,7 +29,6 @@
         <Border Classes="panel">
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Classes="micro" Text="SELECTED INSTANCE" />
               <TextBlock Grid.Column="1" x:Name="CountText" Classes="micro" />
             </Grid>
             <TextBlock x:Name="TitleText" Classes="display" FontSize="34" Text="未选择实例" TextTrimming="CharacterEllipsis" />
@@ -41,7 +39,6 @@
 
         <Border Classes="panel">
           <StackPanel Spacing="12">
-            <TextBlock Classes="micro" Text="ACTIONS" />
             <StackPanel Orientation="Horizontal" Spacing="10">
               <Button Classes="soft" Content="开目录" Click="OpenDir_Click" />
               <Button Classes="soft" Content="实例设置" Click="InstanceSettings_Click" />

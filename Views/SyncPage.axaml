@@ -5,7 +5,6 @@
 
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="34,22,34,18" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
-      <TextBlock Classes="micro" Text="SECTION 09 / SYNC" />
 
       <StackPanel Spacing="2">
         <TextBlock Classes="display" Text="同步" />

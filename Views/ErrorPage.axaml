@@ -6,7 +6,6 @@
   <Grid ColumnDefinitions="320,18,*" Margin="34,22,34,18">
 
     <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*">
-      <TextBlock Classes="micro" Text="SECTION 06 / CRASH" />
       <StackPanel Grid.Row="1" Spacing="8" Margin="0,8,0,12">
         <TextBlock Classes="display" Text="报错" />
         <Button Classes="ghost" Content="刷新 / 开报告目录" Click="Refresh_Click" HorizontalAlignment="Left" />

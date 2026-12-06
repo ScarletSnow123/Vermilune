@@ -131,7 +131,7 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
         if (_revealed) return;
         _revealed = true;
 
-        var items = new Control[] { TopBar, Kicker, TitleBlock, RuleRow, SubText, VersionRow, DollFrame, AccountBlock, LaunchBlock, BottomBar };
+        var items = new Control[] { TopBar, TitleBlock, RuleRow, SubText, VersionRow, DollFrame, AccountBlock, LaunchBlock, BottomBar };
         foreach (var control in items)
         {
             control.Transitions = new Transitions
