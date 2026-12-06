@@ -19,13 +19,14 @@ dotnet build Vermilune_legacy/Vermilune.csproj -c Release   # 输出 Vermilune_l
 dotnet build Vermilune_Aurora/Vermilune.Avalonia.csproj -c Release   # 输出 Vermilune.exe
 ```
 
-Avalonia 版可以打成单文件 exe（自包含，不依赖 .NET 运行时）：
+两个版本都可以打成一个单文件 exe（依赖 .NET 10 桌面运行时，体积小）：
 
 ```powershell
-dotnet publish Vermilune_Aurora/Vermilune.Avalonia.csproj -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true -o publish
+.\build-exe.ps1              # 默认输出到 ..\exe
+.\build-exe.ps1 -OutDir D:\somewhere
 ```
+
+产物：`Vermilune_Aurora.exe`（约 26 MB）和 `Vermilune_legacy.exe`（约 4 MB），都依赖 .NET 10 桌面运行时。想要不依赖运行时的便携版，可以给 `dotnet publish` 加 `--self-contained true -p:EnableCompressionInSingleFile=true`，Aurora 约 60 MB。
 
 ## 运行
 
@@ -40,7 +41,7 @@ dotnet publish Vermilune_Aurora/Vermilune.Avalonia.csproj -c Release -r win-x64 
 
 ```
 exe/
-├── Vermilune.exe           新版（Aurora）
+├── Vermilune_Aurora.exe    新版（Aurora）
 ├── Vermilune_legacy.exe    旧版（WPF）
 └── Vermilune/              数据目录（launcher.json、Skins、cache…）
 ```
