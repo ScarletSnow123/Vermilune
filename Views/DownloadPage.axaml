@@ -52,6 +52,7 @@
       <Border Classes="card">
         <StackPanel Spacing="8">
           <TextBlock Classes="micro" Text="INSTALL" />
+          <Button Classes="primary" Content="安装新版本" Click="Install_Click" HorizontalAlignment="Stretch" Height="38" />
           <TextBlock Classes="muted" Text="「下载游戏 / 安装整合包」的安装向导还在移植中，先在 WPF 版里安装，这里的任务列表会实时显示进度。" TextWrapping="Wrap" />
         </StackPanel>
       </Border>

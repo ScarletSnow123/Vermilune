@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Vermilune.Core;
+
+namespace Vermilune.Avalonia.Views.Dialogs;
+
+public partial class InstallDialog : Window
+{
+    private List<RemoteVersion> _manifest = new();
+    private RemoteVersion? _selected;
+    private CancellationTokenSource? _cts;
+    private bool _busy;
+
+    public InstallDialog()
+    {
+        InitializeComponent();
+        PointerPressed += (_, e) =>
+        {
+            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e);
+        };
+        Opened += async (_, _) => await LoadManifestAsync();
+        Closed += (_, _) => _cts?.Cancel();
+    }
+
+    public static async Task<bool> ShowAsync(Window? owner)
+    {
+        if (owner is null) return false;
+        var dialog = new InstallDialog();
+        return await dialog.ShowDialog<bool>(owner);
+    }
+
+    private async Task LoadManifestAsync()
+    {
+        StatusText.Text = "正在获取版本清单…";
+        try
+        {
+            _manifest = await LauncherApp.I.Downloads.GetVersionManifestAsync(false, CancellationToken.None);
+            ApplyFilter();
+            StatusText.Text = $"清单里有 {_manifest.Count} 个版本。";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "获取版本清单失败：" + ex.Message;
+            HintText.Text = "检查网络后重开这个窗口";
+        }
+    }
+
+    private void Search_Changed(object? sender, TextChangedEventArgs e) => ApplyFilter();
+
+    private void Filter_Changed(object? sender, RoutedEventArgs e) => ApplyFilter();
+
+    private void ApplyFilter()
+    {
+        var showSnapshots = SnapshotCheck.IsChecked == true;
+        var keyword = SearchBox.Text ?? "";
+        var items = _manifest
+            .Where(v => showSnapshots || v.Type == "release")
+            .Where(v => string.IsNullOrWhiteSpace(keyword) || v.Id.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        VersionList.ItemsSource = items;
+        CountText.Text = $"{items.Count} 个版本";
+        if (items.Count > 0 && (_selected is null || !items.Contains(_selected))) VersionList.SelectedIndex = 0;
+    }
+
+    private void Version_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        _selected = VersionList.SelectedItem as RemoteVersion;
+        if (_selected is null)
+        {
+            SelectedText.Text = "未选择版本";
+            InstallButton.IsEnabled = false;
+            return;
+        }
+
+        SelectedText.Text = $"Minecraft {_selected.Id}";
+        SelectedSub.Text = $"{_selected.DisplayType} · 发布于 {_selected.ReleaseTime.ToLocalTime():yyyy-MM-dd}";
+        InstallButton.IsEnabled = !_busy;
+    }
+
+    private async void Install_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null || _busy) return;
+        var remote = _selected;
+        var app = LauncherApp.I;
+
+        _busy = true;
+        InstallButton.IsEnabled = false;
+        InstallBar.Value = 0;
+        _cts = new CancellationTokenSource();
+        var task = TaskCenter.Begin($"安装 Minecraft {remote.Id}");
+        var progress = new Progress<DownloadProgress>(p =>
+        {
+            task.Report(p);
+            Dispatcher.UIThread.Post(() =>
+            {
+                InstallBar.Value = p.Fraction * 100;
+                StatusText.Text = p.Stage + (string.IsNullOrEmpty(p.Detail) ? "" : " · " + p.Detail);
+            });
+        });
+
+        try
+        {
+            await app.Downloads.InstallVanillaAsync(remote, app.MinecraftDir, progress, _cts.Token);
+            task.Done();
+            app.Versions.Refresh();
+            StatusText.Text = $"已安装 Minecraft {remote.Id}。";
+            _busy = false;
+            Close(true);
+        }
+        catch (OperationCanceledException)
+        {
+            task.Cancelled();
+            StatusText.Text = "已取消安装。";
+        }
+        catch (Exception ex)
+        {
+            task.Fail(ex.Message);
+            StatusText.Text = "安装失败：" + ex.Message;
+            Log.Error(ex, "安装原版失败");
+        }
+        finally
+        {
+            _busy = false;
+            InstallButton.IsEnabled = true;
+        }
+    }
+
+    private void Cancel_Click(object? sender, RoutedEventArgs e)
+    {
+        _cts?.Cancel();
+        Close(false);
+    }
+}

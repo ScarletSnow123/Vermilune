@@ -29,6 +29,17 @@ public partial class DownloadPage : UserControl
                            (DownloadGate.IsPaused ? " · 已暂停" : "");
     }
 
+    private async void Install_Click(object? sender, RoutedEventArgs e)
+    {
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var installed = await Dialogs.InstallDialog.ShowAsync(owner);
+        if (installed)
+        {
+            StatusText.Text = "安装完成，版本列表已刷新。";
+            LauncherApp.I.Versions.Refresh();
+        }
+    }
+
     private void CancelTask_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: DownloadTaskItem item })
