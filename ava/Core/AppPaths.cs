@@ -36,19 +36,35 @@ public static class AppPaths
         // 这样把单独的 exe 丢进旧版目录就能直接跑。
         if (!_dataDirChosen)
         {
+            string? found = null;
             if (File.Exists(Path.Combine(ExeDir, "launcher.json")))
+                found = ExeDir;
+            else if (File.Exists(Path.Combine(ExeDir, "Vermilune", "launcher.json")))
+                found = Path.Combine(ExeDir, "Vermilune");
+
+            // 往上翻三层：从 _build\xxx 直接启动时也能找到 1.16.5forge\Vermilune 这种现有数据
+            var probe = ExeDir;
+            for (var depth = 0; depth < 3 && found is null; depth++)
             {
-                DataDir = ExeDir;
-                _dataDirChosen = true;
-            }
-            else if (!File.Exists(SettingsFile))
-            {
-                var parent = Path.GetFullPath(Path.Combine(ExeDir, ".."));
+                var parent = Path.GetFullPath(Path.Combine(probe, ".."));
+                if (string.Equals(parent, probe, StringComparison.OrdinalIgnoreCase)) break;
                 if (File.Exists(Path.Combine(parent, "launcher.json")))
                 {
-                    DataDir = parent;
-                    _dataDirChosen = true;
+                    found = parent;
+                    break;
                 }
+                if (File.Exists(Path.Combine(parent, "Vermilune", "launcher.json")))
+                {
+                    found = Path.Combine(parent, "Vermilune");
+                    break;
+                }
+                probe = parent;
+            }
+
+            if (found is not null)
+            {
+                DataDir = found;
+                _dataDirChosen = true;
             }
         }
 

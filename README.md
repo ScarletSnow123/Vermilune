@@ -15,10 +15,10 @@ Minecraft 启动器，两套界面：
 
 ```powershell
 # WPF 版
-dotnet build Vermilune_legacy/Vermilune.csproj -c Release
+dotnet build Vermilune_legacy/Vermilune.csproj -c Release   # 输出 Vermilune_legacy.exe
 
 # Avalonia 版
-dotnet build ava/Vermilune.Avalonia.csproj -c Release
+dotnet build ava/Vermilune.Avalonia.csproj -c Release        # 输出 Vermilune.exe
 ```
 
 Avalonia 版可以打成单文件 exe（自包含，不依赖 .NET 运行时）：
@@ -26,13 +26,13 @@ Avalonia 版可以打成单文件 exe（自包含，不依赖 .NET 运行时）�
 ```powershell
 dotnet publish ava/Vermilune.Avalonia.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true -o publish-ava
+  -p:EnableCompressionInSingleFile=true -o publish
 ```
 
 ## 运行
 
-- **WPF 版**：exe 放在任意目录，同级会生成/读取 `Vermilune/` 数据目录；
-- **Avalonia 版**：exe 同级有 `launcher.json` 就直接用这个目录作为数据目录（方便把单独的 exe 丢进现有启动器目录），否则用 `Vermilune/` 子目录。也可以用 `--data-dir <路径>` 或环境变量 `VERMILUNE_DATA_DIR` 指定。
+- **旧版（Vermilune_legacy.exe）**：exe 放在任意目录，同级会生成/读取 `Vermilune/` 数据目录；
+- **新版（Vermilune.exe）**：启动时依次找 `--data-dir`、`VERMILUNE_DATA_DIR`、exe 同级的 `launcher.json` 或 `Vermilune/launcher.json`，以及往上三层的同样位置；都没有才用 `Vermilune/` 子目录。把单独的 exe 丢进现有启动器目录或它的子目录都能直接读到现有配置。
 
 数据目录里放 `launcher.json`、`instances/`、`cache/`、`logs/`、`reports/`，游戏本体默认找 exe 同级或上级的 `.minecraft`。
 

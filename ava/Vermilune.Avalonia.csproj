@@ -8,13 +8,14 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <AssemblyName>Vermilune.Avalonia</AssemblyName>
+    <AssemblyName>Vermilune</AssemblyName>
     <RootNamespace>Vermilune.Avalonia</RootNamespace>
+    <ApplicationIcon>Assets\Vermilune.ico</ApplicationIcon>
     <Version>1.3.12-ava</Version>
     <FileVersion>1.3.12.0</FileVersion>
     <AssemblyVersion>1.3.12.0</AssemblyVersion>
     <InformationalVersion>1.3.12-ava</InformationalVersion>
-    <Product>Vermilune Avalonia</Product>
+    <Product>Vermilune</Product>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
