@@ -100,7 +100,20 @@ public partial class MainWindow : Window
         TaskBarButton.Content = "打开任务";
     }
 
-    private void OpenTasks_Click(object? sender, RoutedEventArgs e) => ShowPage("download");
+    private Dialogs.TaskListWindow? _taskWindow;
+
+    private void OpenTasks_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_taskWindow is { IsVisible: true })
+        {
+            _taskWindow.Activate();
+            return;
+        }
+
+        _taskWindow = new Dialogs.TaskListWindow();
+        _taskWindow.Closed += (_, _) => _taskWindow = null;
+        _taskWindow.Show(this);
+    }
 
     /// <summary>丢掉缓存重建当前页，用来重放进入动画。</summary>
     public void ReplayCurrentPage()
@@ -251,6 +264,26 @@ public partial class MainWindow : Window
             Console.WriteLine($"distinct={seen.Count} first={anim.CurrentDelay}");
             anim.Dispose();
         }
+        Close();
+    }
+
+    /// <summary>调试：截一张账户对话框的图。</summary>
+    private async Task ShotAccountAsync()
+    {
+        var dialog = new Dialogs.AccountDialog();
+        _ = dialog.ShowDialog(this);
+        await Task.Delay(800);
+        try
+        {
+            var scaling = RenderScaling;
+            var w = (int)Math.Round(dialog.ClientSize.Width * scaling);
+            var h = (int)Math.Round(dialog.ClientSize.Height * scaling);
+            var bmp = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96 * scaling, 96 * scaling));
+            bmp.Render(dialog);
+            bmp.Save(Path.Combine(Path.GetTempPath(), "ava-account.png"));
+        }
+        catch (Exception ex) { Console.WriteLine("account shot failed: " + ex.Message); }
+        dialog.Close();
         Close();
     }
 
@@ -482,6 +515,11 @@ public partial class MainWindow : Window
         if (args.Contains("--anim-test"))
         {
             _ = AnimTestAsync();
+            return;
+        }
+        if (args.Contains("--shot-account"))
+        {
+            _ = ShotAccountAsync();
             return;
         }
         if (args.Contains("--shot-modsearch"))
