@@ -18,15 +18,40 @@ public static class AppPaths
     public static string CrashDir => Path.Combine(DataDir, "reports");
     public static string SkinCacheDir => Path.Combine(CacheDir, "skins");
     public static bool IsPortable { get; private set; } = true;
+    private static bool _dataDirChosen;
 
     /// <summary>开发/测试用：在 <see cref="EnsureInitialized"/> 之前切换数据目录。</summary>
     public static void UseDataDir(string dir)
     {
-        if (!string.IsNullOrWhiteSpace(dir)) DataDir = dir;
+        if (!string.IsNullOrWhiteSpace(dir))
+        {
+            DataDir = dir;
+            _dataDirChosen = true;
+        }
     }
 
     public static void EnsureInitialized()
     {
+        // 没显式指定数据目录时：exe 就放在启动器目录里（有 launcher.json）就直接用这个目录，
+        // 这样把单独的 exe 丢进旧版目录就能直接跑。
+        if (!_dataDirChosen)
+        {
+            if (File.Exists(Path.Combine(ExeDir, "launcher.json")))
+            {
+                DataDir = ExeDir;
+                _dataDirChosen = true;
+            }
+            else if (!File.Exists(SettingsFile))
+            {
+                var parent = Path.GetFullPath(Path.Combine(ExeDir, ".."));
+                if (File.Exists(Path.Combine(parent, "launcher.json")))
+                {
+                    DataDir = parent;
+                    _dataDirChosen = true;
+                }
+            }
+        }
+
         try
         {
             Directory.CreateDirectory(DataDir);
