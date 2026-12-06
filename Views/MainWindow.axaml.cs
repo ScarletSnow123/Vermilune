@@ -36,12 +36,28 @@ public partial class MainWindow : Window
         BuildTickRail();
         KeyDown += OnKeyDown;
         Opened += (_, _) => ApplyBackdrop();
+        Opened += (_, _) => CheckUpdatesAsync();
         TaskCenter.Changed += OnTasksChanged;
         Closed += (_, _) => TaskCenter.Changed -= OnTasksChanged;
         ShowPage("launch");
     }
 
     private DispatcherTimer? _toastTimer;
+
+    /// <summary>最近一次检查到的更新；没有就是 null。</summary>
+    public UpdateInfo? LatestUpdate { get; private set; }
+
+    private async void CheckUpdatesAsync()
+    {
+        try
+        {
+            var info = await UpdateService.CheckAsync();
+            LatestUpdate = info;
+            if (info is not null)
+                ShowToast("有新版本 " + info.Version, "去「更多」页点一下就能下载。");
+        }
+        catch (Exception ex) { Log.Warn("检查更新失败：" + ex.Message); }
+    }
 
     /// <summary>右上角提示条，几秒后自己消失。</summary>
     public void ShowToast(string title, string body)

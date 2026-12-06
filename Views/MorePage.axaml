@@ -41,6 +41,17 @@
       </Border>
 
       <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="micro" Text="UPDATE" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="UpdateText" Classes="sub" Text="还没检查更新。" VerticalAlignment="Center" />
+            <Button x:Name="UpdateButton" Grid.Column="1" Classes="soft" Content="去下载"
+                    IsVisible="False" Click="OpenUpdate_Click" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
         <StackPanel Spacing="8">
           <TextBlock Classes="micro" Text="NOTE" />
           <TextBlock Classes="muted" TextWrapping="Wrap"
