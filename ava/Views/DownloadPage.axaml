@@ -47,7 +47,7 @@
       <!-- 社区资源 -->
       <Grid x:Name="CommunityPanel" Grid.Row="2" RowDefinitions="Auto,*" IsVisible="False" Margin="0,12,0,0">
         <Grid ColumnDefinitions="140,*,Auto,Auto" ColumnSpacing="8">
-          <ComboBox x:Name="CommunityTypeBox" SelectedIndex="0">
+          <ComboBox x:Name="CommunityTypeBox" SelectedIndex="0" SelectionChanged="CommunityType_Changed">
             <ComboBoxItem Content="整合包" Tag="modpack" />
             <ComboBoxItem Content="资源包" Tag="resourcepack" />
             <ComboBoxItem Content="光影" Tag="shader" />
@@ -58,6 +58,7 @@
         </Grid>
 
         <Grid Grid.Row="1" ColumnDefinitions="*,300" ColumnSpacing="16" Margin="0,10,0,0">
+          <Grid RowDefinitions="*,Auto" RowSpacing="6">
           <ListBox x:Name="CommunityList" SelectionChanged="Community_SelectionChanged"
                    ScrollViewer.VerticalScrollBarVisibility="Auto"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -74,6 +75,12 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="CommunityHint" Classes="micro" Text="" VerticalAlignment="Center" />
+            <Button x:Name="LoadMoreButton" Grid.Column="1" Classes="soft" Content="加载更多"
+                    IsVisible="False" Click="LoadMore_Click" />
+          </Grid>
+          </Grid>
 
           <Border Grid.Column="1" Classes="panel" Padding="0,0,0,10">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">

@@ -23,6 +23,7 @@ public partial class DownloadPage : UserControl
     private bool _loadedManifest;
     private bool _ready;
     private readonly List<CommunityEntry> _community = new();
+    private int _communityOffset;
 
     public DownloadPage()
     {
@@ -41,6 +42,26 @@ public partial class DownloadPage : UserControl
     public void ShowCommunityTab() => CommunityTab.IsChecked = true;
 
     private void OnChanged() => Dispatcher.UIThread.Post(Refresh);
+
+    public void RunCommunityTest()
+    {
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(1500);
+            await Dispatcher.UIThread.InvokeAsync(() => CommunityTypeBox.SelectedIndex = 2); // 光影
+            await Task.Delay(2500);
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (LoadMoreButton.IsVisible) LoadMore_Click(null, new RoutedEventArgs());
+            });
+            await Task.Delay(2500);
+            await Dispatcher.UIThread.InvokeAsync(async () =>
+            {
+                CommunitySearchBox.Text = "sodium";
+                await CommunitySearchAsync();
+            });
+        });
+    }
 
     private void Refresh()
     {
@@ -262,10 +283,19 @@ public partial class DownloadPage : UserControl
 
     private async void CommunitySearch_Click(object? sender, RoutedEventArgs e) => await CommunitySearchAsync();
 
-    private async Task CommunitySearchAsync()
+    private void CommunityType_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_ready) return;
+        _ = CommunitySearchAsync();
+    }
+
+    private void LoadMore_Click(object? sender, RoutedEventArgs e) => _ = CommunitySearchAsync(append: true);
+
+    private async Task CommunitySearchAsync(bool append = false)
     {
         var query = CommunitySearchBox.Text?.Trim() ?? "";
         var type = (CommunityTypeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "modpack";
+        var offset = append ? _communityOffset : 0;
         var resourceType = type switch
         {
             "resourcepack" => ResourceType.ResourcePack,
@@ -277,16 +307,19 @@ public partial class DownloadPage : UserControl
         try
         {
             var results = await LauncherApp.I.Modrinth.SearchAsync(
-                resourceType, query, null, null, 0, CancellationToken.None);
+                resourceType, query, null, null, offset, CancellationToken.None);
 
             var entries = results.Select(r => new CommunityEntry(r)).ToList();
-            _community.Clear();
+            if (!append) _community.Clear();
             _community.AddRange(entries);
+            _communityOffset = offset + results.Count;
             CommunityList.ItemsSource = null;
-            CommunityList.ItemsSource = _community;
+            CommunityList.ItemsSource = _community.ToList();
             CommunityCountText.Text = $"{_community.Count} 个";
+            CommunityHint.Text = _community.Count == 0 ? "" : $"已显示 {_community.Count} 个";
+            LoadMoreButton.IsVisible = results.Count >= 20;
             CommunityStatus.Text = _community.Count == 0 ? "啥也没找到，换个词试试。" : "挑一个，右边看详情。";
-            if (_community.Count > 0) CommunityList.SelectedIndex = 0;
+            if (!append && _community.Count > 0) CommunityList.SelectedIndex = 0;
 
             // 图标单独拉，慢慢填，不挡列表
             foreach (var entry in entries)

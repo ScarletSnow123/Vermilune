@@ -534,6 +534,11 @@ public partial class MainWindow : Window
         UpdateTickRail();
         if (PageHost.Content is DownloadPage dl && Environment.GetCommandLineArgs().Contains("--community"))
             Dispatcher.UIThread.Post(dl.ShowCommunityTab, DispatcherPriority.Loaded);
+        if (PageHost.Content is DownloadPage dlt && Environment.GetCommandLineArgs().Contains("--community-test"))
+        {
+            Dispatcher.UIThread.Post(dlt.ShowCommunityTab, DispatcherPriority.Loaded);
+            dlt.RunCommunityTest();
+        }
 
         // 切页时淡入，别硬切
         PageHost.Opacity = 0;
