@@ -119,14 +119,17 @@ internal static class Program
             : null;
         if (skin is not null)
         {
-            var valid = SkinService.ValidateSkin(skin, out var error);
-            Check("皮肤校验", valid, valid ? Path.GetFileName(skin) : error);
+            // 皮肤校验要解码位图，得有图形平台；无界面自检时按跳过处理。
+            if (global::Avalonia.Application.Current is null)
+            {
+                Console.WriteLine("skip 皮肤校验 — 没有图形平台");
+            }
+            else
+            {
+                var valid = SkinService.ValidateSkin(skin, out var error);
+                Check("皮肤校验", valid, valid ? Path.GetFileName(skin) : error);
+            }
         }
-        else
-        {
-            Console.WriteLine("skip 皮肤校验 — 本地没有皮肤文件");
-        }
-
         Console.WriteLine(failures == 0 ? "ALL PASS" : $"{failures} FAILED");
         Environment.Exit(failures == 0 ? 0 : 1);
     }
