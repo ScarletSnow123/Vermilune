@@ -221,7 +221,7 @@
 
   <!-- ========== 导航栏 ========== -->
   <Style Selector="Border.rail">
-    <Setter Property="Width" Value="64" />
+    <Setter Property="Width" Value="76" />
     <Setter Property="ClipToBounds" Value="True" />
     <Setter Property="Background" Value="#0E1013" />
     <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}" />
@@ -233,7 +233,7 @@
     </Setter>
   </Style>
   <Style Selector="Border.rail.open">
-    <Setter Property="Width" Value="190" />
+    <Setter Property="Width" Value="200" />
   </Style>
 
   <Style Selector="Button.nav">
@@ -241,7 +241,7 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="0" />
+    <Setter Property="Padding" Value="30,0" />
     <Setter Property="CornerRadius" Value="8" />
   </Style>
   <Style Selector="Button.nav:pointerover /template/ Border#Bd">

@@ -47,7 +47,7 @@
       <!-- 导航栏：悬停展开 -->
       <Border x:Name="NavRail" Grid.Column="0" Classes="rail"
               PointerEntered="Rail_PointerEntered" PointerExited="Rail_PointerExited">
-        <Grid Width="190" HorizontalAlignment="Left" RowDefinitions="Auto,*,Auto">
+        <Grid Width="200" HorizontalAlignment="Left" RowDefinitions="Auto,*,Auto">
           <StackPanel Margin="8,12,0,0" Spacing="2">
             <Button Classes="nav" Tag="launch" Click="Nav_Click">
               <StackPanel Orientation="Horizontal" Spacing="14">
@@ -100,7 +100,7 @@
             </Button>
           </StackPanel>
 
-          <TextBlock Grid.Row="2" Classes="micro navlabel" Text="v1.3.12-ava" Margin="18,0,0,14" VerticalAlignment="Bottom" />
+          <TextBlock Grid.Row="2" Classes="micro navlabel" Text="v1.3.12-ava" Margin="30,0,0,14" VerticalAlignment="Bottom" />
         </Grid>
       </Border>
 
