@@ -181,7 +181,7 @@ public partial class MainWindow : Window
         ShowUpdateNotice(new UpdateInfo(
             "1.3.13-preview",
             "Vermilune v1.3.13",
-            "https://github.com/ScarletSnow123/Vermilune-Launcher/releases",
+            "https://github.com/ScarletSnow123/Vermilune-Minecraft-Launcher-Legacy/releases",
             "测试文本"));
     }
 
