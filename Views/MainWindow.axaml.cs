@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Vermilune.Core;
 
 namespace Vermilune.Avalonia.Views;
 
@@ -26,6 +27,7 @@ public partial class MainWindow : Window
     private static readonly string[] PageKeys = { "launch", "settings", "download", "versions", "multiplayer", "sync", "error", "more" };
     private readonly List<Border> _ticks = new();
     private string _page = "launch";
+    private string? _backdropPath;
 
     public MainWindow()
     {
@@ -33,7 +35,37 @@ public partial class MainWindow : Window
         Opened += OnOpened;
         BuildTickRail();
         KeyDown += OnKeyDown;
+        Opened += (_, _) => ApplyBackdrop();
         ShowPage("launch");
+    }
+
+    /// <summary>背景：自定义图片或 Wallpaper Engine 当前壁纸，取不到就保持纯色。</summary>
+    private void ApplyBackdrop()
+    {
+        var settings = LauncherApp.I.Settings;
+        _ = LoadBackdropAsync(settings.BackgroundMode, settings.BackgroundImage, settings.BackgroundImageOpacity);
+    }
+
+    private async Task LoadBackdropAsync(string mode, string customPath, double opacity)
+    {
+        string? path = null;
+        try
+        {
+            if (mode == "custom" && !string.IsNullOrWhiteSpace(customPath) && customPath != "none" && File.Exists(customPath))
+                path = customPath;
+            else if (mode == "wallpaper")
+                path = await Task.Run(WallpaperEngineService.GetCurrentWallpaper);
+        }
+        catch (Exception ex) { Console.WriteLine("backdrop: " + ex.Message); }
+
+        if (string.IsNullOrEmpty(path) || path == _backdropPath) return;
+        try
+        {
+            Backdrop.Source = new Bitmap(path);
+            Backdrop.Opacity = Math.Clamp(opacity <= 0 ? 0.34 : opacity, 0.05, 1);
+            _backdropPath = path;
+        }
+        catch (Exception ex) { Console.WriteLine("backdrop load: " + ex.Message); }
     }
 
     /// <summary>调试：截一张安装对话框的图。</summary>

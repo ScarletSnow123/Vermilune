@@ -12,6 +12,10 @@
 
   <Grid RowDefinitions="48,*,26">
 
+    <!-- 背景层 -->
+    <Image x:Name="Backdrop" Grid.RowSpan="3" Stretch="UniformToFill" Opacity="0" IsHitTestVisible="False" />
+    <Border Grid.RowSpan="3" IsHitTestVisible="False" Background="#99000000" x:Name="BackdropTint" />
+
     <!-- 标题栏 -->
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Background="Transparent"
           PointerPressed="TitleBar_PointerPressed">
