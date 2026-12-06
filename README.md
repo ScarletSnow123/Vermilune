@@ -36,6 +36,19 @@ dotnet publish ava/Vermilune.Avalonia.csproj -c Release -r win-x64 --self-contai
 
 数据目录里放 `launcher.json`、`instances/`、`cache/`、`logs/`、`reports/`，游戏本体默认找 exe 同级或上级的 `.minecraft`。
 
+## 发布目录
+
+把两个单文件 exe 放在同一个目录、旁边放 `Vermilune/` 数据目录即可：
+
+```
+exe/
+├── Vermilune.exe           新版（Avalonia）
+├── Vermilune_legacy.exe    旧版（WPF）
+└── Vermilune/              数据目录（launcher.json、Skins、cache…）
+```
+
+两个 exe 都会优先用同级 `Vermilune/` 里的配置，往上三层也能找到。
+
 ## 版本与标签
 
 - WPF 版：`v1.3.12` 这类标签；
