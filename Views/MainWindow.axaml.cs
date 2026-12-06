@@ -458,7 +458,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>切换页面。没移植完成的页面暂时落在主题预览页上。</summary>
-    private void ShowPage(string key)
+    public void ShowPage(string key)
     {
         PageHost.Content = key switch
         {

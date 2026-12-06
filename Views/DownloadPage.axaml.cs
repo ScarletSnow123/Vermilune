@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -9,13 +12,21 @@ namespace Vermilune.Avalonia.Views;
 
 public partial class DownloadPage : UserControl
 {
+    private List<RemoteVersion> _manifest = new();
+    private RemoteVersion? _selected;
+    private CancellationTokenSource? _cts;
+    private bool _busy;
+    private bool _loadedManifest;
+    private bool _ready;
+
     public DownloadPage()
     {
         InitializeComponent();
         TaskList.ItemsSource = TaskCenter.Tasks;
         TaskCenter.Changed += OnChanged;
-        Loaded += (_, _) => Refresh();
+        Loaded += (_, _) => _ = EnsureManifestAsync();
         Unloaded += (_, _) => TaskCenter.Changed -= OnChanged;
+        _ready = true;
     }
 
     private void OnChanged() => Dispatcher.UIThread.Post(Refresh);
@@ -29,15 +40,212 @@ public partial class DownloadPage : UserControl
                            (DownloadGate.IsPaused ? " · 已暂停" : "");
     }
 
+    private async Task EnsureManifestAsync()
+    {
+        if (_loadedManifest) return;
+        _loadedManifest = true;
+        await LoadManifestAsync();
+    }
+
+    private async Task LoadManifestAsync()
+    {
+        ManifestText.Text = "正在拉版本清单…";
+        try
+        {
+            _manifest = await LauncherApp.I.Downloads.GetVersionManifestAsync(false, CancellationToken.None);
+            var installed = LauncherApp.I.Versions.Versions
+                .Select(v => v.MinecraftVersion)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var remote in _manifest) remote.Installed = installed.Contains(remote.Id);
+            ApplyFilter();
+        }
+        catch (Exception ex)
+        {
+            ManifestText.Text = "版本清单没拉到：" + ex.Message;
+        }
+    }
+
+    private void Search_Changed(object? sender, TextChangedEventArgs e)
+    {
+        if (_ready) ApplyFilter();
+    }
+
+    private void Type_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_ready) ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        if (SearchBox is null || VersionList is null) return;
+        var keyword = SearchBox.Text?.Trim() ?? "";
+        var type = (TypeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "all";
+        var items = _manifest
+            .Where(v => type == "all" || v.Type == type)
+            .Where(v => keyword.Length == 0 || v.Id.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .Take(300)
+            .ToList();
+
+        VersionList.ItemsSource = items;
+        CountText.Text = $"{items.Count} 个";
+        ManifestText.Text = $"共 {_manifest.Count} 个版本 · 已装 {_manifest.Count(v => v.Installed)} 个";
+        if (items.Count > 0 && (_selected is null || !items.Contains(_selected)))
+            VersionList.SelectedIndex = 0;
+    }
+
+    private void Version_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        _selected = VersionList.SelectedItem as RemoteVersion;
+        if (_selected is null)
+        {
+            SelectedTitle.Text = "没选版本";
+            SelectedSub.Text = "左边挑一个";
+            InstallButton.IsEnabled = false;
+            return;
+        }
+
+        SelectedTitle.Text = $"Minecraft {_selected.Id}";
+        SelectedSub.Text = $"{_selected.DisplayType} · {_selected.ReleaseDateText}" +
+                           (_selected.Installed ? " · 已经装过" : "");
+        InstallButton.IsEnabled = !_busy;
+    }
+
     private async void Install_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null || _busy) return;
+        var remote = _selected;
+        var app = LauncherApp.I;
+
+        _busy = true;
+        InstallButton.IsEnabled = false;
+        InstallBar.IsVisible = true;
+        InstallBar.Value = 0;
+        _cts = new CancellationTokenSource();
+        var task = TaskCenter.Begin($"安装 Minecraft {remote.Id}");
+        var progress = new Progress<DownloadProgress>(p =>
+        {
+            task.Report(p);
+            Dispatcher.UIThread.Post(() =>
+            {
+                InstallBar.Value = p.Fraction * 100;
+                StatusText.Text = p.Stage + (string.IsNullOrEmpty(p.Detail) ? "" : " · " + p.Detail);
+            });
+        });
+
+        try
+        {
+            var loader = LoaderBox.SelectedIndex;
+            if (loader > 0)
+            {
+                StatusText.Text = "先把原版装上…";
+                await app.Downloads.EnsureVanillaAsync(remote.Id, app.MinecraftDir, progress, _cts.Token);
+
+                string installed;
+                switch (loader)
+                {
+                    case 1:
+                        StatusText.Text = "加 Fabric Loader…";
+                        installed = await app.Downloads.InstallFabricAsync(remote.Id, null, app.MinecraftDir, progress, _cts.Token);
+                        break;
+                    case 2:
+                    {
+                        StatusText.Text = "找 Forge 版本…";
+                        var forge = await app.Forge.GetVersionsAsync(remote.Id, _cts.Token);
+                        var pick = forge.FirstOrDefault(v => v.Recommended) ?? forge.FirstOrDefault();
+                        if (pick is null) throw new InvalidOperationException("这个版本没有可用的 Forge");
+                        await app.EnsureJavaAsync();
+                        var java = app.Java.All.OrderByDescending(j => j.Major).FirstOrDefault();
+                        if (java is null) throw new InvalidOperationException("没有可用的 Java，先装一个");
+                        installed = await app.Forge.InstallAsync(remote.Id, pick.ForgeVersion, app.MinecraftDir, java.Path, progress, _cts.Token);
+                        break;
+                    }
+                    case 3:
+                    {
+                        StatusText.Text = "找 Quilt 版本…";
+                        var quilt = await app.Quilt.GetVersionsAsync(remote.Id, _cts.Token);
+                        var pick = quilt.FirstOrDefault(v => v.Latest) ?? quilt.FirstOrDefault();
+                        if (pick is null) throw new InvalidOperationException("这个版本没有可用的 Quilt");
+                        await app.EnsureJavaAsync();
+                        var java = app.Java.All.OrderByDescending(j => j.Major).FirstOrDefault();
+                        if (java is null) throw new InvalidOperationException("没有可用的 Java，先装一个");
+                        installed = await app.Quilt.InstallAsync(remote.Id, pick.ForgeVersion, app.MinecraftDir, java.Path, progress, _cts.Token);
+                        break;
+                    }
+                    default:
+                        throw new InvalidOperationException("未知的加载器");
+                }
+
+                task.Done();
+                app.Versions.Refresh();
+                StatusText.Text = $"装好了：{installed}";
+            }
+            else
+            {
+                await app.Downloads.InstallVanillaAsync(remote, app.MinecraftDir, progress, _cts.Token);
+                task.Done();
+                app.Versions.Refresh();
+                StatusText.Text = $"装好了：Minecraft {remote.Id}";
+            }
+
+            remote.Installed = true;
+            ApplyFilter();
+        }
+        catch (OperationCanceledException)
+        {
+            task.Cancelled();
+            StatusText.Text = "取消了，没装成。";
+        }
+        catch (Exception ex)
+        {
+            task.Cancel();
+            StatusText.Text = "装失败了：" + ex.Message;
+            Log.Error(ex, "下载页安装失败");
+        }
+        finally
+        {
+            _busy = false;
+            InstallBar.IsVisible = false;
+            InstallButton.IsEnabled = _selected is not null;
+            _cts?.Dispose();
+            _cts = null;
+            Refresh();
+        }
+    }
+
+    private async void Refresh_Click(object? sender, RoutedEventArgs e)
+    {
+        _loadedManifest = false;
+        await LoadManifestAsync();
+    }
+
+    private void Tab_Checked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton { Tag: string tag }) return;
+        VersionPanel.IsVisible = tag == "mc";
+        CommunityPanel.IsVisible = tag == "community";
+        InstallerPanel.IsVisible = tag == "installer";
+    }
+
+    private void GoVersions_Click(object? sender, RoutedEventArgs e)
+        => (TopLevel.GetTopLevel(this) as MainWindow)?.ShowPage("versions");
+
+    private async void OpenWizard_Click(object? sender, RoutedEventArgs e)
     {
         var owner = TopLevel.GetTopLevel(this) as Window;
         var installed = await Dialogs.InstallDialog.ShowAsync(owner);
         if (installed)
         {
-            StatusText.Text = "安装完成，版本列表已刷新。";
             LauncherApp.I.Versions.Refresh();
+            _loadedManifest = false;
+            await LoadManifestAsync();
         }
+    }
+
+    private async void ImportPack_Click(object? sender, RoutedEventArgs e)
+    {
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        await Dialogs.MessageDialog.InfoAsync(owner, "导入整合包",
+            "整合包导入还没接上，先用向导装原版再手动放 Mods。");
     }
 
     private void CancelTask_Click(object? sender, RoutedEventArgs e)
