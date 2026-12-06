@@ -33,14 +33,14 @@ public partial class ErrorPage : UserControl
         }
         catch (Exception ex)
         {
-            ReportTitle.Text = "读取报告失败";
+            ReportTitle.Text = "读报告失败了";
             ReportBody.Text = ex.Message;
             return;
         }
 
         ReportList.ItemsSource = _reports.Select(f => f.Name).ToList();
-        ReportTitle.Text = _reports.Count == 0 ? "没有崩溃报告" : $"最近 {_reports.Count} 份报告";
-        ReportBody.Text = _reports.Count == 0 ? "游戏崩溃后会在这里出现报告，可以直接查看原文。" : "从左侧选择一份报告。";
+        ReportTitle.Text = _reports.Count == 0 ? "没崩过，挺好" : $"最近崩了 {_reports.Count} 次";
+        ReportBody.Text = _reports.Count == 0 ? "游戏崩了就会在这儿冒出一份报告，能直接看原文。" : "左边点一份。";
     }
 
     private void Report_SelectionChanged(object? sender, SelectionChangedEventArgs e)

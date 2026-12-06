@@ -87,7 +87,7 @@ public partial class VersionsPage : UserControl
         while (LauncherApp.I.Versions.VersionExists(newId)) newId = $"{_selected.Id}-copy{index++}";
 
         var (ok, error) = LauncherApp.I.Versions.Copy(_selected.Id, newId);
-        StatusText.Text = ok ? $"已复制为 {newId}" : "复制失败：" + error;
+        StatusText.Text = ok ? $"复制好了：{newId}" : "复制失败：" + error;
         if (ok) Reload();
     }
 
@@ -96,13 +96,13 @@ public partial class VersionsPage : UserControl
         if (_selected is null) return;
         var id = _selected.Id;
         var owner = TopLevel.GetTopLevel(this) as Window;
-        var confirmed = await Dialogs.MessageDialog.ShowAsync(owner, "删除实例",
-            $"确定要删除「{id}」吗？\n实例目录会移到回收站，存档与 Mod 会一起删除。",
+        var confirmed = await Dialogs.MessageDialog.ShowAsync(owner, "删实例",
+            $"真要删「{id}」？会连同存档和 Mod 一起进回收站，删完别哭。",
             "删除", "取消", danger: true);
         if (!confirmed) return;
 
         var (ok, error) = LauncherApp.I.Versions.Delete(id);
-        StatusText.Text = ok ? $"已删除 {id}（进了回收站）" : "删除失败：" + error;
+        StatusText.Text = ok ? $"删掉了 {id}（在回收站里）" : "删除失败：" + error;
         if (ok) _selected = null;
         Reload();
     }
@@ -112,26 +112,26 @@ public partial class VersionsPage : UserControl
         if (_selected is null) return;
         var oldId = _selected.Id;
         var owner = TopLevel.GetTopLevel(this) as Window;
-        var newId = await Dialogs.InputDialog.ShowAsync(owner, "重命名实例",
-            $"把「{oldId}」改成新名字（只允许字母、数字与 . _ -）：", oldId,
+        var newId = await Dialogs.InputDialog.ShowAsync(owner, "改个名",
+            $"给「{oldId}」换个名字（只能用字母、数字和 . _ -）：", oldId,
             validate: value =>
             {
-                if (string.IsNullOrWhiteSpace(value)) return "名字不能为空";
-                if (!VersionService.IsValidName(value)) return "名字里有不允许的字符";
-                if (value == oldId) return "新名字和原来一样";
-                if (LauncherApp.I.Versions.VersionExists(value)) return "已经有同名实例了";
+                if (string.IsNullOrWhiteSpace(value)) return "名字总得有一个吧";
+                if (!VersionService.IsValidName(value)) return "有不能用的字符";
+                if (value == oldId) return "这不没改吗";
+                if (LauncherApp.I.Versions.VersionExists(value)) return "重名了，换一个";
                 return null;
             });
         if (string.IsNullOrEmpty(newId)) return;
 
         var (ok, error) = LauncherApp.I.Versions.Rename(oldId, newId);
-        StatusText.Text = ok ? $"已重命名为 {newId}" : "重命名失败：" + error;
+        StatusText.Text = ok ? $"改好了：{newId}" : "重命名失败：" + error;
         Reload();
     }
 
     private void Refresh_Click(object? sender, RoutedEventArgs e)
     {
         Reload();
-        StatusText.Text = $"已刷新，共 {_all.Count} 个实例";
+        StatusText.Text = $"刷新完了，一共 {_all.Count} 个";
     }
 }

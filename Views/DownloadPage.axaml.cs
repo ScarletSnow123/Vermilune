@@ -45,14 +45,14 @@ public partial class DownloadPage : UserControl
         if (sender is Button { DataContext: DownloadTaskItem item })
         {
             item.Cancel();
-            StatusText.Text = "已取消：" + item.Title;
+            StatusText.Text = "停了：" + item.Title;
         }
     }
 
     private void ToggleGate_Click(object? sender, RoutedEventArgs e)
     {
         DownloadGate.Toggle();
-        StatusText.Text = DownloadGate.IsPaused ? "已暂停全部下载" : "已继续全部下载";
+        StatusText.Text = DownloadGate.IsPaused ? "全暂停了" : "继续跑了";
         Refresh();
     }
 
@@ -64,14 +64,14 @@ public partial class DownloadPage : UserControl
             task.Cancel();
             count++;
         }
-        StatusText.Text = $"已取消 {count} 个任务";
+        StatusText.Text = $"停了 {count} 个任务";
     }
 
     private void Clear_Click(object? sender, RoutedEventArgs e)
     {
         var finished = TaskCenter.Tasks.Where(t => !t.IsRunning).ToList();
         foreach (var task in finished) TaskCenter.Tasks.Remove(task);
-        StatusText.Text = $"清理了 {finished.Count} 个已完成任务";
+        StatusText.Text = $"清掉了 {finished.Count} 个已经完事的";
         Refresh();
     }
 }

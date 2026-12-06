@@ -93,11 +93,11 @@ public partial class SkinDialog : Window
             var imported = LauncherApp.I.Skins.ImportSkin(path);
             if (imported is null)
             {
-                InfoText.Text = "导入失败。";
+                InfoText.Text = "没导进来，再试一次？";
                 return;
             }
             ReloadSkins();
-            InfoText.Text = "已导入 " + Path.GetFileName(imported);
+            InfoText.Text = "放进来了：" + Path.GetFileName(imported);
         }
         catch (Exception ex) { InfoText.Text = "导入失败：" + ex.Message; }
     }

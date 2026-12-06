@@ -115,7 +115,7 @@
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Background="#0E1013">
       <StackPanel Orientation="Horizontal" Spacing="8" Margin="14,0,0,0" VerticalAlignment="Center">
         <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" />
-        <TextBlock Classes="micro" Text="READY" Foreground="{StaticResource TextSubBrush}" />
+        <TextBlock Classes="micro" Text="就绪" Foreground="{StaticResource TextSubBrush}" />
       </StackPanel>
       <TextBlock Grid.Column="1" Classes="micro" Text="AVALONIA 11.3 · .NET 10" Margin="0,0,14,0" VerticalAlignment="Center" />
     </Grid>

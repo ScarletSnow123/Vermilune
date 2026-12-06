@@ -9,15 +9,15 @@
 
       <StackPanel Spacing="2">
         <TextBlock Classes="display" Text="同步" />
-        <TextBlock Classes="sub" Text="把一个实例的按键、设置与地图同步到其他实例" />
+        <TextBlock Classes="sub" Text="把这个实例的按键、设置、地图复制给其他实例" />
       </StackPanel>
 
       <Border Classes="card">
         <StackPanel Spacing="12">
-          <TextBlock Classes="micro" Text="SOURCE" />
+          <TextBlock Classes="micro" Text="从哪个实例搬" />
           <ComboBox x:Name="SourceBox" HorizontalAlignment="Stretch" Height="40" CornerRadius="9"
                     Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource StrokeBrush}" />
-          <TextBlock Classes="micro" Text="OPTIONS" />
+          <TextBlock Classes="micro" Text="搬点啥" />
           <WrapPanel>
             <CheckBox x:Name="KeybindsCheck" Content="按键绑定" IsChecked="True" Margin="0,0,18,8" />
             <CheckBox x:Name="GameCheck" Content="游戏设置" IsChecked="True" Margin="0,0,18,8" />
@@ -27,7 +27,7 @@
             <CheckBox x:Name="JourneyMapCheck" Content="JourneyMap" Margin="0,0,18,8" />
             <CheckBox x:Name="ShaderCheck" Content="光影" Margin="0,0,18,8" />
           </WrapPanel>
-          <Button Classes="primary" Content="开始同步到其他实例" Click="Run_Click" HorizontalAlignment="Left" />
+          <Button Classes="primary" Content="开始搬过去" Click="Run_Click" HorizontalAlignment="Left" />
           <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
         </StackPanel>
       </Border>

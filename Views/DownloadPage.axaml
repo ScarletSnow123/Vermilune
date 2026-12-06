@@ -9,7 +9,7 @@
       <TextBlock Classes="micro" Text="SECTION 05 / DOWNLOAD" />
       <StackPanel Grid.Row="1" Spacing="10" Margin="0,8,0,12">
         <TextBlock Classes="display" Text="下载" />
-        <TextBlock Classes="sub" Text="任务来自正在运行的下载与安装流程" />
+        <TextBlock Classes="sub" Text="正在下载、正在安装的东西都堆在这儿" />
       </StackPanel>
 
       <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
@@ -41,9 +41,9 @@
           <TextBlock Classes="micro" Text="QUEUE" />
           <TextBlock x:Name="SummaryText" Classes="sub" Text="0 个任务" />
           <StackPanel Spacing="8">
-            <Button Classes="soft" Content="暂停 / 继续全部" Click="ToggleGate_Click" HorizontalAlignment="Stretch" />
-            <Button Classes="soft" Content="取消全部" Click="CancelAll_Click" HorizontalAlignment="Stretch" />
-            <Button Classes="ghost" Content="清理已完成" Click="Clear_Click" HorizontalAlignment="Stretch" />
+            <Button Classes="soft" Content="全暂停 / 继续" Click="ToggleGate_Click" HorizontalAlignment="Stretch" />
+            <Button Classes="soft" Content="全取消" Click="CancelAll_Click" HorizontalAlignment="Stretch" />
+            <Button Classes="ghost" Content="清掉已经完事的" Click="Clear_Click" HorizontalAlignment="Stretch" />
           </StackPanel>
           <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
         </StackPanel>
@@ -53,7 +53,7 @@
         <StackPanel Spacing="8">
           <TextBlock Classes="micro" Text="INSTALL" />
           <Button Classes="primary" Content="安装新版本" Click="Install_Click" HorizontalAlignment="Stretch" Height="38" />
-          <TextBlock Classes="muted" Text="「下载游戏 / 安装整合包」的安装向导还在移植中，先在 WPF 版里安装，这里的任务列表会实时显示进度。" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="安装向导还在搬，先用 WPF 版装；装的时候这里的任务条会自己动。" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
     </StackPanel>

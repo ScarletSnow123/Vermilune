@@ -82,7 +82,7 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
         var app = LauncherApp.I;
         try
         {
-            Status = "正在读取实例…";
+            Status = "看看有哪些实例…";
             if (!app.Initialized) await app.InitializeAsync();
         }
         catch (Exception ex)
@@ -106,7 +106,7 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
             _ => "离线账号"
         };
         DateText = DateTime.Now.ToString("yyyy.MM.dd dddd");
-        Status = Versions.Count == 0 ? "还没有安装任何版本" : "就绪";
+        Status = Versions.Count == 0 ? "一个版本都没装，先去下载页装一个" : "随时可以开";
 
         await LoadDollAsync();
         app.Launch.ProgressChanged += OnProgress;
@@ -236,12 +236,12 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
         var app = LauncherApp.I;
         if (_selected is null)
         {
-            Status = "没有可启动的实例";
+            Status = "没实例可开，先去装一个";
             return;
         }
 
         var version = _selected;
-        Status = "正在检查运行环境…";
+        Status = "先看看环境齐不齐…";
         try
         {
             await app.EnsureJavaAsync();
@@ -249,14 +249,14 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
                        ?? app.Java.All.FirstOrDefault();
             if (java is null)
             {
-                Status = "没有找到可用的 Java";
+                Status = "没找着能用的 Java，去设置里指一个";
                 return;
             }
 
             var resolved = app.Versions.Resolve(version.Id);
             if (resolved is null)
             {
-                Status = "版本文件不完整，无法解析";
+                Status = "版本文件缺东西，解析不了";
                 return;
             }
 
@@ -292,7 +292,7 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
             await app.Launch.LaunchAsync(options, CancellationToken.None);
             app.Settings.LastVersion = version.Id;
             app.Save();
-            Status = "游戏已启动";
+            Status = "开起来了，去玩吧";
         }
         catch (Exception ex)
         {

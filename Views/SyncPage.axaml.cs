@@ -24,7 +24,7 @@ public partial class SyncPage : UserControl
             var index = versions.FindIndex(v => v.Id == LauncherApp.I.Settings.SyncSourceVersionId);
             SourceBox.SelectedIndex = index >= 0 ? index : 0;
         }
-        StatusText.Text = versions.Count < 2 ? "至少需要两个实例才能同步。" : $"共 {versions.Count} 个实例。";
+        StatusText.Text = versions.Count < 2 ? "就一个实例，同步给谁去？" : $"手头有 {versions.Count} 个实例。";
     }
 
     private async void Run_Click(object? sender, RoutedEventArgs e)
@@ -32,7 +32,7 @@ public partial class SyncPage : UserControl
         var app = LauncherApp.I;
         if (!app.Initialized || SourceBox.SelectedIndex < 0)
         {
-            StatusText.Text = "还没有可用的实例。";
+            StatusText.Text = "一个实例都没有，先装一个";
             return;
         }
 
@@ -41,7 +41,7 @@ public partial class SyncPage : UserControl
         var targets = versions.Where(v => v.Id != source.Id).ToList();
         if (targets.Count == 0)
         {
-            StatusText.Text = "至少要有一个目标实例。";
+            StatusText.Text = "得有个目标实例才行";
             return;
         }
 
@@ -56,9 +56,9 @@ public partial class SyncPage : UserControl
 
         try
         {
-            StatusText.Text = "正在同步…";
+            StatusText.Text = "搬着呢…";
             var result = await Task.Run(() => GameDataSyncService.Apply(source, targets, selection));
-            StatusText.Text = $"完成：{result.TargetsChanged} 个实例、{result.FilesCopied} 个文件" +
+            StatusText.Text = $"搬完了：{result.TargetsChanged} 个实例、{result.FilesCopied} 个文件" +
                               (result.Errors.Count > 0 ? $"，{result.Errors.Count} 个错误" : "。");
         }
         catch (Exception ex)

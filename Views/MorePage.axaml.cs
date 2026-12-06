@@ -54,11 +54,11 @@ public partial class MorePage : UserControl
     {
         try
         {
-            StatusText.Text = "正在收集诊断信息…";
+            StatusText.Text = "正在把诊断信息打包…";
             var target = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
                 $"vermilune-diag-{DateTime.Now:yyyyMMdd-HHmmss}.zip");
             var (path, files) = await Task.Run(() => DiagnosticsService.ExportAsync(null, target));
-            StatusText.Text = $"已导出 {files} 个文件：{path}";
+            StatusText.Text = $"打包好了，{files} 个文件：{path}";
         }
         catch (Exception ex) { StatusText.Text = "导出失败：" + ex.Message; }
     }

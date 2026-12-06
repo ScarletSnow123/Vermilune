@@ -9,7 +9,7 @@
 
       <StackPanel Spacing="2">
         <TextBlock Classes="display" Text="更多" />
-        <TextBlock Classes="sub" Text="版本信息、数据目录与诊断" />
+        <TextBlock Classes="sub" Text="版本、数据目录、还有诊断包" />
       </StackPanel>
 
       <Border Classes="card">
@@ -44,7 +44,7 @@
         <StackPanel Spacing="8">
           <TextBlock Classes="micro" Text="NOTE" />
           <TextBlock Classes="muted" TextWrapping="Wrap"
-                     Text="Avalonia 重写版与 WPF 版功能保持一致：新功能先在 WPF 版落地，再同步到这里。当前版本号后缀 -ava 用于区分两个版本线。" />
+                     Text="两个版本的功能得对得上：新东西先在 WPF 版做出来，再搬到这儿。版本号后面带 -ava 的就是这个重写版，别装错了。" />
         </StackPanel>
       </Border>
     </StackPanel>

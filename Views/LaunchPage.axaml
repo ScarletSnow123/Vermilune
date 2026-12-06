@@ -39,7 +39,7 @@
                    Margin="0,14,0,0" Opacity="0" />
 
         <StackPanel x:Name="VersionRow" Grid.Row="4" Spacing="8" Margin="0,26,0,0" Opacity="0">
-          <TextBlock Classes="micro" Text="SELECT INSTANCE" />
+          <TextBlock Classes="micro" Text="选个实例" />
           <ComboBox ItemsSource="{Binding Versions}" SelectedItem="{Binding Selected}"
                     HorizontalAlignment="Left" MinWidth="420" Height="38"
                     CornerRadius="0" Background="Transparent" BorderThickness="0,0,0,1"
@@ -55,8 +55,8 @@
           </ComboBox>
           <TextBlock Classes="mono" Text="{Binding Meta}" TextWrapping="Wrap" Margin="0,6,0,0" />
           <StackPanel Orientation="Horizontal" Spacing="18" Margin="0,10,0,0">
-            <Button Classes="link" Content="修改实例" />
-            <Button Classes="link" Content="打开目录" Click="OpenDir_Click" />
+            <Button Classes="link" Content="改改它" />
+            <Button Classes="link" Content="开目录" Click="OpenDir_Click" />
             <Button Classes="link" Content="资源" />
           </StackPanel>
         </StackPanel>

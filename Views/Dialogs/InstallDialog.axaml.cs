@@ -38,17 +38,17 @@ public partial class InstallDialog : Window
 
     private async Task LoadManifestAsync()
     {
-        StatusText.Text = "正在获取版本清单…";
+        StatusText.Text = "正在拉版本清单…";
         try
         {
             _manifest = await LauncherApp.I.Downloads.GetVersionManifestAsync(false, CancellationToken.None);
             ApplyFilter();
-            StatusText.Text = $"清单里有 {_manifest.Count} 个版本。";
+            StatusText.Text = $"一共 {_manifest.Count} 个版本，慢慢挑。";
         }
         catch (Exception ex)
         {
             StatusText.Text = "获取版本清单失败：" + ex.Message;
-            HintText.Text = "检查网络后重开这个窗口";
+            HintText.Text = "网断了？重开这个窗口再试试";
         }
     }
 
@@ -75,7 +75,7 @@ public partial class InstallDialog : Window
         _selected = VersionList.SelectedItem as RemoteVersion;
         if (_selected is null)
         {
-            SelectedText.Text = "未选择版本";
+            SelectedText.Text = "还没选版本";
             InstallButton.IsEnabled = false;
             return;
         }
@@ -111,14 +111,14 @@ public partial class InstallDialog : Window
             await app.Downloads.InstallVanillaAsync(remote, app.MinecraftDir, progress, _cts.Token);
             task.Done();
             app.Versions.Refresh();
-            StatusText.Text = $"已安装 Minecraft {remote.Id}。";
+            StatusText.Text = $"装好了：Minecraft {remote.Id}";
             _busy = false;
             Close(true);
         }
         catch (OperationCanceledException)
         {
             task.Cancelled();
-            StatusText.Text = "已取消安装。";
+            StatusText.Text = "取消了，没装成。";
         }
         catch (Exception ex)
         {

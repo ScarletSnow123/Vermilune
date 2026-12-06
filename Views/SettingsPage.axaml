@@ -29,7 +29,7 @@
           <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
             <StackPanel Spacing="2">
               <TextBlock Classes="section" Text="主页样式" />
-              <TextBlock Classes="muted" Text="旧版卡片与新版全屏二选一" />
+              <TextBlock Classes="muted" Text="老界面和新界面，挑个顺眼的" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <RadioButton Classes="seg" GroupName="HomeLayout" Tag="classic" Content="旧版" Checked="HomeLayout_Checked" />
@@ -41,7 +41,7 @@
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="强调色" />
-                <TextBlock Classes="muted" Text="立即生效，只影响强调与高亮" />
+                <TextBlock Classes="muted" Text="点一下马上变色，只管高亮，别的不管" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <Border Classes="swatch" Background="#8FD6B4" Tag="#8FD6B4" PointerPressed="Accent_Click" />
@@ -58,7 +58,7 @@
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="动画效果" />
-                <TextBlock Classes="muted" Text="关闭后所有过渡瞬切" />
+                <TextBlock Classes="muted" Text="关掉之后没有过渡，啪啪直接切" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <RadioButton Classes="seg" GroupName="AnimMode" Tag="off" Content="关" Checked="AnimationMode_Checked" />
@@ -72,7 +72,7 @@
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="高级视觉效果" />
-                <TextBlock Classes="muted" Text="模糊与缓存，会多吃一点显存" />
+                <TextBlock Classes="muted" Text="模糊和缓存，好看是好看，显存也得让点出来" />
               </StackPanel>
               <ToggleSwitch Grid.Column="1" x:Name="EffectsSwitch" IsCheckedChanged="Effects_Toggled" VerticalAlignment="Center" />
             </Grid>
@@ -82,7 +82,7 @@
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="界面刷新率" />
-                <TextBlock Classes="muted" Text="Avalonia 跟随显示器刷新率，这里只保留设置项" />
+                <TextBlock Classes="muted" Text="其实跟着你的屏幕自己跑，这开关留着是为了跟 WPF 版对齐" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <RadioButton Classes="seg" GroupName="UiFps" Tag="30" Content="30" Checked="UiFps_Checked" />
@@ -109,7 +109,7 @@
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="性能模式" />
-                <TextBlock Classes="muted" Text="关闭窗口透明以及圆角（WPF 专用，Avalonia 版仅保留设置项）" />
+                <TextBlock Classes="muted" Text="关闭窗口透明以及圆角（WPF 那边有用，这边纯摆设）" />
               </StackPanel>
               <ToggleSwitch Grid.Column="1" x:Name="PerformanceSwitch" IsCheckedChanged="Performance_Toggled" VerticalAlignment="Center" />
             </Grid>
@@ -123,7 +123,7 @@
           <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
             <StackPanel Spacing="2">
               <TextBlock Classes="section" Text="内存分配" />
-              <TextBlock Classes="muted" Text="给游戏进程的堆内存，超过物理内存会警告" />
+              <TextBlock Classes="muted" Text="分给游戏的内存，敢超过物理内存它就敢报警" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
               <Slider x:Name="MemorySlider" Width="220" Minimum="1024" Maximum="16384" TickFrequency="256"
@@ -136,7 +136,7 @@
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="版本隔离" />
-                <TextBlock Classes="muted" Text="每个实例独立存档与 Mod 目录" />
+                <TextBlock Classes="muted" Text="一个实例一份存档，互不打扰" />
               </StackPanel>
               <ToggleSwitch Grid.Column="1" x:Name="IsolationSwitch" IsCheckedChanged="Isolation_Toggled" VerticalAlignment="Center" />
             </Grid>
@@ -151,7 +151,7 @@
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2">
                 <TextBlock Classes="section" Text="下载源" />
-                <TextBlock Classes="muted" Text="官方源或 BMCLAPI 镜像" />
+                <TextBlock Classes="muted" Text="官方慢就换镜像，就这点事" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <RadioButton Classes="seg" GroupName="Source" Tag="auto" Content="自动" Checked="Source_Checked" />
@@ -182,8 +182,8 @@
       <Border x:Name="PanelAdvanced" Classes="card" IsVisible="False">
         <StackPanel Spacing="6">
           <TextBlock Classes="section" Text="高级" />
-          <TextBlock Classes="muted" Text="调试面板、更新提示等功能还在移植中。" />
-          <TextBlock Classes="mono" Text="相同功能会在两个版本中保持一致，参考 README 的同步约定。" />
+          <TextBlock Classes="muted" Text="调试面板、更新提示这些还在搬，别催" />
+          <TextBlock Classes="mono" Text="两个版本功能要一致，具体看 README 里的约定" />
         </StackPanel>
       </Border>
 

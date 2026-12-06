@@ -19,7 +19,7 @@ public partial class MessageDialog : Window
 
     /// <summary>显示一个确认框；返回 true 表示点了确定。</summary>
     public static async Task<bool> ShowAsync(Window? owner, string title, string message,
-        string okText = "确定", string cancelText = "取消", bool danger = false)
+        string okText = "行", string cancelText = "算了", bool danger = false)
     {
         var dialog = new MessageDialog();
         dialog.TitleText.Text = title;

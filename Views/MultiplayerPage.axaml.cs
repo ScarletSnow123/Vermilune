@@ -28,6 +28,6 @@ public partial class MultiplayerPage : UserControl
         if (!string.IsNullOrWhiteSpace(IpBox.Text)) settings.MultiplayerIp = IpBox.Text!.Trim();
         if (int.TryParse(PortBox.Text, out var port) && port is > 0 and < 65536) settings.ServerPort = port;
         LauncherApp.I.Save();
-        StatusText.Text = "已保存。";
+        StatusText.Text = "存好了。";
     }
 }

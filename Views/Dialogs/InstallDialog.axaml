@@ -15,7 +15,7 @@
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="2">
           <TextBlock Classes="section" FontSize="14" Text="安装游戏" />
-          <TextBlock Classes="muted" Text="从官方版本清单安装原版客户端与资源" />
+          <TextBlock Classes="muted" Text="从官方清单装原版，只装原版" />
         </StackPanel>
         <Button Grid.Column="1" Classes="ghost" Content="关闭" Click="Cancel_Click" />
       </Grid>

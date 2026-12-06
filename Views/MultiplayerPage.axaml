@@ -9,7 +9,7 @@
 
       <StackPanel Spacing="2">
         <TextBlock Classes="display" Text="联机" />
-        <TextBlock Classes="sub" Text="房间与联机参数（服务端进程管理还在移植中）" />
+        <TextBlock Classes="sub" Text="房间和联机参数；开服那套还在搬" />
       </StackPanel>
 
       <Border Classes="card">
@@ -23,7 +23,7 @@
             <TextBlock Grid.Row="2" Classes="muted" Text="服务端端口" VerticalAlignment="Center" />
             <TextBox Grid.Row="2" Grid.Column="1" x:Name="PortBox" />
           </Grid>
-          <Button Classes="primary" Content="保存设置" Click="Save_Click" HorizontalAlignment="Left" />
+          <Button Classes="primary" Content="存下来" Click="Save_Click" HorizontalAlignment="Left" />
           <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
@@ -32,7 +32,7 @@
         <StackPanel Spacing="8">
           <TextBlock Classes="micro" Text="TODO" />
           <TextBlock Classes="muted" TextWrapping="Wrap"
-                     Text="服务端启动、EasyTier / FRP 隧道、端口映射等功能依赖 MinecraftServerService / UpnpService / FrpService，接口已经在 Core 里，页面会在下一批移植。" />
+                     Text="开服、EasyTier / FRP 隧道、端口映射这些接口 Core 里都有，页面会在下一批搬过来。" />
         </StackPanel>
       </Border>
     </StackPanel>

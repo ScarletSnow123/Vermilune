@@ -10,7 +10,7 @@
       <TextBlock Classes="micro" Text="SECTION 04 / VERSIONS" />
       <StackPanel Grid.Row="1" Spacing="10" Margin="0,8,0,12">
         <TextBlock Classes="display" Text="版本" />
-        <TextBox x:Name="SearchBox" Watermark="搜索实例…" TextChanged="Search_Changed" />
+        <TextBox x:Name="SearchBox" Watermark="搜个实例…" TextChanged="Search_Changed" />
       </StackPanel>
       <ListBox Grid.Row="2" x:Name="VersionList" SelectionChanged="List_SelectionChanged">
         <ListBox.ItemTemplate>
@@ -43,11 +43,11 @@
           <StackPanel Spacing="12">
             <TextBlock Classes="micro" Text="ACTIONS" />
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <Button Classes="soft" Content="打开目录" Click="OpenDir_Click" />
+              <Button Classes="soft" Content="开目录" Click="OpenDir_Click" />
               <Button Classes="soft" Content="重命名" Click="Rename_Click" />
-              <Button Classes="soft" Content="复制实例" Click="Copy_Click" />
-              <Button Classes="soft" Content="刷新列表" Click="Refresh_Click" />
-              <Button Classes="danger" Content="删除实例" Click="Delete_Click" />
+              <Button Classes="soft" Content="复制一份" Click="Copy_Click" />
+              <Button Classes="soft" Content="刷新一下" Click="Refresh_Click" />
+              <Button Classes="danger" Content="删掉" Click="Delete_Click" />
             </StackPanel>
             <TextBlock x:Name="StatusText" Classes="muted" Text="" TextWrapping="Wrap" />
           </StackPanel>
@@ -57,7 +57,7 @@
           <StackPanel Spacing="8">
             <TextBlock Classes="micro" Text="MODS" />
             <TextBlock x:Name="ModsText" Classes="sub" Text="—" />
-            <TextBlock Classes="muted" Text="Mod 管理、资源包、存档等页面还在移植中。" />
+            <TextBlock Classes="muted" Text="Mod 管理、资源包、存档这些页面还在搬。" />
           </StackPanel>
         </Border>
       </StackPanel>
