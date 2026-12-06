@@ -80,7 +80,7 @@
             </ListBox>
             <StackPanel Orientation="Horizontal" Spacing="10">
               <Button x:Name="ToggleButton" Classes="soft" Content="启用 / 禁用" Click="ToggleMod_Click" />
-              <Button Classes="soft" Content="装 Mod…" Click="InstallMod_Click" />
+              <Button x:Name="DownloadButton" Classes="soft" Content="装 Mod…" Click="InstallMod_Click" />
               <Button Classes="soft" Content="删掉" Click="DeleteMod_Click" />
               <Button Classes="ghost" Content="打开目录" Click="OpenModsDir_Click" />
               <Button Classes="ghost" Content="刷新" Click="RefreshResources_Click" />

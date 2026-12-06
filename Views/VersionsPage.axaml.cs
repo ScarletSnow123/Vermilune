@@ -150,6 +150,8 @@ public partial class VersionsPage : UserControl
         if (sender is not RadioButton { Tag: string kind }) return;
         _resourceKind = kind;
         ToggleButton.IsVisible = kind == "mods";
+        DownloadButton.IsVisible = kind != "saves";
+        DownloadButton.Content = kind switch { "resourcepacks" => "装资源包…", "shaderpacks" => "装光影…", _ => "装 Mod…" };
         if (_selected is not null) LoadMods(_selected);
     }
 
@@ -224,7 +226,13 @@ public partial class VersionsPage : UserControl
     {
         if (_selected is null) return;
         var owner = TopLevel.GetTopLevel(this) as Window;
-        await Dialogs.ModSearchDialog.ShowAsync(owner, _selected);
+        var type = _resourceKind switch
+        {
+            "resourcepacks" => ResourceType.ResourcePack,
+            "shaderpacks" => ResourceType.Shader,
+            _ => ResourceType.Mod
+        };
+        await Dialogs.ModSearchDialog.ShowAsync(owner, _selected, type);
         LoadMods(_selected);
     }
 
