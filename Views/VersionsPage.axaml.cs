@@ -12,8 +12,19 @@ namespace Vermilune.Avalonia.Views;
 
 public partial class VersionsPage : UserControl
 {
+    private sealed class ModRow
+    {
+        public ModRow(ModInfo info) => Info = info;
+        public ModInfo Info { get; }
+        public string Name => string.IsNullOrWhiteSpace(Info.Name) ? Info.FileName : Info.Name;
+        public string Sub => string.IsNullOrWhiteSpace(Info.Version) ? Info.FileName : Info.Version;
+        public string State => Info.Enabled ? "启用中" : "已禁用";
+    }
+
     private List<VersionInfo> _all = new();
+    private readonly System.Collections.ObjectModel.ObservableCollection<ModRow> _mods = new();
     private VersionInfo? _selected;
+    private string _modsDir = "";
 
     public VersionsPage()
     {
@@ -56,6 +67,9 @@ public partial class VersionsPage : UserControl
             SubText.Text = "";
             MetaText.Text = "";
             ModsText.Text = "—";
+            _mods.Clear();
+            ModList.ItemsSource = _mods;
+            ModStatus.Text = "";
             return;
         }
 
@@ -64,7 +78,89 @@ public partial class VersionsPage : UserControl
         var java = version.JavaMajor > 0 ? $" · 建议 Java {version.JavaMajor}" : "";
         MetaText.Text = $"{version.Id} · {version.MinecraftVersion} · {version.LoaderName} · {version.ModCount} 个 Mod{java}\n" +
                         $"最后修改 {version.LastWriteUtc.ToLocalTime():yyyy-MM-dd HH:mm}";
-        ModsText.Text = version.ModCount > 0 ? $"{version.ModCount} 个 Mod" : "没有安装 Mod";
+        LoadMods(version);
+    }
+
+    private void LoadMods(VersionInfo version)
+    {
+        try
+        {
+            var app = LauncherApp.I;
+            var instance = app.Versions.GetInstance(version.Id);
+            _modsDir = app.Versions.GetModsDir(version.Id, instance, app.Settings.VersionIsolation);
+            Directory.CreateDirectory(_modsDir);
+            var report = ModScanner.Scan(_modsDir, version.Loader, version.MinecraftVersion);
+
+            _mods.Clear();
+            foreach (var mod in report.Mods.Where(m => !m.Bundled)) _mods.Add(new ModRow(mod));
+            ModList.ItemsSource = _mods;
+            ModsText.Text = $"{report.EnabledCount} 启用 · {report.DisabledCount} 禁用";
+            ModStatus.Text = report.Issues.Count > 0 ? $"扫出 {report.Issues.Count} 个问题" : "";
+        }
+        catch (Exception ex)
+        {
+            ModStatus.Text = "读 Mod 出错了：" + ex.Message;
+        }
+    }
+
+    private void Mod_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ModList.SelectedItem is not ModRow row) return;
+        var info = row.Info;
+        var detail = string.IsNullOrWhiteSpace(info.Description) ? info.FileName : info.Description;
+        ModStatus.Text = detail.Length > 160 ? detail[..160] + "…" : detail;
+    }
+
+    private void ToggleMod_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null || ModList.SelectedItem is not ModRow row)
+        {
+            ModStatus.Text = "先在列表里挑一个 Mod。";
+            return;
+        }
+
+        var (ok, error, _) = ModScanner.Toggle(row.Info.FilePath, !row.Info.Enabled);
+        if (!ok)
+        {
+            ModStatus.Text = "改不动：" + error;
+            return;
+        }
+
+        var action = row.Info.Enabled ? "禁用" : "启用";
+        var name = row.Name;
+        LoadMods(_selected);
+        ModStatus.Text = $"已经{action}：{name}";
+    }
+
+    private async void DeleteMod_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null || ModList.SelectedItem is not ModRow row) return;
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var confirmed = await Dialogs.MessageDialog.ShowAsync(owner, "删 Mod",
+            $"真把「{row.Name}」删了？删完得重新下。", "删", "算了", danger: true);
+        if (!confirmed) return;
+
+        var (deleted, error) = ModScanner.Delete(row.Info.FilePath);
+        if (!deleted)
+        {
+            ModStatus.Text = "删不掉：" + error;
+            return;
+        }
+
+        var name = row.Name;
+        LoadMods(_selected);
+        ModStatus.Text = "删掉了：" + name;
+    }
+
+    private void OpenModsDir_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(_modsDir)) return;
+            Directory.CreateDirectory(_modsDir);
+            Process.Start(new ProcessStartInfo { FileName = _modsDir, UseShellExecute = true });
+        }
+        catch (Exception ex) { ModStatus.Text = "打开失败：" + ex.Message; }
     }
 
     private void OpenDir_Click(object? sender, RoutedEventArgs e)
