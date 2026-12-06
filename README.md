@@ -1,8 +1,7 @@
 # Vermilune Minecraft Launcher-Legacy
 
 > ## 新版在这喵 → **[Vermilune Aurora](https://github.com/ScarletSnow123/Vermilune-Aurora)**
->
-> 这是原来的 WPF 实现，已转为参考版本（Legacy）。
+
 
 ## 构建
 
