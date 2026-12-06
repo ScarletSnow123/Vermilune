@@ -254,6 +254,29 @@ public partial class MainWindow : Window
         Close();
     }
 
+    /// <summary>调试：截一张 Mod 搜索对话框的图。</summary>
+    private async Task ShotModSearchAsync()
+    {
+        var version = LauncherApp.I.Versions.Versions.FirstOrDefault();
+        var dialog = version is null
+            ? new Dialogs.ModSearchDialog(new VersionInfo { Id = "demo", MinecraftVersion = "1.21.1", Loader = LoaderKind.Fabric })
+            : new Dialogs.ModSearchDialog(version);
+        _ = dialog.ShowDialog(this);
+        await Task.Delay(700);
+        try
+        {
+            var scaling = RenderScaling;
+            var w = (int)Math.Round(dialog.ClientSize.Width * scaling);
+            var h = (int)Math.Round(dialog.ClientSize.Height * scaling);
+            var bmp = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96 * scaling, 96 * scaling));
+            bmp.Render(dialog);
+            bmp.Save(Path.Combine(Path.GetTempPath(), "ava-modsearch.png"));
+        }
+        catch (Exception ex) { Console.WriteLine("modsearch shot failed: " + ex.Message); }
+        dialog.Close();
+        Close();
+    }
+
     /// <summary>调试：截一张调试面板的图。</summary>
     private async Task ShotDebugAsync()
     {
@@ -455,6 +478,11 @@ public partial class MainWindow : Window
         if (args.Contains("--anim-test"))
         {
             _ = AnimTestAsync();
+            return;
+        }
+        if (args.Contains("--shot-modsearch"))
+        {
+            _ = ShotModSearchAsync();
             return;
         }
         if (args.Contains("--shot-debug"))

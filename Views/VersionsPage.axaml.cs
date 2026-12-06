@@ -220,6 +220,14 @@ public partial class VersionsPage : UserControl
         ModStatus.Text = "删掉了：" + name;
     }
 
+    private async void InstallMod_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null) return;
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        await Dialogs.ModSearchDialog.ShowAsync(owner, _selected);
+        LoadMods(_selected);
+    }
+
     private void OpenModsDir_Click(object? sender, RoutedEventArgs e)
     {
         try

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Vermilune.Core;
 
@@ -16,6 +17,11 @@ internal static class Program
                       ?? Environment.GetEnvironmentVariable("VERMILUNE_DATA_DIR");
         if (!string.IsNullOrWhiteSpace(dataDir)) AppPaths.UseDataDir(Path.GetFullPath(dataDir));
 
+        if (args.Contains("--modsearch-test"))
+        {
+            ModSearchTest().GetAwaiter().GetResult();
+            return;
+        }
         if (args.Contains("--selftest"))
         {
             SelfTest();
@@ -23,6 +29,25 @@ internal static class Program
         }
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    private static async Task ModSearchTest()
+    {
+        AppPaths.EnsureInitialized();
+        await LauncherApp.I.InitializeAsync();
+        try
+        {
+            var results = await LauncherApp.I.Modrinth.SearchAsync(Vermilune.Core.ResourceType.Mod,
+                "sodium", "1.21.1", "fabric", 0, System.Threading.CancellationToken.None);
+            Console.WriteLine($"results={results.Count}");
+            foreach (var r in results.Take(3))
+            {
+                var files = await LauncherApp.I.Modrinth.GetFilesAsync(r, "1.21.1", "fabric", System.Threading.CancellationToken.None);
+                Console.WriteLine($"- {r.DisplayTitle} files={files.Count} first={files.FirstOrDefault()?.FileName}");
+            }
+        }
+        catch (Exception ex) { Console.WriteLine("fail: " + ex.Message); }
+        Environment.Exit(0);
     }
 
     /// <summary>无界面自检：确认移植过来的 Core 能在 Avalonia 宿主里跑起来。</summary>
