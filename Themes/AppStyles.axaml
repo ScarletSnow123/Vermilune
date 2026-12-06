@@ -49,6 +49,23 @@
     <Setter Property="Foreground" Value="{StaticResource TextSubBrush}" />
   </Style>
 
+  <!-- 扁平块（首页启动按钮） -->
+  <Style Selector="Button.flat">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="#0B0C0E" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="22,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.flat:pointerover /template/ Border#Bd">
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+  </Style>
+  <Style Selector="Button.flat:pressed /template/ Border#Bd">
+    <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+  </Style>
+
   <!-- ========== 按钮 ========== -->
   <Style Selector="Button">
     <Setter Property="FontFamily" Value="{StaticResource UiFont}" />

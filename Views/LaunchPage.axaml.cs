@@ -1,11 +1,14 @@
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -16,15 +19,18 @@ namespace Vermilune.Avalonia.Views;
 public partial class LaunchPage : UserControl, INotifyPropertyChanged
 {
     private bool _loaded;
+    private bool _revealed;
     private VersionInfo? _selected;
     private string _instanceTitle = "未选择实例";
     private string _instanceSub = "选择一个版本后即可启动";
     private string _meta = "";
     private string _accountName = "Player";
     private string _accountSub = "离线账号";
-    private string _accountInitial = "P";
     private string _status = "";
     private string _javaLabel = "";
+    private string _indexText = "—";
+    private string _launchSub = "选择一个版本";
+    private string _dateText = "";
     private DispatcherTimer? _javaTimer;
 
     public LaunchPage()
@@ -45,10 +51,14 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
             _selected = value;
             OnPropertyChanged();
             UpdateInfo();
-            if (value is not null && LauncherApp.I.Initialized)
+            if (value is not null)
             {
-                LauncherApp.I.Settings.LastVersion = value.Id;
-                LauncherApp.I.SaveDebounced();
+                IndexText = $"{Versions.IndexOf(value) + 1:00} / {Versions.Count:00}";
+                if (LauncherApp.I.Initialized)
+                {
+                    LauncherApp.I.Settings.LastVersion = value.Id;
+                    LauncherApp.I.SaveDebounced();
+                }
             }
         }
     }
@@ -58,9 +68,11 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
     public string Meta { get => _meta; private set => Set(ref _meta, value); }
     public string AccountName { get => _accountName; private set => Set(ref _accountName, value); }
     public string AccountSub { get => _accountSub; private set => Set(ref _accountSub, value); }
-    public string AccountInitial { get => _accountInitial; private set => Set(ref _accountInitial, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
     public string JavaLabel { get => _javaLabel; private set => Set(ref _javaLabel, value); }
+    public string IndexText { get => _indexText; private set => Set(ref _indexText, value); }
+    public string LaunchSub { get => _launchSub; private set => Set(ref _launchSub, value); }
+    public string DateText { get => _dateText; private set => Set(ref _dateText, value); }
 
     private async Task LoadAsync()
     {
@@ -76,11 +88,13 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
         catch (Exception ex)
         {
             Status = "初始化失败：" + ex.Message;
+            await RevealAsync();
             return;
         }
 
         Versions.Clear();
         foreach (var version in app.Versions.Versions) Versions.Add(version);
+        IndexText = $"{Versions.Count:00} INSTANCES";
         Selected = Versions.FirstOrDefault(v => v.Id == app.Settings.LastVersion) ?? Versions.FirstOrDefault();
 
         AccountName = string.IsNullOrWhiteSpace(app.Settings.Account.Name) ? "Player" : app.Settings.Account.Name;
@@ -91,12 +105,39 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
             "nide" => "统一通行证",
             _ => "离线账号"
         };
-        AccountInitial = AccountName.Length > 0 ? AccountName[..1].ToUpperInvariant() : "P";
-
-        app.Launch.ProgressChanged += OnProgress;
+        DateText = DateTime.Now.ToString("yyyy.MM.dd dddd");
         Status = Versions.Count == 0 ? "还没有安装任何版本" : "就绪";
 
+        app.Launch.ProgressChanged += OnProgress;
         StartJavaPolling();
+        await RevealAsync();
+    }
+
+    /// <summary>错开进入动画：每个元素依次淡入，模仿参考站里逐个出现的效果。</summary>
+    private async Task RevealAsync()
+    {
+        if (_revealed) return;
+        _revealed = true;
+
+        var items = new Control[] { TopBar, Kicker, TitleBlock, RuleRow, SubText, VersionRow, AccountBlock, LaunchBlock, BottomBar };
+        foreach (var control in items)
+        {
+            control.Transitions = new Transitions
+            {
+                new DoubleTransition
+                {
+                    Property = OpacityProperty,
+                    Duration = TimeSpan.FromMilliseconds(460),
+                    Easing = new CubicEaseOut()
+                }
+            };
+        }
+
+        for (var i = 0; i < items.Length; i++)
+        {
+            await Task.Delay(55);
+            items[i].Opacity = 1;
+        }
     }
 
     private void UpdateInfo()
@@ -106,15 +147,17 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
             InstanceTitle = "未选择实例";
             InstanceSub = "选择一个版本后即可启动";
             Meta = "";
+            LaunchSub = "选择一个版本";
             return;
         }
 
         var version = _selected;
         InstanceTitle = string.IsNullOrWhiteSpace(version.DisplayName) ? version.Id : version.DisplayName;
         InstanceSub = version.SubLine;
+        LaunchSub = $"{version.MinecraftVersion} · {version.LoaderBadge}";
         var memory = LauncherApp.I.Initialized ? LauncherApp.I.Settings.MemoryMb : 0;
-        Meta = $"{version.MinecraftVersion} · {version.LoaderName} · {version.ModCount} 个 Mod" +
-               (memory > 0 ? $" · 分配 {memory} MB" : "");
+        Meta = $"{version.MinecraftVersion} · {version.LoaderName} · {version.ModCount} MODS" +
+               (memory > 0 ? $" · {memory} MB" : "");
     }
 
     private void StartJavaPolling()
@@ -126,19 +169,28 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
         {
             ticks++;
             var javas = LauncherApp.I.Java.All;
-            if (javas.Count > 0 || ticks > 8 || !LauncherApp.I.JavaScanning)
-            {
-                _javaTimer?.Stop();
-            }
+            if (javas.Count > 0 || ticks > 8 || !LauncherApp.I.JavaScanning) _javaTimer?.Stop();
             JavaLabel = javas.Count > 0
-                ? $"Java {javas.Max(j => j.Major)} × {javas.Count}"
-                : (LauncherApp.I.JavaScanning ? "扫描 Java…" : "未找到 Java");
+                ? $"JAVA {javas.Max(j => j.Major)} × {javas.Count}"
+                : (LauncherApp.I.JavaScanning ? "SCANNING JAVA…" : "NO JAVA FOUND");
         };
         _javaTimer.Start();
     }
 
     private void OnProgress(LaunchProgress progress)
         => Dispatcher.UIThread.Post(() => Status = string.IsNullOrEmpty(progress.Stage) ? progress.State.ToString() : progress.Stage);
+
+    private void OpenDir_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null) return;
+        try
+        {
+            var dir = LauncherApp.I.Versions.GetGameDir(_selected.Id);
+            Directory.CreateDirectory(dir);
+            Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
+        }
+        catch (Exception ex) { Status = "打开目录失败：" + ex.Message; }
+    }
 
     private async void SwitchSkin_Click(object? sender, RoutedEventArgs e)
     {
@@ -158,10 +210,9 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
             return;
         }
 
-        var enable = !account.CapeEnabled;
-        account.CapeEnabled = enable;
+        account.CapeEnabled = !account.CapeEnabled;
         LauncherApp.I.Save();
-        Status = enable ? "已启用披风" : "已关闭披风";
+        Status = account.CapeEnabled ? "已启用披风" : "已关闭披风";
     }
 
     private async void Launch_Click(object? sender, RoutedEventArgs e)
@@ -197,7 +248,6 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
             var gameDir = app.Versions.GetGameDir(version.Id, instance, app.Settings.VersionIsolation);
             Directory.CreateDirectory(gameDir);
 
-            var memory = instance.MemoryMb ?? app.Settings.MemoryMb;
             var options = new LaunchOptions
             {
                 Version = version,
@@ -208,7 +258,7 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
                 GameDir = gameDir,
                 NativesDir = app.Versions.GetNativesDir(version.Id),
                 JavaPath = java.Path,
-                MemoryMb = memory,
+                MemoryMb = instance.MemoryMb ?? app.Settings.MemoryMb,
                 Width = instance.Width > 0 ? instance.Width : 854,
                 Height = instance.Height > 0 ? instance.Height : 480,
                 Fullscreen = instance.Fullscreen,
