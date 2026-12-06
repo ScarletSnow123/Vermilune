@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Vermilune.Avalonia.Controls"
         x:Class="Vermilune.Avalonia.Views.Dialogs.SkinDialog"
         x:CompileBindings="False"
         Width="780" Height="540" CanResize="False"
@@ -22,28 +23,39 @@
 
       <Grid Grid.Row="1" ColumnDefinitions="320,16,*" Margin="0,16,0,0">
         <Border Classes="cardTight" Padding="8">
-          <ListBox x:Name="SkinList" SelectionChanged="Skin_SelectionChanged">
-            <ListBox.ItemTemplate>
-              <DataTemplate>
-                <Grid ColumnDefinitions="44,*">
-                  <Image Source="{Binding Bitmap}" Width="36" Height="36" Stretch="Uniform"
-                         />
-                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
-                             FontSize="12" TextTrimming="CharacterEllipsis" />
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+          <Grid>
+            <ListBox x:Name="SkinList" SelectionChanged="Skin_SelectionChanged">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="44,*">
+                    <controls:SkinPreview Skin="{Binding Bitmap}" Width="36" Height="36" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
+                               FontSize="12" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center"
+                        Spacing="6" IsVisible="False">
+              <TextBlock Classes="muted" Text="皮肤库是空的" HorizontalAlignment="Center" />
+              <TextBlock Classes="muted" Text="点下面的「导入图片…」塞一张进来" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Grid>
         </Border>
 
         <StackPanel Grid.Column="2" Spacing="12">
           <Border Classes="cardTight" Height="300" Padding="10">
-            <Image x:Name="PreviewImage" Stretch="Uniform" />
+            <Grid>
+              <controls:SkinPreview x:Name="PreviewDoll" />
+              <TextBlock x:Name="PreviewHint" Classes="muted" Text="选一张皮肤就能预览"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
           </Border>
-          <StackPanel Orientation="Horizontal" Spacing="12">
+          <Grid ColumnDefinitions="Auto,*">
             <CheckBox x:Name="SlimCheck" Content="细手臂（Alex）" />
-            <TextBlock x:Name="InfoText" Classes="muted" VerticalAlignment="Center" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" x:Name="InfoText" Classes="muted" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" Margin="12,0,0,0" />
+          </Grid>
         </StackPanel>
       </Grid>
 
@@ -54,7 +66,7 @@
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
           <Button Classes="soft" Content="取消" Click="Cancel_Click" />
-          <Button Classes="primary" Height="34" Content="应用" Click="Apply_Click" />
+          <Button x:Name="ApplyButton" Classes="primary" Height="34" Content="应用" Click="Apply_Click" IsEnabled="False" />
         </StackPanel>
       </Grid>
     </Grid>

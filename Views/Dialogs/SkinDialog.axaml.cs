@@ -54,16 +54,41 @@ public partial class SkinDialog : Window
         var active = LauncherApp.I.Settings.SkinPath;
         var index = _skins.ToList().FindIndex(s => string.Equals(s.Path, active, StringComparison.OrdinalIgnoreCase));
         SkinList.SelectedIndex = index >= 0 ? index : (_skins.Count > 0 ? 0 : -1);
-        if (_skins.Count == 0) InfoText.Text = "皮肤库是空的，点「导入图片」加一张。";
+        if (_skins.Count == 0)
+        {
+            EmptyHint.IsVisible = true;
+            InfoText.Text = "这儿显示的是账号皮肤";
+            ApplyButton.IsEnabled = false;
+            _ = LoadAccountPreviewAsync();
+        }
+        else
+        {
+            EmptyHint.IsVisible = false;
+        }
+    }
+
+    private async Task LoadAccountPreviewAsync()
+    {
+        try
+        {
+            var skin = await LauncherApp.I.Skins.LoadSkinAsync();
+            if (skin is null) return;
+            PreviewDoll.Skin = skin;
+            PreviewDoll.Slim = LauncherApp.I.Skins.IsSlim;
+            PreviewHint.IsVisible = false;
+        }
+        catch (Exception ex) { Log.Warn("读账号皮肤失败：" + ex.Message); }
     }
 
     private void Skin_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (SkinList.SelectedItem is not SkinEntry entry) return;
-        PreviewImage.Source = entry.Bitmap;
-        global::Avalonia.Media.RenderOptions.SetBitmapInterpolationMode(PreviewImage, global::Avalonia.Media.Imaging.BitmapInterpolationMode.None);
+        PreviewDoll.Skin = entry.Bitmap;
+        PreviewDoll.Slim = LauncherApp.I.Skins.GetSlim(entry.Path);
+        PreviewHint.IsVisible = false;
         SlimCheck.IsChecked = LauncherApp.I.Skins.GetSlim(entry.Path);
         InfoText.Text = entry.Name;
+        ApplyButton.IsEnabled = true;
     }
 
     private void Slim_Checked(object? sender, RoutedEventArgs e) { }
