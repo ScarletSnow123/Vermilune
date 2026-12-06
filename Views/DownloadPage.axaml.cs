@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Vermilune.Core;
 
@@ -18,16 +20,23 @@ public partial class DownloadPage : UserControl
     private bool _busy;
     private bool _loadedManifest;
     private bool _ready;
+    private readonly List<ResourceProject> _community = new();
 
     public DownloadPage()
     {
         InitializeComponent();
         TaskList.ItemsSource = TaskCenter.Tasks;
         TaskCenter.Changed += OnChanged;
-        Loaded += (_, _) => _ = EnsureManifestAsync();
+        Loaded += (_, _) =>
+        {
+            FillTargets();
+            _ = EnsureManifestAsync();
+        };
         Unloaded += (_, _) => TaskCenter.Changed -= OnChanged;
         _ready = true;
     }
+
+    public void ShowCommunityTab() => CommunityTab.IsChecked = true;
 
     private void OnChanged() => Dispatcher.UIThread.Post(Refresh);
 
@@ -224,6 +233,7 @@ public partial class DownloadPage : UserControl
         VersionPanel.IsVisible = tag == "mc";
         CommunityPanel.IsVisible = tag == "community";
         InstallerPanel.IsVisible = tag == "installer";
+        if (tag == "community" && _community.Count == 0 && _ready) _ = CommunitySearchAsync();
     }
 
     private void GoVersions_Click(object? sender, RoutedEventArgs e)
@@ -241,11 +251,147 @@ public partial class DownloadPage : UserControl
         }
     }
 
+    private void FillTargets()
+    {
+        var versions = LauncherApp.I.Versions.Versions;
+        TargetBox.ItemsSource = versions.Select(v => v.Id).ToList();
+        if (versions.Count > 0) TargetBox.SelectedIndex = 0;
+    }
+
+    private async void CommunitySearch_Click(object? sender, RoutedEventArgs e) => await CommunitySearchAsync();
+
+    private async Task CommunitySearchAsync()
+    {
+        var query = CommunitySearchBox.Text?.Trim() ?? "";
+        var type = (CommunityTypeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "modpack";
+        var resourceType = type switch
+        {
+            "resourcepack" => ResourceType.ResourcePack,
+            "shader" => ResourceType.Shader,
+            _ => ResourceType.Modpack
+        };
+
+        CommunityStatus.Text = "找着呢…";
+        try
+        {
+            var results = await LauncherApp.I.Modrinth.SearchAsync(
+                resourceType, query, null, null, 0, CancellationToken.None);
+            _community.Clear();
+            _community.AddRange(results);
+            CommunityList.ItemsSource = null;
+            CommunityList.ItemsSource = _community;
+            CommunityCountText.Text = $"{_community.Count} 个";
+            CommunityStatus.Text = _community.Count == 0 ? "啥也没找到，换个词试试。" : "挑一个，右边点装。";
+            if (_community.Count > 0) CommunityList.SelectedIndex = 0;
+        }
+        catch (Exception ex)
+        {
+            CommunityStatus.Text = "搜索翻车了：" + ex.Message;
+            Log.Error(ex, "社区资源搜索失败");
+        }
+    }
+
+    private void Community_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+        => CommunityInstallButton.IsEnabled = CommunityList.SelectedItem is ResourceProject && !_busy;
+
+    private async void CommunityInstall_Click(object? sender, RoutedEventArgs e)
+    {
+        if (CommunityList.SelectedItem is not ResourceProject project || _busy) return;
+
+        var app = LauncherApp.I;
+        var type = project.Type;
+        var target = type == ResourceType.Modpack
+            ? null
+            : app.Versions.Versions.FirstOrDefault(v => v.Id == TargetBox.SelectedItem as string);
+
+        if (type != ResourceType.Modpack && target is null)
+        {
+            CommunityStatus.Text = "先选个实例再装。";
+            return;
+        }
+
+        _busy = true;
+        CommunityInstallButton.IsEnabled = false;
+        var task = TaskCenter.Begin($"安装 {project.DisplayTitle}");
+        var progress = new Progress<DownloadProgress>(p =>
+        {
+            task.Report(p);
+            Dispatcher.UIThread.Post(() => CommunityStatus.Text = p.Stage +
+                (string.IsNullOrEmpty(p.Detail) ? "" : " · " + p.Detail));
+        });
+
+        try
+        {
+            CommunityStatus.Text = "找文件…";
+            var files = await app.Modrinth.GetFilesAsync(project, target?.MinecraftVersion, null, CancellationToken.None);
+            var file = files.FirstOrDefault() ?? throw new InvalidOperationException("这个项目没有可下载的文件。");
+
+            var result = type == ResourceType.Modpack
+                ? await app.Modrinth.InstallModpackAsync(project, file, progress, CancellationToken.None)
+                : await app.Modrinth.InstallResourceAsync(project, file, target!, type, progress, CancellationToken.None);
+
+            task.Done();
+            CommunityStatus.Text = $"装好了：{result.Name}" + (result.Files > 0 ? $" · {result.Files} 个文件" : "");
+            if (type == ResourceType.Modpack)
+            {
+                app.Versions.Refresh();
+                FillTargets();
+            }
+        }
+        catch (Exception ex)
+        {
+            task.Cancel();
+            CommunityStatus.Text = "装失败了：" + ex.Message;
+            Log.Error(ex, "社区资源安装失败");
+        }
+        finally
+        {
+            _busy = false;
+            CommunityInstallButton.IsEnabled = CommunityList.SelectedItem is ResourceProject;
+        }
+    }
+
     private async void ImportPack_Click(object? sender, RoutedEventArgs e)
     {
-        var owner = TopLevel.GetTopLevel(this) as Window;
-        await Dialogs.MessageDialog.InfoAsync(owner, "导入整合包",
-            "整合包导入还没接上，先用向导装原版再手动放 Mods。");
+        try
+        {
+            var owner = TopLevel.GetTopLevel(this);
+            if (owner is null) return;
+            var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "选整合包",
+                AllowMultiple = false,
+                FileTypeFilter = new[]
+                {
+                    new FilePickerFileType("整合包") { Patterns = new[] { "*.zip", "*.mrpack" } }
+                }
+            });
+            var file = files.FirstOrDefault();
+            var path = file?.TryGetLocalPath();
+            if (string.IsNullOrEmpty(path)) return;
+
+            var task = TaskCenter.Begin("导入整合包 " + Path.GetFileName(path));
+            var progress = new Progress<DownloadProgress>(p =>
+            {
+                task.Report(p);
+                Dispatcher.UIThread.Post(() => StatusText.Text = p.Stage +
+                    (string.IsNullOrEmpty(p.Detail) ? "" : " · " + p.Detail));
+            });
+
+            var result = await LocalModpackService.InstallAsync(path, Path.GetFileNameWithoutExtension(path),
+                progress, CancellationToken.None);
+            task.Done();
+            LauncherApp.I.Versions.Refresh();
+            FillTargets();
+            StatusText.Text = $"整合包装好了：{result.Name}" + (result.Files > 0 ? $" · {result.Files} 个文件" : "");
+            _loadedManifest = false;
+            await LoadManifestAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "导入整合包失败：" + ex.Message;
+            Log.Error(ex, "导入整合包失败");
+        }
     }
 
     private void CancelTask_Click(object? sender, RoutedEventArgs e)

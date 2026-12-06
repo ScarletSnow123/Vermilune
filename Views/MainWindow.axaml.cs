@@ -474,6 +474,8 @@ public partial class MainWindow : Window
         };
         _page = key;
         UpdateTickRail();
+        if (PageHost.Content is DownloadPage dl && Environment.GetCommandLineArgs().Contains("--community"))
+            Dispatcher.UIThread.Post(dl.ShowCommunityTab, DispatcherPriority.Loaded);
 
         // 切页时淡入，别硬切
         PageHost.Opacity = 0;
