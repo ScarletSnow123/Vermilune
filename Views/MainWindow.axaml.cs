@@ -590,7 +590,12 @@ public partial class MainWindow : Window
             Dispatcher.UIThread.Post(() => Console.WriteLine($"rail width = {rail.Bounds.Width}"), DispatcherPriority.Background);
         }
 
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2600) };
+        var delayMs = 2600;
+        var delayIndex = Array.IndexOf(args, "--shot-delay");
+        if (delayIndex >= 0 && delayIndex + 1 < args.Length && int.TryParse(args[delayIndex + 1], out var custom))
+            delayMs = custom;
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();

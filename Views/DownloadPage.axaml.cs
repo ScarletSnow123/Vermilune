@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Vermilune.Core;
@@ -20,7 +22,7 @@ public partial class DownloadPage : UserControl
     private bool _busy;
     private bool _loadedManifest;
     private bool _ready;
-    private readonly List<ResourceProject> _community = new();
+    private readonly List<CommunityEntry> _community = new();
 
     public DownloadPage()
     {
@@ -276,13 +278,21 @@ public partial class DownloadPage : UserControl
         {
             var results = await LauncherApp.I.Modrinth.SearchAsync(
                 resourceType, query, null, null, 0, CancellationToken.None);
+
+            var entries = results.Select(r => new CommunityEntry(r)).ToList();
             _community.Clear();
-            _community.AddRange(results);
+            _community.AddRange(entries);
             CommunityList.ItemsSource = null;
             CommunityList.ItemsSource = _community;
             CommunityCountText.Text = $"{_community.Count} 个";
-            CommunityStatus.Text = _community.Count == 0 ? "啥也没找到，换个词试试。" : "挑一个，右边点装。";
+            CommunityStatus.Text = _community.Count == 0 ? "啥也没找到，换个词试试。" : "挑一个，右边看详情。";
             if (_community.Count > 0) CommunityList.SelectedIndex = 0;
+
+            // 图标单独拉，慢慢填，不挡列表
+            foreach (var entry in entries)
+            {
+                _ = LoadIconAsync(entry);
+            }
         }
         catch (Exception ex)
         {
@@ -291,12 +301,71 @@ public partial class DownloadPage : UserControl
         }
     }
 
+    private async Task LoadIconAsync(CommunityEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry.Project.IconUrl)) return;
+        try
+        {
+            var bytes = await HttpService.GetBytesAsync(entry.Project.IconUrl, CancellationToken.None);
+            if (bytes.Length == 0) return;
+            var bitmap = DecodeIcon(bytes);
+            if (bitmap is null) return;
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                entry.Icon = bitmap;
+                if (ReferenceEquals(CommunityList.SelectedItem, entry)) DetailIcon.Source = bitmap;
+            });
+        }
+        catch { }
+    }
+
+    /// <summary>Modrinth 的图标多是 webp，Avalonia 的 Bitmap 解不了，用 Skia 转一道。</summary>
+    private static Bitmap? DecodeIcon(byte[] bytes)
+    {
+        try
+        {
+            using var skBitmap = SkiaSharp.SKBitmap.Decode(bytes);
+            if (skBitmap is null) return null;
+            using var image = SkiaSharp.SKImage.FromBitmap(skBitmap);
+            using var data = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+            using var ms = new MemoryStream(data.ToArray());
+            return new Bitmap(ms);
+        }
+        catch { return null; }
+    }
+
     private void Community_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-        => CommunityInstallButton.IsEnabled = CommunityList.SelectedItem is ResourceProject && !_busy;
+    {
+        if (CommunityList.SelectedItem is not CommunityEntry entry)
+        {
+            CommunityInstallButton.IsEnabled = false;
+            DetailTitle.Text = "没选东西";
+            DetailMeta.Text = "左边挑一个";
+            DetailSummary.Text = "";
+            DetailIcon.Source = null;
+            return;
+        }
+
+        var project = entry.Project;
+        DetailTitle.Text = project.DisplayTitle;
+        DetailMeta.Text = (string.IsNullOrWhiteSpace(project.Author) ? "作者不明" : project.Author) +
+                          " · 下载 " + FormatDownloads(project.Downloads);
+        DetailSummary.Text = project.Summary;
+        DetailIcon.Source = entry.Icon;
+        CommunityInstallButton.IsEnabled = !_busy;
+    }
+
+    private static string FormatDownloads(long value)
+    {
+        if (value >= 100_000_000) return (value / 100_000_000.0).ToString("0.0") + " 亿";
+        if (value >= 10_000) return (value / 10_000.0).ToString("0") + " 万";
+        return value.ToString();
+    }
 
     private async void CommunityInstall_Click(object? sender, RoutedEventArgs e)
     {
-        if (CommunityList.SelectedItem is not ResourceProject project || _busy) return;
+        if (CommunityList.SelectedItem is not CommunityEntry entry || _busy) return;
+        var project = entry.Project;
 
         var app = LauncherApp.I;
         var type = project.Type;
@@ -347,7 +416,7 @@ public partial class DownloadPage : UserControl
         finally
         {
             _busy = false;
-            CommunityInstallButton.IsEnabled = CommunityList.SelectedItem is ResourceProject;
+            CommunityInstallButton.IsEnabled = CommunityList.SelectedItem is CommunityEntry;
         }
     }
 
@@ -392,6 +461,28 @@ public partial class DownloadPage : UserControl
             StatusText.Text = "导入整合包失败：" + ex.Message;
             Log.Error(ex, "导入整合包失败");
         }
+    }
+
+    private sealed class CommunityEntry : INotifyPropertyChanged
+    {
+        public CommunityEntry(ResourceProject project) => Project = project;
+
+        public ResourceProject Project { get; }
+        public string Title => Project.DisplayTitle;
+        public string Summary => Project.Summary;
+        private Bitmap? _icon;
+        public Bitmap? Icon
+        {
+            get => _icon;
+            set { _icon = value; RaiseChanged(nameof(Icon)); }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public void RaiseChanged(string? name = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+        public void RaiseChanged() => RaiseChanged(nameof(Icon));
     }
 
     private void CancelTask_Click(object? sender, RoutedEventArgs e)

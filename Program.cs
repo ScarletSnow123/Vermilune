@@ -17,6 +17,16 @@ internal static class Program
                       ?? Environment.GetEnvironmentVariable("VERMILUNE_DATA_DIR");
         if (!string.IsNullOrWhiteSpace(dataDir)) AppPaths.UseDataDir(Path.GetFullPath(dataDir));
 
+        if (args.Contains("--icon-test"))
+        {
+            IconTest().GetAwaiter().GetResult();
+            return;
+        }
+        if (args.Contains("--pack-test"))
+        {
+            PackTest().GetAwaiter().GetResult();
+            return;
+        }
         if (args.Contains("--server-test"))
         {
             ServerTest().GetAwaiter().GetResult();
@@ -34,6 +44,75 @@ internal static class Program
         }
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    /// <summary>验证 modrinth 的 webp 图标能不能下下来并解码。</summary>
+    private static async Task IconTest()
+    {
+        AppPaths.EnsureInitialized();
+        await LauncherApp.I.InitializeAsync();
+        var results = await LauncherApp.I.Modrinth.SearchAsync(ResourceType.Modpack, "", null, null, 0, default);
+        foreach (var project in results.Take(5))
+        {
+            try
+            {
+                var bytes = await HttpService.GetBytesAsync(project.IconUrl, default);
+                using var sk = SkiaSharp.SKBitmap.Decode(bytes);
+                Console.WriteLine($"{project.Slug}: bytes={bytes.Length} skia={(sk is null ? "null" : $"{sk.Width}x{sk.Height}")}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"{project.Slug}: FAIL {ex.GetType().Name} {ex.Message}");
+            }
+        }
+        Environment.Exit(0);
+    }
+
+    /// <summary>真装一个整合包，验证下载 + 解压 + 建实例整条链路。</summary>
+    private static async Task PackTest()
+    {
+        AppPaths.EnsureInitialized();
+        await LauncherApp.I.InitializeAsync();
+        Console.WriteLine("data dir: " + AppPaths.DataDir);
+        // 测试用独立的游戏目录，别碰真实 .minecraft
+        var testGameDir = Path.Combine(AppPaths.DataDir, "test-game");
+        Directory.CreateDirectory(testGameDir);
+        LauncherApp.I.Settings.MinecraftDir = testGameDir;
+        Console.WriteLine("minecraft dir: " + LauncherApp.I.MinecraftDir);
+
+        try
+        {
+            var before = LauncherApp.I.Versions.Versions.Count;
+        var results = await LauncherApp.I.Modrinth.SearchAsync(ResourceType.Modpack, "Sodium Plus", null, null, 0, default);
+        var project = results.FirstOrDefault() ?? throw new InvalidOperationException("搜不到整合包");
+        Console.WriteLine($"project: {project.DisplayTitle} ({project.Slug})");
+
+        var files = await LauncherApp.I.Modrinth.GetFilesAsync(project, null, null, default);
+        var file = files.FirstOrDefault() ?? throw new InvalidOperationException("没有文件");
+        Console.WriteLine($"file: {file.FileName} ({file.Size / 1024 / 1024} MB)");
+
+        var progress = new Progress<DownloadProgress>(p =>
+        {
+            if (!string.IsNullOrEmpty(p.Detail) && p.Total > 0 && p.Current % 20 == 0)
+                Console.WriteLine($"  {p.Stage} {p.Current}/{p.Total} {p.Detail}");
+        });
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var result = await LauncherApp.I.Modrinth.InstallModpackAsync(project, file, progress, default);
+        sw.Stop();
+        Console.WriteLine($"installed: id={result.Id} name={result.Name} files={result.Files} path={result.Path}");
+        LauncherApp.I.Versions.Refresh();
+        var after = LauncherApp.I.Versions.Versions.Count;
+        Console.WriteLine($"versions: {before} -> {after} in {sw.Elapsed.TotalSeconds:0}s");
+            Console.WriteLine(after > before ? "PASS" : "FAIL: 没有新增实例");
+            Environment.Exit(after > before ? 0 : 3);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("FAIL " + ex.GetType().Name + ": " + ex.Message);
+            Console.WriteLine(ex.StackTrace);
+            Environment.Exit(2);
+        }
     }
 
     /// <summary>真开一次服：起进程、等 Ready、再关掉。</summary>
