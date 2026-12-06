@@ -246,6 +246,24 @@ public partial class VersionsPage : UserControl
         }
         catch (Exception ex) { ModStatus.Text = "打开失败：" + ex.Message; }
     }
+
+    private void QuickFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_selected is null) return;
+        var tag = (sender as Button)?.Tag as string ?? "";
+        try
+        {
+            var root = LauncherApp.I.Versions.GetGameDir(_selected.Id);
+            var path = string.IsNullOrEmpty(tag) ? root : Path.Combine(root, tag);
+            Directory.CreateDirectory(path);
+            Shell.OpenFolder(path);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "打不开这个文件夹：" + ex.Message;
+        }
+    }
+
     private void OpenDir_Click(object? sender, RoutedEventArgs e)
     {
         if (_selected is null) return;

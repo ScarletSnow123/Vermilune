@@ -53,6 +53,20 @@
 
         <Border Classes="panel">
           <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="实例文件夹" />
+            <WrapPanel>
+              <Button Classes="soft" Content="Mods" Tag="mods" Click="QuickFolder_Click" Margin="0,0,8,8" />
+              <Button Classes="soft" Content="光影" Tag="shaderpacks" Click="QuickFolder_Click" Margin="0,0,8,8" />
+              <Button Classes="soft" Content="资源包" Tag="resourcepacks" Click="QuickFolder_Click" Margin="0,0,8,8" />
+              <Button Classes="soft" Content="config" Tag="config" Click="QuickFolder_Click" Margin="0,0,8,8" />
+              <Button Classes="soft" Content="saves" Tag="saves" Click="QuickFolder_Click" Margin="0,0,8,8" />
+              <Button Classes="soft" Content="版本目录" Tag="" Click="QuickFolder_Click" Margin="0,0,8,8" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="panel">
+          <StackPanel Spacing="10">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <StackPanel Orientation="Horizontal" Spacing="4">
                 <RadioButton Classes="seg" GroupName="ResTab" Tag="mods" Content="MODS" IsChecked="True" Checked="ResTab_Checked" />
