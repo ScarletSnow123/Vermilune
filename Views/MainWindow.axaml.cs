@@ -29,6 +29,26 @@ public partial class MainWindow : Window
         ShowPage("launch");
     }
 
+    /// <summary>调试：截一张皮肤选择对话框的图。</summary>
+    private async Task ShotSkinAsync()
+    {
+        var dialog = new Dialogs.SkinDialog();
+        _ = dialog.ShowDialog<bool>(this);
+        await Task.Delay(900);
+        try
+        {
+            var scaling = RenderScaling;
+            var w = (int)Math.Round(dialog.ClientSize.Width * scaling);
+            var h = (int)Math.Round(dialog.ClientSize.Height * scaling);
+            var bmp = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96 * scaling, 96 * scaling));
+            bmp.Render(dialog);
+            bmp.Save(Path.Combine(Path.GetTempPath(), "ava-skin.png"));
+        }
+        catch (Exception ex) { Console.WriteLine("skin shot failed: " + ex.Message); }
+        dialog.Close(false);
+        Close();
+    }
+
     /// <summary>调试：截一张对话框的图。</summary>
     private async Task ShotDialogAsync()
     {
@@ -84,6 +104,11 @@ public partial class MainWindow : Window
         if (args.Contains("--shot-dialog"))
         {
             _ = ShotDialogAsync();
+            return;
+        }
+        if (args.Contains("--shot-skin"))
+        {
+            _ = ShotSkinAsync();
             return;
         }
         if (!args.Any(a => a.StartsWith("--shot", StringComparison.OrdinalIgnoreCase))) return;

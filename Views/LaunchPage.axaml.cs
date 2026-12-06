@@ -140,6 +140,30 @@ public partial class LaunchPage : UserControl, INotifyPropertyChanged
     private void OnProgress(LaunchProgress progress)
         => Dispatcher.UIThread.Post(() => Status = string.IsNullOrEmpty(progress.Stage) ? progress.State.ToString() : progress.Stage);
 
+    private async void SwitchSkin_Click(object? sender, RoutedEventArgs e)
+    {
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var changed = await Dialogs.SkinDialog.ShowAsync(owner);
+        if (changed) Status = "已应用皮肤：" + LauncherApp.I.Skins.ActiveSkinName;
+    }
+
+    private async void SwitchCape_Click(object? sender, RoutedEventArgs e)
+    {
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var account = LauncherApp.I.Settings.Account;
+        if (string.IsNullOrWhiteSpace(account.CapeUrl))
+        {
+            await Dialogs.MessageDialog.InfoAsync(owner, "没有披风",
+                "当前账号没有可用的披风。Microsoft 账号的披风会随登录同步，离线账号没有披风。");
+            return;
+        }
+
+        var enable = !account.CapeEnabled;
+        account.CapeEnabled = enable;
+        LauncherApp.I.Save();
+        Status = enable ? "已启用披风" : "已关闭披风";
+    }
+
     private async void Launch_Click(object? sender, RoutedEventArgs e)
     {
         var app = LauncherApp.I;

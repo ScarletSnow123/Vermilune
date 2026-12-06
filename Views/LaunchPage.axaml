@@ -53,6 +53,12 @@
         </Border>
       </Grid>
 
+      <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Right">
+        <Button Classes="link" Content="切换皮肤" Click="SwitchSkin_Click" />
+        <TextBlock Classes="muted" Text="/" VerticalAlignment="Center" />
+        <Button Classes="link" Content="切换披风" Click="SwitchCape_Click" />
+      </StackPanel>
+
       <Button Classes="primary" Height="64" Content="启动游戏" Click="Launch_Click" HorizontalAlignment="Stretch" />
 
       <Grid ColumnDefinitions="*,Auto">
