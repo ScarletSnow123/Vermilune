@@ -13,7 +13,7 @@
   <Grid RowDefinitions="48,*,26">
 
     <!-- 标题栏 -->
-    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Background="Transparent"
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Background="Transparent"
           PointerPressed="TitleBar_PointerPressed">
       <StackPanel Orientation="Horizontal" Margin="18,0,0,0" Spacing="10" VerticalAlignment="Center">
         <TextBlock Text="VERMILUNE" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
@@ -22,7 +22,9 @@
         </Border>
       </StackPanel>
 
-      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+      <TextBlock x:Name="PageCounter" Grid.Column="1" Classes="micro" VerticalAlignment="Center" Margin="0,0,14,0" />
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
         <Button Classes="chrome" Click="Minimize_Click">
           <Path Data="M3 8 H13" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" />
         </Button>
@@ -36,7 +38,7 @@
     </Grid>
 
     <!-- 主体 -->
-    <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,30">
 
       <!-- 导航栏：悬停展开 -->
       <Border x:Name="NavRail" Grid.Column="0" Classes="rail"
@@ -100,6 +102,9 @@
 
       <!-- 页面容器 -->
       <ContentControl x:Name="PageHost" Grid.Column="1" />
+
+      <!-- 右侧刻度导轨：当前页对应的刻度会亮起 -->
+      <StackPanel x:Name="TickRail" Grid.Column="2" VerticalAlignment="Center" Spacing="9" Margin="0,0,10,0" />
     </Grid>
 
     <!-- 状态栏 -->

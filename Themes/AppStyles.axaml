@@ -322,6 +322,25 @@
     <Setter Property="Cursor" Value="Hand" />
   </Style>
 
+  <!-- 右侧刻度导轨 -->
+  <Style Selector="Border.tick">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource StrokeBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Width" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        <DoubleTransition Property="Height" Duration="0:0:0.18" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.tick.active">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+  </Style>
+
   <!-- ========== 列表 ========== -->
   <Style Selector="ListBox">
     <Setter Property="Background" Value="Transparent" />

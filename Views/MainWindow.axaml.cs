@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -22,10 +23,16 @@ public partial class MainWindow : Window
     private ErrorPage? _errorPage;
     private MorePage? _morePage;
 
+    private static readonly string[] PageKeys = { "launch", "settings", "download", "versions", "multiplayer", "sync", "error", "more" };
+    private readonly List<Border> _ticks = new();
+    private string _page = "launch";
+
     public MainWindow()
     {
         InitializeComponent();
         Opened += OnOpened;
+        BuildTickRail();
+        KeyDown += OnKeyDown;
         ShowPage("launch");
     }
 
@@ -109,6 +116,44 @@ public partial class MainWindow : Window
             "more" => _morePage ??= new MorePage(),
             _ => _previewPage ??= new ThemePreviewPage()
         };
+        _page = key;
+        UpdateTickRail();
+    }
+
+    /// <summary>右侧刻度导轨：每页一根，当前页那根变长并染成强调色。</summary>
+    private void BuildTickRail()
+    {
+        TickRail.Children.Clear();
+        _ticks.Clear();
+        foreach (var _ in PageKeys)
+        {
+            var tick = new Border { Classes = { "tick" } };
+            _ticks.Add(tick);
+            TickRail.Children.Add(tick);
+        }
+    }
+
+    private void UpdateTickRail()
+    {
+        var index = Math.Max(0, Array.IndexOf(PageKeys, _page));
+        for (var i = 0; i < _ticks.Count; i++)
+        {
+            if (i == index) _ticks[i].Classes.Add("active");
+            else _ticks[i].Classes.Remove("active");
+        }
+        PageCounter.Text = $"{index + 1:00} / {PageKeys.Length:00}";
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        var index = Math.Max(0, Array.IndexOf(PageKeys, _page));
+        if (e.Key is Key.J or Key.Down) index = Math.Min(PageKeys.Length - 1, index + 1);
+        else if (e.Key is Key.K or Key.Up) index = Math.Max(0, index - 1);
+        else if (e.Key >= Key.D1 && e.Key <= Key.D8) index = e.Key - Key.D1;
+        else return;
+
+        e.Handled = true;
+        ShowPage(PageKeys[index]);
     }
 
     private void Nav_Click(object? sender, RoutedEventArgs e)
