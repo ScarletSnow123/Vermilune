@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Net;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -74,6 +77,118 @@ public static class ChineseSearch
         ["经济"] = "Economy",
     };
 
+    // ---------- 内置的 PCL WikiEntries（Assets\WikiEntries.txt，已嵌入 exe，无需联网） ----------
+
+    private static Dictionary<string, string>? _wikiEntries;
+    private static readonly object WikiGate = new();
+
+    private static Dictionary<string, string>? LoadWikiEntries()
+    {
+        if (_wikiEntries is not null) return _wikiEntries;
+        lock (WikiGate)
+        {
+            if (_wikiEntries is not null) return _wikiEntries;
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                var name = assembly.GetManifestResourceNames()
+                    .FirstOrDefault(n => n.EndsWith("WikiEntries.txt", StringComparison.OrdinalIgnoreCase));
+                if (name is null) return null;
+                using var stream = assembly.GetManifestResourceStream(name);
+                if (stream is null) return null;
+                using var reader = new StreamReader(stream, Encoding.UTF8);
+                _wikiEntries = ParseWikiEntries(reader.ReadToEnd());
+                Log.Info($"内置中文名库已加载：{_wikiEntries.Count} 条");
+            }
+            catch (Exception ex) { Log.Warn("加载内置中文名库失败：" + ex.Message); }
+            return _wikiEntries;
+        }
+    }
+
+    private static Dictionary<string, string> ParseWikiEntries(string text)
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
+        {
+            if (line.Length == 0 || !line.Contains('|')) continue;
+
+            foreach (var entry in line.Split('¨'))
+            {
+                var parts = entry.Split('|');
+                if (parts.Length < 2) continue;
+
+                var chinese = parts[^1].Trim();
+                if (chinese.Length == 0) continue;
+
+                var english = DeriveEnglishName(parts[0], chinese);
+                if (string.IsNullOrWhiteSpace(english)) continue;
+
+                chinese = chinese.TrimEnd('*').Trim();
+                var baseName = chinese;
+                var paren = chinese.IndexOf(" (", StringComparison.Ordinal);
+                if (paren < 0) paren = chinese.IndexOf("（", StringComparison.Ordinal);
+                if (paren > 0) baseName = chinese[..paren].Trim();
+
+                if (baseName.Length > 0 &&
+                    (!map.TryGetValue(baseName, out var existing) || english.Length < existing.Length))
+                    map[baseName] = english;
+                map[chinese] = english;
+            }
+        }
+        return map;
+    }
+
+    private static string DeriveEnglishName(string slugs, string chinese)
+    {
+        var match = Regex.Match(chinese, @"\((?:[^()]*)\)\s*$");
+        if (match.Success)
+        {
+            var inner = match.Value.Trim('(', ')', ' ').Trim();
+            if (inner.Length > 1 && inner.All(c => c < 128) && Regex.IsMatch(inner, "[A-Za-z]"))
+                return inner;
+        }
+
+        var slug = slugs;
+        if (slug.Contains('@'))
+        {
+            var split = slug.Split('@');
+            var mr = split.Length > 1 ? split[^1].Trim() : "";
+            slug = mr.Length > 0 ? mr : split[0].Trim();
+        }
+        if (slug.Length == 0) return "";
+
+        var words = slug.Replace('-', ' ').Replace('_', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Join(" ", words.Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+    }
+
+    private static string CleanSuffix(string text)
+    {
+        var cleaned = text
+            .Replace("模组", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("整合包", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("mod", "", StringComparison.OrdinalIgnoreCase)
+            .Trim();
+        return cleaned.Length > 0 ? cleaned : text;
+    }
+
+    private static string? LookupWiki(string query)
+    {
+        var entries = _wikiEntries;
+        if (entries is null) return null;
+
+        var text = (query ?? "").Trim();
+        if (text.Length == 0) return null;
+        if (entries.TryGetValue(text, out var exact)) return exact;
+        if (entries.TryGetValue(CleanSuffix(text), out var cleaned)) return cleaned;
+
+        var candidates = entries
+            .Where(kv => kv.Key.Length >= 2 && (kv.Key.StartsWith(CleanSuffix(text)) || CleanSuffix(text).StartsWith(kv.Key)))
+            .OrderBy(kv => Math.Abs(kv.Key.Length - CleanSuffix(text).Length))
+            .ThenBy(kv => kv.Key.Length)
+            .Take(1)
+            .ToList();
+        return candidates.Count > 0 ? candidates[0].Value : null;
+    }
     public static string Expand(string query)
     {
         var text = (query ?? "").Trim();
@@ -112,29 +227,43 @@ public static class ChineseSearch
         if (!Regex.IsMatch(text, @"[\u4e00-\u9fbb]")) return text;
         if (Resolved.TryGetValue(text, out var cached)) return cached;
 
+        // 1) 内置 WikiEntries 数据库（离线可用，最全）
+        try
+        {
+            LoadWikiEntries();
+            var wikiHit = LookupWiki(text);
+            if (!string.IsNullOrWhiteSpace(wikiHit))
+            {
+                Resolved[text] = wikiHit!;
+                return wikiHit!;
+            }
+        }
+        catch (Exception ex) { Log.Warn("内置中文名库查询失败：" + ex.Message); }
+
         using var aliasTimeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         aliasTimeout.CancelAfter(TimeSpan.FromSeconds(4));
         try
         {
             var url = "https://search.mcmod.cn/s?key=" + Uri.EscapeDataString(text);
             var html = await HttpService.GetStringAsync(url, aliasTimeout.Token);
-            var match = Regex.Match(html,
-                @"<div class=""head"">.*?<a[^>]*href=""https://www\.mcmod\.cn/class/\d+\.html""[^>]*>(.*?)</a>",
-                RegexOptions.Singleline);
-            if (match.Success)
+            foreach (Match match in Regex.Matches(html,
+                         @"<a[^>]+href=""https://www\.mcmod\.cn/class/\d+\.html""[^>]*>(.*?)</a>",
+                         RegexOptions.Singleline))
             {
                 var title = Regex.Replace(match.Groups[1].Value, "<.*?>", "");
                 title = WebUtility.HtmlDecode(title).Trim();
+                if (title.Length == 0) continue;
+
                 var english = Regex.Match(title, @"\(([^()]*)\)\s*$");
-                if (english.Success)
-                {
-                    var candidate = english.Groups[1].Value.Trim();
-                    if (candidate.Length > 1 && candidate.All(c => c < 128))
-                    {
-                        Resolved[text] = candidate;
-                        return candidate;
-                    }
-                }
+                if (!english.Success) continue;
+                var candidate = english.Groups[1].Value.Trim();
+                if (candidate.Length <= 1 || !candidate.All(c => c < 128)) continue;
+
+                var chinesePart = title[..title.LastIndexOf('(')].Trim();
+                if (chinesePart.Length > 0 && !chinesePart.Contains(text) && !text.Contains(chinesePart)) continue;
+
+                Resolved[text] = candidate;
+                return candidate;
             }
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
