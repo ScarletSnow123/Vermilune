@@ -1215,10 +1215,37 @@ public partial class MainWindow : Window
             return;
         }
         var files = e.Data.GetData(DataFormats.FileDrop) as string[];
-        if (files is null) { e.Effects = DragDropEffects.None; return; }
-        var supported = files.Any(f => f.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
-                                       f.EndsWith(".jar", StringComparison.OrdinalIgnoreCase));
+        var supported = files is not null && files.Any(f =>
+            f.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) || ArchiveHelper.IsSupported(f));
         e.Effects = supported ? DragDropEffects.Copy : DragDropEffects.None;
+    }
+
+    private static (string Kind, string Label) InspectDropFile(string path)
+    {
+        if (path.EndsWith(".jar", StringComparison.OrdinalIgnoreCase))
+            return ("mod", "Mod");
+        if (!ArchiveHelper.IsSupported(path))
+            return ("unknown", "");
+
+        try
+        {
+            var entries = ArchiveHelper.ListEntries(path);
+            if (entries.Count == 0) return ("unknown", "");
+
+            bool HasFile(string name) => entries.Any(e =>
+                string.Equals(e, name, StringComparison.OrdinalIgnoreCase) ||
+                e.EndsWith("/" + name, StringComparison.OrdinalIgnoreCase));
+            bool HasShaders() => entries.Any(e =>
+                e.StartsWith("shaders/", StringComparison.OrdinalIgnoreCase) ||
+                e.Contains("/shaders/", StringComparison.OrdinalIgnoreCase));
+
+            if (HasFile("manifest.json") || HasFile("modrinth.index.json")) return ("modpack", "整合包");
+            if (HasFile("level.dat")) return ("save", "存档");
+            if (HasFile("pack.mcmeta")) return ("resourcepack", "资源包");
+            if (HasShaders()) return ("shader", "光影");
+        }
+        catch (Exception ex) { Log.Warn("识别拖入文件失败：" + ex.Message); }
+        return ("unknown", "");
     }
 
     private async void Window_Drop(object sender, DragEventArgs e)
@@ -1227,25 +1254,126 @@ public partial class MainWindow : Window
         if (_dropInstalling || !e.Data.GetDataPresent(DataFormats.FileDrop)) return;
         var files = e.Data.GetData(DataFormats.FileDrop) as string[];
         if (files is null) return;
-        var archive = files.FirstOrDefault(f => f.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
-        var mods = files.Where(f => f.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) && File.Exists(f)).ToList();
-        if (archive is null)
+
+        var items = files.Where(File.Exists)
+            .Select(f => (Path: f, Kind: InspectDropFile(f)))
+            .ToList();
+        var recognized = items.Where(x => x.Kind.Kind != "unknown").ToList();
+        if (recognized.Count == 0)
         {
-            if (mods.Count > 0) InstallDroppedMods(mods);
+            MessageDialog.Show(this, "没认出来",
+                "拖进来的东西看起来不是 mod、光影、资源包、整合包或存档压缩包。", "知道了", info: true);
             return;
         }
-        if (!File.Exists(archive)) return;
 
-        if (!MessageDialog.Show(this, "安装整合包",
-                $"检测到整合包：\n{Path.GetFileName(archive)}\n\n" +
-                "启动器会自动识别 CurseForge / Modrinth 格式，安装对应加载器并下载文件\n\n" +
-                "CurseForge 整合包需要配置 API Key\n\n\n继续吗？",
-                "开始安装", "取消"))
+        VersionInfo? target = null;
+        if (_pages.TryGetValue("launch", out var page) && page is LaunchPage launch)
+            target = launch.SelectedVersion;
+        target ??= LauncherApp.I.CurrentVersion;
+
+        var needTarget = recognized.Any(x => x.Kind.Kind != "modpack");
+        if (needTarget && target is null)
+        {
+            MessageDialog.Show(this, "先选个版本", "主页先挑一个版本，不然不知道装到哪儿。", "知道了", info: true);
+            return;
+        }
+
+        var summary = string.Join("\n", recognized
+            .GroupBy(x => x.Kind.Label)
+            .Select(g => $"{g.Key} × {g.Count()}"));
+        var where = target is null ? "" : $"\n\n装到实例「{target.DisplayName}」里。";
+        if (!MessageDialog.Show(this, "拖了点东西进来",
+                summary + where + "\n\n开装吗？", "装吧", "算了"))
             return;
 
         _dropInstalling = true;
         _dropCts = new CancellationTokenSource();
-        using var task = TaskCenter.Begin("安装整合包 " + Path.GetFileNameWithoutExtension(archive), _dropCts);
+        try
+        {
+            var small = recognized.Where(x => x.Kind.Kind != "modpack").ToList();
+            foreach (var item in small)
+                InstallDroppedSmallFile(item.Path, item.Kind.Kind, target!);
+            if (small.Count > 0)
+                LauncherApp.I.Notify("装好了", $"{small.Count} 个文件都丢进实例「{target!.DisplayName}」了。");
+
+            foreach (var item in recognized.Where(x => x.Kind.Kind == "modpack"))
+                await InstallDroppedModpackAsync(item.Path);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "拖入文件安装失败");
+            MessageDialog.Show(this, "装失败了", ex.Message, "知道了", info: true, danger: true);
+        }
+        finally
+        {
+            _dropInstalling = false;
+            _dropCts?.Dispose();
+            _dropCts = null;
+            DropOverlay.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void InstallDroppedSmallFile(string path, string kind, VersionInfo target)
+    {
+        var app = LauncherApp.I;
+        var instance = InstanceStore.Load(target.Id);
+        var gameDir = app.Versions.GetGameDir(target.Id, instance, app.Settings.VersionIsolation);
+        var fileName = Path.GetFileName(path);
+
+        switch (kind)
+        {
+            case "mod":
+            {
+                var dir = Path.Combine(gameDir, "mods");
+                Directory.CreateDirectory(dir);
+                File.Copy(path, Path.Combine(dir, fileName), true);
+                break;
+            }
+            case "resourcepack":
+            {
+                var dir = Path.Combine(gameDir, "resourcepacks");
+                Directory.CreateDirectory(dir);
+                var prefix = ArchiveHelper.FindFilePrefix(path, "pack.mcmeta");
+                if ((prefix is null || prefix.Length == 0) &&
+                    !path.EndsWith(".rar", StringComparison.OrdinalIgnoreCase))
+                    File.Copy(path, Path.Combine(dir, fileName), true);
+                else
+                    ArchiveHelper.ExtractUnderPrefix(path, Path.Combine(dir, Path.GetFileNameWithoutExtension(path)), prefix ?? "");
+                break;
+            }
+            case "shader":
+            {
+                var dir = Path.Combine(gameDir, "shaderpacks");
+                Directory.CreateDirectory(dir);
+                var prefix = ArchiveHelper.FindShadersPrefix(path);
+                if ((prefix is null || prefix.Length == 0) &&
+                    !path.EndsWith(".rar", StringComparison.OrdinalIgnoreCase))
+                    File.Copy(path, Path.Combine(dir, fileName), true);
+                else
+                    ArchiveHelper.ExtractUnderPrefix(path, Path.Combine(dir, Path.GetFileNameWithoutExtension(path)), prefix ?? "");
+                break;
+            }
+            case "save":
+            {
+                var dir = Path.Combine(gameDir, "saves");
+                Directory.CreateDirectory(dir);
+                var prefix = ArchiveHelper.FindFilePrefix(path, "level.dat") ?? "";
+                var folderName = prefix.Length > 0
+                    ? prefix.TrimEnd('/').Split('/')[^1]
+                    : Path.GetFileNameWithoutExtension(path);
+                ArchiveHelper.ExtractUnderPrefix(path, Path.Combine(dir, folderName), prefix);
+                break;
+            }
+        }
+
+        Log.Info($"拖入安装：{kind} {fileName} -> {target.Id}");
+        LauncherApp.I.ReloadVersions();
+    }
+
+    private async Task InstallDroppedModpackAsync(string archive)
+    {
+        var name = Path.GetFileNameWithoutExtension(archive);
+        using var task = TaskCenter.Begin("安装整合包 " + name, _dropCts);
         DropOverlay.Visibility = Visibility.Visible;
         DropProgress.IsIndeterminate = true;
         DropProgress.Value = 0;
@@ -1269,34 +1397,25 @@ public partial class MainWindow : Window
 
         try
         {
-            var result = await LocalModpackService.InstallAsync(archive, Path.GetFileNameWithoutExtension(archive),
-                progress, _dropCts.Token);
+            var result = await LocalModpackService.InstallAsync(archive, name, progress, _dropCts!.Token);
             LauncherApp.I.ReloadVersions();
             task.Done();
             NavigateToVersions(result.Id);
             MessageDialog.Show(this, "整合包安装完成",
-                $"「{result.Name}」已安装\n\n共处理 {result.Files} 个文件，版本已自动创建", "知道了");
+                $"「{result.Name}」已安装\n\n共处理 {result.Files} 个文件，版本已自动创建", "知道了", info: true);
         }
         catch (OperationCanceledException)
         {
             task.Cancelled();
-            MessageDialog.Show(this, "已取消", "整合包安装已取消，已下载的文件会保留", "知道了");
+            MessageDialog.Show(this, "已取消", "整合包安装已取消，已下载的文件会保留", "知道了", info: true);
         }
         catch (Exception ex)
         {
             task.Fail(ex.Message);
             Log.Error(ex, "拖入整合包安装失败");
-            MessageDialog.Show(this, "整合包安装失败", ex.Message, "关闭", danger: true);
-        }
-        finally
-        {
-            _dropInstalling = false;
-            _dropCts?.Dispose();
-            _dropCts = null;
-            DropOverlay.Visibility = Visibility.Collapsed;
+            MessageDialog.Show(this, "整合包安装失败", ex.Message, "关闭", info: true, danger: true);
         }
     }
-
     private void InstallDroppedMods(List<string> mods)
     {
         VersionInfo? target = null;

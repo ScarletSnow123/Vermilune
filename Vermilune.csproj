@@ -11,10 +11,10 @@
     <RootNamespace>Vermilune</RootNamespace>
     <ApplicationIcon>Assets\Vermilune.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.3.14</Version>
-    <FileVersion>1.3.14.0</FileVersion>
-    <AssemblyVersion>1.3.14.0</AssemblyVersion>
-    <InformationalVersion>1.3.14</InformationalVersion>
+    <Version>1.3.15</Version>
+    <FileVersion>1.3.15.0</FileVersion>
+    <AssemblyVersion>1.3.15.0</AssemblyVersion>
+    <InformationalVersion>1.3.15</InformationalVersion>
     <Product>Vermilune Legacy</Product>
     <Company>Vermilune Project</Company>
     <Description>Vermilune Minecraft 启动器</Description>
@@ -40,5 +40,8 @@
     <PackageReference Include="Open.Nat" Version="2.1.0" />
     <PackageReference Include="System.Management" Version="10.0.15" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SharpCompress" Version="0.39.0" />
   </ItemGroup>
 </Project>

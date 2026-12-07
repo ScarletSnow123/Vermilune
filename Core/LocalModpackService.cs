@@ -12,14 +12,16 @@ public static class LocalModpackService
         IProgress<DownloadProgress>? progress, CancellationToken ct)
     {
         if (!File.Exists(archive)) throw new InvalidOperationException("找不到整合包文件。");
-        using var zip = ZipFile.OpenRead(archive);
+        // rar 或外面套了文件夹的 zip：先归一化成根目录带清单的临时 zip
+        var normalized = ArchiveHelper.EnsureZip(archive);
+        using var zip = ZipFile.OpenRead(normalized);
         var hasCurseForge = zip.Entries.Any(e => string.Equals(e.FullName, "manifest.json", StringComparison.OrdinalIgnoreCase));
         var hasModrinth = zip.Entries.Any(e => string.Equals(e.FullName, "modrinth.index.json", StringComparison.OrdinalIgnoreCase));
 
         if (hasCurseForge)
-            return await LauncherApp.I.CurseForge.InstallLocalModpackAsync(archive, fallbackName, progress, ct);
+            return await LauncherApp.I.CurseForge.InstallLocalModpackAsync(normalized, fallbackName, progress, ct);
         if (hasModrinth)
-            return await LauncherApp.I.Modrinth.InstallLocalModpackAsync(archive, fallbackName, progress, ct);
+            return await LauncherApp.I.Modrinth.InstallLocalModpackAsync(normalized, fallbackName, progress, ct);
 
         throw new InvalidOperationException(
             "这个压缩包不是可识别的整合包：\n" +
