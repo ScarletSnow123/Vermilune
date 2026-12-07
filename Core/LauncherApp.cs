@@ -50,6 +50,7 @@ public sealed class LauncherApp
 
         Initialized = true;
         _ = ScanJavaAsync();
+        _ = ChineseSearch.MaybeAutoUpdateAsync();
         _ = RefreshAccountAsync();
         Log.Info($"初始化完成：Minecraft 目录 {Settings.MinecraftDir}，版本 {Versions.Versions.Count} 个");
         await Task.CompletedTask;
