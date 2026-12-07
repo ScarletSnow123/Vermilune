@@ -14,7 +14,7 @@ dotnet build Vermilune.csproj -c Release
 ## 打包单文件 exe
 
 ```powershell
-.\build-exe.ps1                     # 输出到 ..\exe\Vermilune Legacy.exe
+.\build-exe.ps1                     # 输出到 ..\exe\Vermilune_legacy.exe
 .\build-exe.ps1 -OutDir D:\somewhere
 ```
 

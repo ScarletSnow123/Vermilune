@@ -12,6 +12,6 @@ if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o $tmp --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "Legacy publish failed (exit $LASTEXITCODE)" }
 
-$target = Join-Path $OutDir "Vermilune Legacy.exe"
+$target = Join-Path $OutDir "Vermilune_legacy.exe"
 Copy-Item (Join-Path $tmp "Vermilune_legacy.exe") $target -Force
 Write-Host ("-> " + $target + " (" + [math]::Round((Get-Item $target).Length / 1MB, 1) + " MB)")
