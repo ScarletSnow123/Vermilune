@@ -1216,14 +1216,21 @@ public partial class MainWindow : Window
         }
         var files = e.Data.GetData(DataFormats.FileDrop) as string[];
         var supported = files is not null && files.Any(f =>
-            f.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) || ArchiveHelper.IsSupported(f));
+            f.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) || ArchiveHelper.IsSupported(f) || IsBedrockPackage(f));
         e.Effects = supported ? DragDropEffects.Copy : DragDropEffects.None;
     }
+
+    private static bool IsBedrockPackage(string path)
+        => path.EndsWith(".mcpack", StringComparison.OrdinalIgnoreCase)
+           || path.EndsWith(".mcaddon", StringComparison.OrdinalIgnoreCase)
+           || path.EndsWith(".mcworld", StringComparison.OrdinalIgnoreCase);
 
     private static (string Kind, string Label) InspectDropFile(string path)
     {
         if (path.EndsWith(".jar", StringComparison.OrdinalIgnoreCase))
             return ("mod", "Mod");
+        if (IsBedrockPackage(path))
+            return ("bedrock", "基岩版包");
         if (!ArchiveHelper.IsSupported(path))
             return ("unknown", "");
 
@@ -1259,19 +1266,24 @@ public partial class MainWindow : Window
             .Select(f => (Path: f, Kind: InspectDropFile(f)))
             .ToList();
         var recognized = items.Where(x => x.Kind.Kind != "unknown").ToList();
-        if (recognized.Count == 0)
+        var bedrock = recognized.Where(x => x.Kind.Kind == "bedrock").ToList();
+        recognized = recognized.Where(x => x.Kind.Kind != "bedrock").ToList();
+
+        if (bedrock.Count > 0)
         {
-            MessageDialog.Show(this, "没认出来",
-                "拖进来的东西看起来不是 mod、光影、资源包、整合包或存档压缩包。", "知道了", info: true);
-            return;
+            MessageDialog.Show(this, "这是基岩版的东西",
+                "拖进来的有：\n" + string.Join("\n", bedrock.Select(x => Path.GetFileName(x.Path))) +
+                "\n\n这些是基岩版（手机/主机版）的资源包或存档，Java 版 Minecraft 装不了。", "知道了", info: true);
         }
+
+        if (recognized.Count == 0) return;
 
         VersionInfo? target = null;
         if (_pages.TryGetValue("launch", out var page) && page is LaunchPage launch)
             target = launch.SelectedVersion;
         target ??= LauncherApp.I.CurrentVersion;
 
-        var needTarget = recognized.Any(x => x.Kind.Kind != "modpack");
+        var needTarget = recognized.Any(x => x.Kind.Kind is not ("modpack" or "bedrock"));
         if (needTarget && target is null)
         {
             MessageDialog.Show(this, "先选个版本", "主页先挑一个版本，不然不知道装到哪儿。", "知道了", info: true);
