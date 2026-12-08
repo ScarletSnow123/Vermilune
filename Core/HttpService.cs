@@ -9,7 +9,7 @@ namespace Vermilune.Core;
 
 public static class HttpService
 {
-    public const string UserAgent = "Vermilune/1.3.13";
+    public static string UserAgent => "Vermilune/" + UpdateService.CurrentVersion;
     public static readonly HttpClient Client = CreateClient();
     public static string Source { get; set; } = "auto"; // auto | official | bmclapi
 

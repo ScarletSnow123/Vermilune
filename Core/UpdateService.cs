@@ -10,6 +10,8 @@ public static class UpdateService
 {
     private const string Repo = "ScarletSnow123/Vermilune";
 
+    public static string UserAgent => "Vermilune/" + CurrentVersion;
+
     public static string CurrentVersion
     {
         get

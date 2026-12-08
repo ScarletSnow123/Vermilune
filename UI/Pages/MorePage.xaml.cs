@@ -23,7 +23,8 @@ public partial class MorePage : UserControl, IPage
     {
         try
         {
-            EnvText.Text = $"Vermilune 1.3.13\n.NET {Environment.Version}\n{Environment.OSVersion}\n数据目录：{AppPaths.DataDir}";
+            EnvText.Text = $"Vermilune {UpdateService.CurrentVersion}\n.NET {Environment.Version}\n{Environment.OSVersion}\n数据目录：{AppPaths.DataDir}";
+            VersionLine.Text = "版本 " + UpdateService.CurrentVersion;
         }
         catch { }
     }

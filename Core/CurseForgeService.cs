@@ -23,7 +23,7 @@ public sealed class CurseForgeService
             MaxConnectionsPerServer = 16
         };
         var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Vermilune/1.3.5");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(UpdateService.UserAgent);
         client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         return client;
     }

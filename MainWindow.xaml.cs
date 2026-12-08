@@ -106,7 +106,7 @@ public partial class MainWindow : Window
         BgOpacitySlider.Value = s.BackgroundImageOpacity * 100;
         _updatingSliders = false;
         OpacityValue.Text = $"{s.UiOpacity * 100:0}%";
-        RailVersion.Text = "v1.3.13";
+        RailVersion.Text = "v" + UpdateService.CurrentVersion;
 
         LauncherApp.I.SettingsChanged += OnSettingsChanged;
         LauncherApp.I.VersionsChanged += OnVersionsChanged;
@@ -179,8 +179,8 @@ public partial class MainWindow : Window
     public void ShowUpdateNoticePreview()
     {
         ShowUpdateNotice(new UpdateInfo(
-            "1.3.13-preview",
-            "Vermilune v1.3.13",
+            UpdateService.CurrentVersion + "-preview",
+            "Vermilune v" + UpdateService.CurrentVersion,
             "https://github.com/ScarletSnow123/Vermilune/releases",
             "测试文本"));
     }

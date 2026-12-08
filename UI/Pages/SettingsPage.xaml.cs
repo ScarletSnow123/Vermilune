@@ -18,6 +18,7 @@ public partial class SettingsPage : UserControl, IPage
     public SettingsPage()
     {
         InitializeComponent();
+        AboutVersionText.Text = $"版本 {UpdateService.CurrentVersion}  ·  Minecraft 启动器  ·  .NET 10 / WPF";
         BuildAccentSwatches();
         Loaded += (_, _) => LoadSettings();
     }
