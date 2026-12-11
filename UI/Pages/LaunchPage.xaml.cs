@@ -1685,11 +1685,11 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
             return;
         var baseY = translate.Y;
         translate.BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(baseY + 10, baseY, TimeSpan.FromMilliseconds(180))
+            new DoubleAnimation(baseY + 10, baseY, TimeSpan.FromMilliseconds(140))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
-        HomeLogPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0.45, 1, TimeSpan.FromMilliseconds(160)));
+        HomeLogPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0.45, 1, TimeSpan.FromMilliseconds(120)));
     }
 
     private void ApplyLogBodyAnimation()
@@ -1721,22 +1721,22 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
             if (_logBodyOpen) return;
             _logBodyOpen = true;
             LogBody.Visibility = Visibility.Visible;
-            LogBody.BeginAnimation(MaxHeightProperty, new DoubleAnimation(0, 230, TimeSpan.FromMilliseconds(180))
+            LogBody.BeginAnimation(MaxHeightProperty, new DoubleAnimation(0, 230, TimeSpan.FromMilliseconds(140))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
-            LogBody.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)));
+            LogBody.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(110)));
         }
         else
         {
             if (!_logBodyOpen) return;
             _logBodyOpen = false;
-            var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(130));
+            var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(100));
             fade.Completed += (_, _) =>
             {
                 if (!_logPanelOpen) LogBody.Visibility = Visibility.Collapsed;
             };
-            LogBody.BeginAnimation(MaxHeightProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(180))
+            LogBody.BeginAnimation(MaxHeightProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(140))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
             });
@@ -1802,7 +1802,7 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
             var targetOpacity = card.Opacity;
             card.BeginAnimation(OpacityProperty, null);
             card.Opacity = targetOpacity;
-            var delay = TimeSpan.FromMilliseconds(Math.Min(i * 45, 420));
+            var delay = TimeSpan.FromMilliseconds(Math.Min(i * 36, 330));
             var fade = new DoubleAnimation(0, targetOpacity, TimeSpan.FromMilliseconds(mode == "fancy" ? 420 : 260))
             {
                 BeginTime = delay,

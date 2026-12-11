@@ -577,7 +577,7 @@ public partial class MainWindow : Window
     {
         var mode = LauncherApp.I.Settings.AnimationMode;
         if (mode is not ("off" or "smooth" or "default" or "fancy")) mode = "default";
-        if (mode != "off") HoldAnimatedBackdrop(TimeSpan.FromMilliseconds(360));
+        if (mode != "off") HoldAnimatedBackdrop(TimeSpan.FromMilliseconds(300));
         var (translate, scale, rotate) = EnsurePageTransform(page);
         page.BeginAnimation(OpacityProperty, null);
         translate.BeginAnimation(TranslateTransform.YProperty, null);
@@ -602,7 +602,7 @@ public partial class MainWindow : Window
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             });
-            translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(220))
+            translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(180))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
@@ -632,15 +632,15 @@ public partial class MainWindow : Window
         if (mode == "default")
         {
             // 默认档：只做切页动画，不扫光、不加模糊，比华丽档轻一点。
-            page.BeginAnimation(OpacityProperty, new DoubleAnimation(0.85, 1, TimeSpan.FromMilliseconds(240))
+            page.BeginAnimation(OpacityProperty, new DoubleAnimation(0.85, 1, TimeSpan.FromMilliseconds(190))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
-            translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(260))
+            translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(210))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
-            var scaleInDefault = new DoubleAnimation(0.99, 1, TimeSpan.FromMilliseconds(260))
+            var scaleInDefault = new DoubleAnimation(0.99, 1, TimeSpan.FromMilliseconds(210))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             };
@@ -651,18 +651,18 @@ public partial class MainWindow : Window
 
         // 华丽模式：柔和的错峰缩放与上移，不使用旋转、粒子和辉光。
         page.Opacity = 1;
-        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0.55, 1, TimeSpan.FromMilliseconds(300))
+        page.BeginAnimation(OpacityProperty, new DoubleAnimation(0.55, 1, TimeSpan.FromMilliseconds(240))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         });
         translate.Y = 0;
-        translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(300))
+        translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(240))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         });
         scale.ScaleX = 1;
         scale.ScaleY = 1;
-        var scaleIn = new DoubleAnimation(0.995, 1, TimeSpan.FromMilliseconds(300))
+        var scaleIn = new DoubleAnimation(0.995, 1, TimeSpan.FromMilliseconds(240))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         };
@@ -677,7 +677,7 @@ public partial class MainWindow : Window
             var blurMs = Math.Clamp(LauncherApp.I.Settings.BlurDelayMs, 360, 1000);
             var blur = new BlurEffect { Radius = 0 };
             PageHost.Effect = blur;
-            var blurIn = new DoubleAnimation(5, 0, TimeSpan.FromMilliseconds(Math.Min(360, blurMs)))
+            var blurIn = new DoubleAnimation(5, 0, TimeSpan.FromMilliseconds(Math.Min(300, blurMs)))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             };
@@ -703,11 +703,11 @@ public partial class MainWindow : Window
         move.BeginAnimation(TranslateTransform.XProperty, null);
         move.X = -FxSweep.Width;
         FxSweep.Opacity = 0.9;
-        var slide = new DoubleAnimation(-FxSweep.Width, FxSweep.Width, TimeSpan.FromMilliseconds(620))
+        var slide = new DoubleAnimation(-FxSweep.Width, FxSweep.Width, TimeSpan.FromMilliseconds(500))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         };
-        var fade = new DoubleAnimation(0.9, 0, TimeSpan.FromMilliseconds(620));
+        var fade = new DoubleAnimation(0.9, 0, TimeSpan.FromMilliseconds(500));
         fade.Completed += (_, _) => FxSweep.Visibility = Visibility.Collapsed;
         move.BeginAnimation(TranslateTransform.XProperty, slide);
         FxSweep.BeginAnimation(OpacityProperty, fade);
@@ -865,7 +865,7 @@ public partial class MainWindow : Window
                 {
                     label.Opacity = 0;
                     label.BeginAnimation(OpacityProperty,
-                        new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140))
+                        new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(110))
                         { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
                 }
                 else label.Opacity = 1;
@@ -882,7 +882,7 @@ public partial class MainWindow : Window
         NavErrorLabel.Visibility = labels;
         NavMoreLabel.Visibility = labels;
 
-        var duration = mode == "off" ? TimeSpan.Zero : TimeSpan.FromMilliseconds(200);
+        var duration = mode == "off" ? TimeSpan.Zero : TimeSpan.FromMilliseconds(150);
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
 
         // 只动裁剪矩形和位移，布局宽度恒定为 56 → 不触发页面重排
@@ -1157,7 +1157,7 @@ public partial class MainWindow : Window
         }
 
         TaskBarProgress.BeginAnimation(RangeBase.ValueProperty,
-            new DoubleAnimation(from, target, TimeSpan.FromMilliseconds(260))
+            new DoubleAnimation(from, target, TimeSpan.FromMilliseconds(200))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
                 FillBehavior = FillBehavior.Stop

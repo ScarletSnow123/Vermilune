@@ -181,13 +181,13 @@ public partial class DownloadPage : UserControl, IPage
         NewInstanceTranslate.Y = 6;
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         NewInstanceButton.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease });
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = ease });
         NewInstanceScale.BeginAnimation(ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(0.94, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+            new DoubleAnimation(0.94, 1, TimeSpan.FromMilliseconds(170)) { EasingFunction = ease });
         NewInstanceScale.BeginAnimation(ScaleTransform.ScaleYProperty,
-            new DoubleAnimation(0.94, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+            new DoubleAnimation(0.94, 1, TimeSpan.FromMilliseconds(170)) { EasingFunction = ease });
         NewInstanceTranslate.BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+            new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(170)) { EasingFunction = ease });
     }
 
     private void UpdateInstallButtonLabel()

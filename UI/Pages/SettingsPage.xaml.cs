@@ -512,13 +512,13 @@ public partial class SettingsPage : UserControl, IPage
         {
             BlurDelayPanel.Visibility = Visibility.Visible;
             BlurDelayPanel.BeginAnimation(HeightProperty,
-                new DoubleAnimation(BlurDelayPanel.ActualHeight, 96, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease });
+                new DoubleAnimation(BlurDelayPanel.ActualHeight, 96, TimeSpan.FromMilliseconds(140)) { EasingFunction = ease });
             BlurDelayPanel.BeginAnimation(OpacityProperty,
-                new DoubleAnimation(BlurDelayPanel.Opacity, 1, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
+                new DoubleAnimation(BlurDelayPanel.Opacity, 1, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease });
         }
         else
         {
-            var fade = new DoubleAnimation(BlurDelayPanel.Opacity, 0, TimeSpan.FromMilliseconds(120))
+            var fade = new DoubleAnimation(BlurDelayPanel.Opacity, 0, TimeSpan.FromMilliseconds(90))
             {
                 EasingFunction = ease
             };
@@ -533,7 +533,7 @@ public partial class SettingsPage : UserControl, IPage
             };
             BlurDelayPanel.BeginAnimation(OpacityProperty, fade);
             BlurDelayPanel.BeginAnimation(HeightProperty,
-                new DoubleAnimation(BlurDelayPanel.ActualHeight, 0, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
+                new DoubleAnimation(BlurDelayPanel.ActualHeight, 0, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease });
         }
     }
 

@@ -35,7 +35,7 @@ public partial class ToastCard : UserControl
         var fancy = mode == "fancy";
         if (mode != "off")
         {
-            var enter = TimeSpan.FromMilliseconds(fancy ? 260 : 160);
+            var enter = TimeSpan.FromMilliseconds(fancy ? 200 : 130);
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
             BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, enter) { EasingFunction = ease });
             var move = new TranslateTransform(fancy ? 34 : 18, 0);
@@ -54,7 +54,7 @@ public partial class ToastCard : UserControl
         if (_dismissing) return;
         _dismissing = true;
         _timer.Stop();
-        var fade = new DoubleAnimation(Opacity, 0, TimeSpan.FromMilliseconds(160))
+        var fade = new DoubleAnimation(Opacity, 0, TimeSpan.FromMilliseconds(130))
         {
             EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
         };
