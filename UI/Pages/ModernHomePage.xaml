@@ -171,10 +171,46 @@
             </StackPanel>
         </StackPanel>
 
-        <!-- 底部右侧：账号与启动 -->
+        <!-- 底部右侧：最近游玩 + 账号 + 启动 -->
         <StackPanel Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="310">
-            <controls:SkinPreview3D x:Name="SkinPreview" Width="220" Height="300" ShowHint="False"
-                                    HorizontalAlignment="Right" Margin="0,0,0,26" />
+            <Border Background="{DynamicResource HomeCardBrush}" BorderBrush="{DynamicResource HomeCardBorderBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="最近游玩" Style="{StaticResource Kicker}" />
+                    <ItemsControl x:Name="RecentList" ItemsSource="{Binding RecentItems}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Tag="{Binding VersionId}" Click="Recent_Click" Cursor="Hand"
+                                        Background="Transparent" BorderThickness="0" Padding="0,5"
+                                        HorizontalContentAlignment="Stretch">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource HomeTextBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding SubLine}" FontSize="10"
+                                                       Foreground="{DynamicResource HomeTextMutedBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding TimeText}" FontSize="9.5"
+                                                   Foreground="{DynamicResource HomeTextMutedBrush}"
+                                                   VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="RecentEmptyText" Text="还没有游玩记录" FontSize="10"
+                               Foreground="{DynamicResource HomeTextMutedBrush}" Margin="0,4,0,0" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
+            <controls:SkinPreview3D x:Name="SkinPreview" Width="240" Height="320" ShowHint="False"
+                                    HorizontalAlignment="Right" Margin="0,0,0,14" />
             <Grid HorizontalAlignment="Right" Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

@@ -56,6 +56,7 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
     }
 
     public ObservableCollection<VersionInfo> Versions { get; } = new();
+    public ObservableCollection<RecentItem> RecentItems { get; } = new();
 
     public VersionInfo? SelectedVersion
     {
@@ -93,6 +94,42 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
         LauncherApp.I.Launch.Exited += (_, _) => Dispatcher.BeginInvoke(new Action(Refresh));
     }
 
+    private void BuildRecent()
+    {
+        var app = LauncherApp.I;
+        RecentItems.Clear();
+        var map = app.Versions.Versions.ToDictionary(v => v.Id, StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in app.Settings.Recent.OrderByDescending(r => r.LastPlayedUtc).Take(3))
+        {
+            if (!map.TryGetValue(entry.Id, out var version)) continue;
+            RecentItems.Add(new RecentItem
+            {
+                VersionId = version.Id,
+                Name = string.IsNullOrWhiteSpace(version.DisplayName) ? version.Id : version.DisplayName,
+                SubLine = version.SubLine,
+                TimeText = RelativeTime(entry.LastPlayedUtc)
+            });
+        }
+        RecentEmptyText.Visibility = RecentItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static string RelativeTime(DateTime utc)
+    {
+        var span = DateTime.UtcNow - utc;
+        if (span.TotalMinutes < 2) return "刚刚";
+        if (span.TotalHours < 1) return $"{(int)span.TotalMinutes} 分钟前";
+        if (span.TotalDays < 1) return $"{(int)span.TotalHours} 小时前";
+        if (span.TotalDays < 2) return "昨天";
+        if (span.TotalDays < 30) return $"{(int)span.TotalDays} 天前";
+        return utc.ToLocalTime().ToString("yyyy.MM.dd");
+    }
+
+    private void Recent_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string id }) return;
+        var version = Versions.FirstOrDefault(v => string.Equals(v.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (version is not null) SelectedVersion = version;
+    }
     public void OnShown() => Refresh();
     public void RefreshState() => Refresh();
     public void LaunchSelected() => _ = _launcher.LaunchSelectedAsync(SelectedVersion);
@@ -116,6 +153,7 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
             AvatarInitial = AccountName[..1].ToUpperInvariant();
             DateText.Text = DateTime.Now.ToString("yyyy.MM.dd dddd", System.Globalization.CultureInfo.GetCultureInfo("zh-CN"));
 
+            BuildRecent();
             UpdateVersionInfo();
             _state = app.Launch.State;
             UpdateLaunchUi();
