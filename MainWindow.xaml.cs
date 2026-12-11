@@ -576,7 +576,7 @@ public partial class MainWindow : Window
     private void AnimatePageIn(FrameworkElement page)
     {
         var mode = LauncherApp.I.Settings.AnimationMode;
-        if (mode is not ("off" or "fancy")) mode = "smooth";
+        if (mode is not ("off" or "smooth" or "default" or "fancy")) mode = "default";
         if (mode != "off") HoldAnimatedBackdrop(TimeSpan.FromMilliseconds(360));
         var (translate, scale, rotate) = EnsurePageTransform(page);
         page.BeginAnimation(OpacityProperty, null);
@@ -626,6 +626,26 @@ public partial class MainWindow : Window
                 };
                 blur.BeginAnimation(BlurEffect.RadiusProperty, blurIn);
             }
+            return;
+        }
+
+        if (mode == "default")
+        {
+            // 默认档：只做切页动画，不扫光、不加模糊，比华丽档轻一点。
+            page.BeginAnimation(OpacityProperty, new DoubleAnimation(0.85, 1, TimeSpan.FromMilliseconds(240))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
+            translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(260))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
+            var scaleInDefault = new DoubleAnimation(0.99, 1, TimeSpan.FromMilliseconds(260))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleInDefault);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleInDefault.Clone());
             return;
         }
 

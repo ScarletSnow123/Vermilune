@@ -188,12 +188,16 @@
                             <Grid>
                                 <StackPanel>
                                     <TextBlock Text="动画效果" FontSize="12.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="只管切换页面时的动画，默认就是最华丽的那档" Style="{StaticResource SettingNote}" />
+                                    <TextBlock Text="只管切换页面时的动画；边栏、卡片这些额外动画在下面单独开" Style="{StaticResource SettingNote}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <RadioButton x:Name="MotionOff" Style="{StaticResource TabItem}" GroupName="MotionMode"
                                                  Content="关" Tag="off" Checked="AnimationMode_Checked" Margin="0,0,8,0" />
 
+                                    <RadioButton x:Name="MotionSmooth" Style="{StaticResource TabItem}" GroupName="MotionMode"
+                                                 Content="流畅" Tag="smooth" Checked="AnimationMode_Checked" Margin="0,0,8,0" />
+                                    <RadioButton x:Name="MotionDefault" Style="{StaticResource TabItem}" GroupName="MotionMode"
+                                                 Content="默认" Tag="default" Checked="AnimationMode_Checked" Margin="0,0,8,0" />
                                     <RadioButton x:Name="MotionFancy" Style="{StaticResource TabItem}" GroupName="MotionMode"
                                                  Content="华丽" Tag="fancy" Checked="AnimationMode_Checked" />
                                 </StackPanel>

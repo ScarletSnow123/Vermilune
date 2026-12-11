@@ -1789,7 +1789,7 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
     {
         if (!LauncherApp.I.Settings.EnableExtraAnimations) return;
         var mode = LauncherApp.I.Settings.AnimationMode;
-        if (mode is not ("smooth" or "fancy")) return;
+        if (mode is not ("smooth" or "default" or "fancy")) return;
         var cards = _homeCards
             .Concat(HomeWidgetCanvas is null ? Enumerable.Empty<FrameworkElement>() :
                 HomeWidgetCanvas.Children.OfType<FrameworkElement>())
