@@ -371,12 +371,7 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
 
     private async void SwitchCape_Click(object sender, RoutedEventArgs e)
     {
-        if (!LauncherApp.I.Settings.Account.IsMicrosoft)
-        {
-            MessageDialog.Show(Window.GetWindow(this), "披风", "披风只支持 Microsoft 正版账号；离线账号没有可切换的披风", "知道了");
-            return;
-        }
-        if (!await LauncherApp.I.EnsureAccountReadyAsync())
+        if (LauncherApp.I.Settings.Account.IsMicrosoft && !await LauncherApp.I.EnsureAccountReadyAsync())
         {
             MessageDialog.Show(Window.GetWindow(this), "登录已失效", "先重新登录 Microsoft 账号", "知道了", danger: true);
             return;

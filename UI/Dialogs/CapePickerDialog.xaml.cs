@@ -1,6 +1,8 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Win32;
 using System.Windows.Media.Imaging;
 using Vermilune.Core;
 
@@ -38,6 +40,7 @@ public partial class CapePickerDialog : Window
     private async Task LoadAsync()
     {
         AccountText.Text = LauncherApp.I.Settings.Account.Name;
+        UpdateLocalCapeText();
         Preview.SetView(-24, 6);
         try
         {
@@ -85,6 +88,7 @@ public partial class CapePickerDialog : Window
         StatusText.Text = choice.IsNone ? "正在取消披风…" : "正在切换披风…";
         try
         {
+            LauncherApp.I.Skins.ClearLocalCape();
             await LauncherApp.I.Auth.SetCapeAsync(choice.IsNone ? null : choice.Id, _cts.Token);
             LauncherApp.I.Settings.Account.CapeEnabled = !choice.IsNone;
             LauncherApp.I.Save();
@@ -98,6 +102,41 @@ public partial class CapePickerDialog : Window
         }
     }
 
+    private void UpdateLocalCapeText()
+    {
+        LocalCapeText.Text = LauncherApp.I.Skins.HasLocalCape
+            ? Path.GetFileName(LauncherApp.I.Settings.CapePath) + "（只影响预览，游戏内需要披风 Mod）"
+            : "没有，先用账号披风";
+    }
+
+    private async void ImportLocalCape_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "选择披风图片",
+            Filter = "披风图片 (*.png)|*.png"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
+        var saved = LauncherApp.I.Skins.ImportLocalCape(dialog.FileName, out var error);
+        if (saved is null)
+        {
+            StatusText.Text = "导入失败：" + error;
+            return;
+        }
+        LauncherApp.I.Skins.UseLocalCape(saved);
+        UpdateLocalCapeText();
+        StatusText.Text = "本地披风设好了（只影响预览，游戏内需要披风 Mod）。";
+        await RefreshPreviewAsync();
+    }
+
+    private async void ClearLocalCape_Click(object sender, RoutedEventArgs e)
+    {
+        LauncherApp.I.Skins.ClearLocalCape();
+        UpdateLocalCapeText();
+        StatusText.Text = "本地披风清掉了。";
+        await RefreshPreviewAsync();
+    }
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();
 
@@ -122,7 +161,9 @@ public partial class CapePickerDialog : Window
         {
             var skin = await LauncherApp.I.Skins.LoadSkinAsync(_cts.Token);
             BitmapSource? cape = null;
-            if (!choice.IsNone && !string.IsNullOrEmpty(choice.ImageUrl))
+            if (choice.IsNone && LauncherApp.I.Skins.HasLocalCape)
+                cape = await LauncherApp.I.Skins.LoadCapeAsync(_cts.Token);
+            else if (!choice.IsNone && !string.IsNullOrEmpty(choice.ImageUrl))
                 cape = await LauncherApp.I.Skins.LoadTextureAsync(choice.ImageUrl, _cts.Token);
             if (version != _previewVersion) return;
             Preview.SetTextures(skin, cape, LauncherApp.I.Skins.IsSlim);
