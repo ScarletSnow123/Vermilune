@@ -29,7 +29,7 @@ public partial class ModernHomePage : UserControl, IPage, INotifyPropertyChanged
     /// <summary>主页画布的基准尺寸（缩放前的设计稿）与四周留白。</summary>
     private const double CanvasWidth = 1210;
     private const double CanvasHeight = 720;
-    private const double CanvasMarginH = 16 + 90;
+    private const double CanvasMarginH = 16 + 24;
     private const double CanvasMarginV = 14 + 28;
 
     /// <summary>

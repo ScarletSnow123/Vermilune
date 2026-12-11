@@ -19,7 +19,7 @@
     </UserControl.Resources>
 
     <Grid x:Name="RootHost" ClipToBounds="True">
-    <Grid x:Name="RootCanvas" Width="1210" Height="720" Margin="16,14,90,28"
+    <Grid x:Name="RootCanvas" Width="1210" Height="720" Margin="16,14,24,28"
           HorizontalAlignment="Left" VerticalAlignment="Top">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
