@@ -104,10 +104,10 @@
                                                        LineHeight="17" />
                                             <TextBlock Text="{Binding Suggestion}" FontSize="11.5" Foreground="{DynamicResource TextSubBrush}"
                                                        TextWrapping="Wrap" Margin="0,7,0,0" LineHeight="18" />
-                                            <Border Background="#66000000" CornerRadius="6" Padding="8,6" Margin="0,8,0,0"
+                                            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,8,0,0"
                                                     Visibility="{Binding HasEvidence, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="{Binding Evidence}" FontFamily="{DynamicResource MonoFont}"
-                                                           FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}"
+                                                           FontSize="9.5" Foreground="{DynamicResource TextSubBrush}"
                                                            TextWrapping="Wrap" MaxHeight="58" />
                                             </Border>
                                         </StackPanel>
