@@ -110,6 +110,8 @@ public sealed class AppSettings
     public List<string> SyncCustomPaths { get; set; } = new();
     /// <summary>动画强度：off / smooth / fancy。</summary>
     public string AnimationMode { get; set; } = "default";
+    /// <summary>动画档位迁移标记：老配置一次性落到「默认」档。</summary>
+    public int MotionTierVersion { get; set; }
     /// <summary>额外动画：边栏收缩、卡片渐入、日志展开、Toast 滑入等；默认关，只保留切页动画。</summary>
     public bool EnableExtraAnimations { get; set; }
 
@@ -183,6 +185,11 @@ public sealed class AppSettings
         if (string.IsNullOrWhiteSpace(MinecraftDir)) MinecraftDir = AppPaths.DefaultMinecraftDir();
         if (string.IsNullOrWhiteSpace(Accent) || !Accent.StartsWith('#')) Accent = "#8FD6B4";
         if (FeaturedTitle == "Vermilune 1.2分支") FeaturedTitle = "Vermilune 1.3分支";
+        if (MotionTierVersion < 1)
+        {
+            AnimationMode = "default";
+            MotionTierVersion = 1;
+        }
         if (AnimationMode is not ("off" or "smooth" or "default" or "fancy")) AnimationMode = "default";
         if (string.IsNullOrWhiteSpace(AvatarStyle)) AvatarStyle = "minimal";
         if (!string.Equals(AvatarStyle, "side", StringComparison.OrdinalIgnoreCase)) AvatarStyle = "minimal";
