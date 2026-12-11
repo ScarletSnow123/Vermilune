@@ -208,7 +208,7 @@
                             <Grid>
                                 <StackPanel>
                                     <TextBlock Text="额外动画" FontSize="12.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="边栏收缩、卡片渐入、日志展开、通知滑入这些，默认关掉更利索" Style="{StaticResource SettingNote}" TextWrapping="Wrap" />
+                                    <TextBlock Text="边栏收缩、卡片渐入、日志展开、通知滑入等，默认关掉更利索" Style="{StaticResource SettingNote}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <CheckBox x:Name="ExtraAnimationsCheck" Style="{StaticResource Switch}"
                                           HorizontalAlignment="Right" VerticalAlignment="Center"
