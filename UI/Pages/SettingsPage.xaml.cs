@@ -81,10 +81,10 @@ public partial class SettingsPage : UserControl, IPage
                 _ => "使用纯色背景"
             };
             LightModeCheck.IsChecked = string.Equals(s.UiThemeMode, "light", StringComparison.OrdinalIgnoreCase);
-            var motion = s.AnimationMode is "off" or "fancy" ? s.AnimationMode : "smooth";
+            var motion = s.AnimationMode is "off" ? "off" : "fancy";
             MotionOff.IsChecked = motion == "off";
-            MotionSmooth.IsChecked = motion == "smooth";
             MotionFancy.IsChecked = motion == "fancy";
+            ExtraAnimationsCheck.IsChecked = s.EnableExtraAnimations;
             UiFps30.IsChecked = s.UiFrameRate == 30;
             UiFps60.IsChecked = s.UiFrameRate == 60;
             UiFps120.IsChecked = s.UiFrameRate == 120;
@@ -454,7 +454,7 @@ public partial class SettingsPage : UserControl, IPage
     {
         if (_loading || sender is not RadioButton { Tag: string mode }) return;
         var s = LauncherApp.I.Settings;
-        s.AnimationMode = mode is "off" or "fancy" ? mode : "smooth";
+        s.AnimationMode = mode is "off" ? "off" : "fancy";
         LauncherApp.I.Save();
         LauncherApp.I.Notify("动画效果", s.AnimationMode switch
         {
@@ -464,6 +464,14 @@ public partial class SettingsPage : UserControl, IPage
         });
     }
 
+    private void ExtraAnimationsCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var s = LauncherApp.I.Settings;
+        s.EnableExtraAnimations = ExtraAnimationsCheck.IsChecked == true;
+        LauncherApp.I.Save();
+        LauncherApp.I.Notify("额外动画", s.EnableExtraAnimations ? "已开启" : "已关闭，只保留切页动画");
+    }
     private void VisualEffectsCheck_Click(object sender, RoutedEventArgs e)
     {
         if (_loading) return;

@@ -811,8 +811,24 @@ public partial class MainWindow : Window
         if (_navExpanded == expanded) return;
         _navExpanded = expanded;
 
-        var mode = LauncherApp.I.Settings.AnimationMode;
         var labels = expanded ? Visibility.Visible : Visibility.Collapsed;
+
+        // 默认只保留切页动画；边栏收缩这类额外动画要单独打开
+        if (!LauncherApp.I.Settings.EnableExtraAnimations)
+        {
+            ApplyRailVisual(expanded);
+            NavLaunchLabel.Visibility = labels;
+            NavSettingsLabel.Visibility = labels;
+            NavDownloadLabel.Visibility = labels;
+            NavVersionsLabel.Visibility = labels;
+            NavMultiplayerLabel.Visibility = labels;
+            NavSyncLabel.Visibility = labels;
+            NavErrorLabel.Visibility = labels;
+            NavMoreLabel.Visibility = labels;
+            return;
+        }
+
+        var mode = LauncherApp.I.Settings.AnimationMode;
 
         // WPF 动画时钟锁在 ~60fps，位移型动画在全长 38px 时会看出阶梯。
         // 流畅档改成"宽度瞬切 + 文字淡入"，没有位移就没有阶梯感；华丽档保留滑动。
@@ -1023,7 +1039,9 @@ public partial class MainWindow : Window
 
     private void PushToast(string title, string message, bool newest)
     {
-        var mode = LauncherApp.I.Settings.AnimationMode;
+        var mode = LauncherApp.I.Settings.EnableExtraAnimations
+            ? LauncherApp.I.Settings.AnimationMode
+            : "off";
         var card = new UI.Controls.ToastCard(title, message, TimeSpan.FromSeconds(4.2), mode)
         {
             Margin = new Thickness(0, 0, 0, 10)

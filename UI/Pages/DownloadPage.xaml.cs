@@ -163,6 +163,18 @@ public partial class DownloadPage : UserControl, IPage
         }
 
         NewInstanceButton.Visibility = Visibility.Visible;
+        if (!LauncherApp.I.Settings.EnableExtraAnimations)
+        {
+            NewInstanceButton.BeginAnimation(OpacityProperty, null);
+            NewInstanceScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            NewInstanceScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            NewInstanceTranslate.BeginAnimation(TranslateTransform.YProperty, null);
+            NewInstanceButton.Opacity = 1;
+            NewInstanceScale.ScaleX = 1;
+            NewInstanceScale.ScaleY = 1;
+            NewInstanceTranslate.Y = 0;
+            return;
+        }
         NewInstanceButton.Opacity = 0;
         NewInstanceScale.ScaleX = 0.94;
         NewInstanceScale.ScaleY = 0.94;

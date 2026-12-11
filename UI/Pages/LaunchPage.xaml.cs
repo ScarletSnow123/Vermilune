@@ -1680,6 +1680,7 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
     private void AnimateLogPanel()
     {
         if (HomeLogPanel is null) return;
+        if (!LauncherApp.I.Settings.EnableExtraAnimations) return;
         if (!_homeTransforms.TryGetValue("log", out var translate))
             return;
         var baseY = translate.Y;
@@ -1694,6 +1695,27 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
     private void ApplyLogBodyAnimation()
     {
         if (LogBody is null) return;
+
+        if (!LauncherApp.I.Settings.EnableExtraAnimations)
+        {
+            LogBody.BeginAnimation(MaxHeightProperty, null);
+            LogBody.BeginAnimation(OpacityProperty, null);
+            if (_logPanelOpen)
+            {
+                _logBodyOpen = true;
+                LogBody.Visibility = Visibility.Visible;
+                LogBody.MaxHeight = 230;
+                LogBody.Opacity = 1;
+            }
+            else
+            {
+                _logBodyOpen = false;
+                LogBody.MaxHeight = 0;
+                LogBody.Opacity = 0;
+                LogBody.Visibility = Visibility.Collapsed;
+            }
+            return;
+        }
         if (_logPanelOpen)
         {
             if (_logBodyOpen) return;
@@ -1765,6 +1787,7 @@ public partial class LaunchPage : UserControl, IPage, INotifyPropertyChanged
 
     private void AnimateHomeCards()
     {
+        if (!LauncherApp.I.Settings.EnableExtraAnimations) return;
         var mode = LauncherApp.I.Settings.AnimationMode;
         if (mode is not ("smooth" or "fancy")) return;
         var cards = _homeCards

@@ -109,7 +109,9 @@ public sealed class AppSettings
     public bool SyncShaderpacks { get; set; }
     public List<string> SyncCustomPaths { get; set; } = new();
     /// <summary>动画强度：off / smooth / fancy。</summary>
-    public string AnimationMode { get; set; } = "smooth";
+    public string AnimationMode { get; set; } = "fancy";
+    /// <summary>额外动画：边栏收缩、卡片渐入、日志展开、Toast 滑入等；默认关，只保留切页动画。</summary>
+    public bool EnableExtraAnimations { get; set; }
 
     /// <summary>页面切换时使用 BitmapCache / 模糊等高级效果；默认关闭以降低显存和内存占用。</summary>
     public bool EnableVisualEffects { get; set; }
@@ -181,7 +183,7 @@ public sealed class AppSettings
         if (string.IsNullOrWhiteSpace(MinecraftDir)) MinecraftDir = AppPaths.DefaultMinecraftDir();
         if (string.IsNullOrWhiteSpace(Accent) || !Accent.StartsWith('#')) Accent = "#8FD6B4";
         if (FeaturedTitle == "Vermilune 1.2分支") FeaturedTitle = "Vermilune 1.3分支";
-        if (AnimationMode is not ("off" or "smooth" or "fancy")) AnimationMode = "smooth";
+        if (AnimationMode is not ("off" or "fancy")) AnimationMode = "fancy";
         if (string.IsNullOrWhiteSpace(AvatarStyle)) AvatarStyle = "minimal";
         if (!string.Equals(AvatarStyle, "side", StringComparison.OrdinalIgnoreCase)) AvatarStyle = "minimal";
         HomeLayout = string.Equals(HomeLayout, "modern", StringComparison.OrdinalIgnoreCase) ? "modern" : "classic";

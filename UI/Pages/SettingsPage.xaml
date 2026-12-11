@@ -188,19 +188,29 @@
                             <Grid>
                                 <StackPanel>
                                     <TextBlock Text="动画效果" FontSize="12.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="这个其实开到华丽也没多大性能开销" Style="{StaticResource SettingNote}" />
+                                    <TextBlock Text="只管切换页面时的动画，默认就是最华丽的那档" Style="{StaticResource SettingNote}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <RadioButton x:Name="MotionOff" Style="{StaticResource TabItem}" GroupName="MotionMode"
                                                  Content="关" Tag="off" Checked="AnimationMode_Checked" Margin="0,0,8,0" />
-                                    <RadioButton x:Name="MotionSmooth" Style="{StaticResource TabItem}" GroupName="MotionMode"
-                                                 Content="流畅" Tag="smooth" Checked="AnimationMode_Checked" Margin="0,0,8,0" />
+
                                     <RadioButton x:Name="MotionFancy" Style="{StaticResource TabItem}" GroupName="MotionMode"
                                                  Content="华丽" Tag="fancy" Checked="AnimationMode_Checked" />
                                 </StackPanel>
                             </Grid>
                         </Border>
 
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="额外动画" FontSize="12.5" FontWeight="SemiBold" />
+                                    <TextBlock Text="边栏收缩、卡片渐入、日志展开、通知滑入这些，默认关掉更利索" Style="{StaticResource SettingNote}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <CheckBox x:Name="ExtraAnimationsCheck" Style="{StaticResource Switch}"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          Click="ExtraAnimationsCheck_Click" />
+                            </Grid>
+                        </Border>
                         <Border Style="{StaticResource SettingRow}">
                             <Grid>
                                 <StackPanel>
