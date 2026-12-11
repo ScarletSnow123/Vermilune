@@ -185,10 +185,11 @@ public sealed class AppSettings
         if (string.IsNullOrWhiteSpace(MinecraftDir)) MinecraftDir = AppPaths.DefaultMinecraftDir();
         if (string.IsNullOrWhiteSpace(Accent) || !Accent.StartsWith('#')) Accent = "#8FD6B4";
         if (FeaturedTitle == "Vermilune 1.2分支") FeaturedTitle = "Vermilune 1.3分支";
-        if (MotionTierVersion < 1)
+        if (MotionTierVersion < 2)
         {
+            // 动画默认开启（默认档），这次迁移之后不再覆盖用户选择。
             AnimationMode = "default";
-            MotionTierVersion = 1;
+            MotionTierVersion = 2;
         }
         if (AnimationMode is not ("off" or "smooth" or "default" or "fancy")) AnimationMode = "default";
         if (string.IsNullOrWhiteSpace(AvatarStyle)) AvatarStyle = "minimal";
