@@ -169,7 +169,7 @@
             </StackPanel>
         </Grid>
 
-        <Border x:Name="LoadingOverlay" Grid.RowSpan="3" Background="#88000000" Visibility="Collapsed">
+        <Border x:Name="LoadingOverlay" Grid.RowSpan="3" Background="Transparent" Visibility="Collapsed">
             <Border Background="{DynamicResource Surface3Brush}" BorderBrush="{DynamicResource StrokeStrongBrush}"
                     BorderThickness="1" CornerRadius="12" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
