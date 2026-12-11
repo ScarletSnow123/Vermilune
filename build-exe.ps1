@@ -8,8 +8,8 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 $tmp = Join-Path $env:TEMP "verm-publish-Vermilune_Legacy"
 if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
 
-& dotnet publish (Join-Path $PSScriptRoot "Vermilune.csproj") -c Release -r win-x64 --self-contained true `
-    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o $tmp --nologo -v q
+& dotnet publish (Join-Path $PSScriptRoot "Vermilune.csproj") -c Release -r win-x64 --self-contained false `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o $tmp --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "Legacy publish failed (exit $LASTEXITCODE)" }
 
 $target = Join-Path $OutDir "Vermilune_legacy.exe"
